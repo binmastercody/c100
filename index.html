@@ -2237,6 +2237,66 @@
             transform: translate(-50%, 0);
         }
 
+        /* Troubleshooting lessons end with a short acknowledgement, not the full setup celebration. */
+        .lesson-toast {
+            position: fixed;
+            left: 50%;
+            bottom: 28px;
+            z-index: 10070;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            max-width: min(430px, calc(100vw - 32px));
+            padding: 11px 16px 11px 12px;
+            border-radius: 14px;
+            background: #312e81;
+            color: #ffffff;
+            box-shadow: 0 12px 32px rgba(49, 46, 129, 0.35);
+            font: 500 13px/1.35 'DM Sans', Arial, sans-serif;
+            opacity: 0;
+            pointer-events: none;
+            transform: translate(-50%, 14px);
+            transition: opacity 0.22s ease, transform 0.22s ease;
+        }
+
+        .lesson-toast.show {
+            opacity: 1;
+            transform: translate(-50%, 0);
+        }
+
+        .lesson-toast__check {
+            flex: 0 0 auto;
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            display: grid;
+            place-items: center;
+            background: var(--c100-ts-gradient);
+            font: 700 13px 'DM Sans', Arial, sans-serif;
+        }
+
+        .lesson-toast__text {
+            display: flex;
+            flex-direction: column;
+            min-width: 0;
+        }
+
+        .lesson-toast__title {
+            font-weight: 700;
+        }
+
+        .lesson-toast__line {
+            font-size: 12px;
+            font-weight: 500;
+            opacity: 0.85;
+        }
+
+        @media (max-width: 540px) {
+            .lesson-toast {
+                bottom: 16px;
+            }
+        }
+
         .guide-page .troubleshoot-issues {
             margin-top: 18px;
         }
@@ -3192,6 +3252,13 @@
     </div>
 </div>
 <div id="pdf-toast" class="pdf-toast" role="status" aria-live="polite"></div>
+<div id="lesson-toast" class="lesson-toast" role="status" aria-live="polite">
+    <span class="lesson-toast__check" aria-hidden="true">&#10003;</span>
+    <span class="lesson-toast__text">
+        <strong class="lesson-toast__title" id="lesson-toast-title"></strong>
+        <span class="lesson-toast__line" id="lesson-toast-line"></span>
+    </span>
+</div>
 
 <!-- 3D wiring check: Break (SB-485) and C-50 (EX-485) -->
 <div id="wiring-page" class="troubleshoot-page wiring-page" aria-hidden="true">
@@ -6175,6 +6242,14 @@
         if (enabledSensors.length === 0) enabledSensors = ['001', '004', '009'];
     }
 
+    /** Troubleshooting lessons need their exact scenario, even after another lesson changed the session. */
+    function ensureLessonSensors(ids) {
+        (ids || ['001', '004', '009']).forEach((id) => {
+            if (enabledSensors.indexOf(id) < 0) enabledSensors.push(id);
+        });
+        enabledSensors.sort();
+    }
+
     /** Change C-50 Outputs starts with one C-50 found and two outputs in use. */
     function ensureGuideC50Ready() {
         c50SetupEnabled = true;
@@ -6264,20 +6339,62 @@
         { state: 'CONFIG_PRODUCT_DENSITY', title: 'Product Density', message: 'What 1 cubic foot of your product weighs, then press ✓.', action: 'select', selector: '.input-value' },
         { state: 'CONFIG_SMARTBOB_MAX_DROP', title: 'Max Drop', message: 'Press ▲ to Enabled, then ✓, so the bob can reach the product.', action: 'select', targetIndex: 0 },
         { state: 'CONFIG_SMARTBOB_MAX_DROP_INPUT', title: 'Max Drop', message: 'Usually the silo height or the top of the cone. Press ✓.', action: 'select', selector: '.input-value' },
-        { state: 'SETUP_VESSEL_SETUP', title: 'Size saved', message: 'Press Done, then open Measure/View to check the reading.', action: 'wait', hideCircle: true }
+        { state: 'SETUP_VESSEL_SETUP', title: 'Size saved', message: 'Every sensor now has the new silo size. Press Done to finish the lesson.', action: 'wait', hideCircle: true }
     ];
 
     /** C-50 Not Found: after the wiring check, rescan on the console. */
     const C50_RESCAN_STEPS = C50_SCAN_STEPS.concat([
-        { goal: 'Check outputs', state: 'SETUP', title: 'C-50 found', message: 'The C-100 sees the C-50 again. Press Done, or open I/O Assignment to check each sensor\'s output.', action: 'wait', hideCircle: true }
+        { goal: 'Check outputs', state: 'SETUP', title: 'C-50 found', message: 'The C-100 sees the C-50 again. Press Done to finish the lesson.', action: 'wait', hideCircle: true }
     ]);
 
     /** Console walkthroughs started from the troubleshooting list. */
     const TS_FLOWS = {
-        'silo-dimensions': { steps: SILO_DIMENSION_STEPS },
-        'c50-rescan': { steps: C50_RESCAN_STEPS, prep: () => { ensureGuideSensors(); } },
-        'assign-outputs': { steps: ASSIGN_OUTPUT_STEPS, prep: () => { ensureGuideSensors(); ensureGuideC50Ready(); } }
+        'silo-dimensions': {
+            steps: SILO_DIMENSION_STEPS,
+            prep: () => { ensureLessonSensors(); },
+            doneTitle: 'Silo Size Saved',
+            doneLine: function siloDoneLine() {
+                const n = enabledSensors.length;
+                return 'Set All saved the new size to ' + n + ' sensor' + (n === 1 ? '' : 's') + '.';
+            }
+        },
+        'c50-rescan': {
+            steps: C50_RESCAN_STEPS,
+            prep: () => { ensureLessonSensors(); disableC50Expansion(); },
+            doneTitle: 'C-50 Found',
+            doneLine: 'The C-100 sees the C-50 again. Its outputs can be checked in I/O Assignment.'
+        },
+        'assign-outputs': {
+            steps: ASSIGN_OUTPUT_STEPS,
+            prep: () => { ensureLessonSensors(['001', '004']); ensureGuideC50Ready(); },
+            doneTitle: 'Port Changed',
+            doneLine: 'Sensor 004 now goes out C-50 port 2.'
+        }
     };
+
+    let lessonToastTimer = null;
+
+    /** Brief end-of-lesson acknowledgement for troubleshooting (setup guides keep the full celebration). */
+    function showLessonToast(title, line) {
+        const toast = document.getElementById('lesson-toast');
+        const titleEl = document.getElementById('lesson-toast-title');
+        const lineEl = document.getElementById('lesson-toast-line');
+        if (!toast || !titleEl || !lineEl) return;
+        titleEl.textContent = title || 'Lesson complete';
+        lineEl.textContent = line || '';
+        toast.classList.add('show');
+        if (lessonToastTimer) clearTimeout(lessonToastTimer);
+        lessonToastTimer = setTimeout(() => hideLessonToast(), 4200);
+    }
+
+    function hideLessonToast() {
+        const toast = document.getElementById('lesson-toast');
+        if (toast) toast.classList.remove('show');
+        if (lessonToastTimer) {
+            clearTimeout(lessonToastTimer);
+            lessonToastTimer = null;
+        }
+    }
     function escapeHtmlForRecap(s) {
         if (s == null) return '';
         return String(s)
@@ -6605,6 +6722,15 @@
 
     function nextTutorialStep() {
         showTutorialStep(currentTutorialStep + 1);
+    }
+
+    /** True when no later step survives skipWhen, i.e. the current step is the lesson's last one. */
+    function isOnLastTutorialStep() {
+        for (let i = currentTutorialStep + 1; i < activeTutorialSteps.length; i++) {
+            const s = activeTutorialSteps[i];
+            if (!s.skipWhen || !s.skipWhen()) return false;
+        }
+        return true;
     }
 
     function resizeTutorialCompleteMiniWrap() {
@@ -7083,6 +7209,7 @@
     }
 
     function hideSessionOverlaysAndTutorialChrome() {
+        hideLessonToast();
         const tcOverlay = document.getElementById('tutorial-complete-overlay');
         if (tcOverlay) {
             tcOverlay.classList.remove('tutorial-complete--visible');
@@ -7473,16 +7600,22 @@
     }
 
     function endTutorial(skipped) {
-        if (troubleshootingActive) {
-            stopTroubleshootingWalkthrough();
-            return;
-        }
         tutorialActive = false;
         if (tutorialAdvanceTimer) {
             clearTimeout(tutorialAdvanceTimer);
             tutorialAdvanceTimer = null;
         }
         updateTutorialUI();
+        if (troubleshootingActive) {
+            /* Troubleshooting ends briefly: acknowledge, release the console, keep the topic list clickable. */
+            const flow = TS_FLOWS[tsActiveFlowId];
+            const title = skipped ? 'Lesson closed' : ((flow && flow.doneTitle) || 'Lesson complete');
+            const line = skipped ? 'Pick another topic.'
+                : ((flow && (typeof flow.doneLine === 'function' ? flow.doneLine() : flow.doneLine)) || '');
+            stopTroubleshootingWalkthrough();
+            showLessonToast(title, line);
+            return;
+        }
         showTutorialCompleteOverlay(!!skipped);
     }
 
@@ -8410,7 +8543,9 @@
     if (tutorialExitButton) {
         tutorialExitButton.addEventListener('click', () => {
             if (troubleshootingActive) {
-                stopTroubleshootingWalkthrough();
+                /* Done on the final step is the lesson end; Done earlier still just closes it. */
+                if (isOnLastTutorialStep()) endTutorial(false);
+                else stopTroubleshootingWalkthrough();
                 return;
             }
             returnToGuidePicker();
