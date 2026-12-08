@@ -6288,7 +6288,7 @@
         {
             id: 'break',
             label: 'Break — Communications Error',
-            hint: 'Sensors stop talking. Check the SB-485 wiring in 3D.',
+            hint: 'Sensors stop talking. Check the SB-485 wiring and termination in 3D.',
             kind: 'wiring',
             scene: 'break'
         },
@@ -7853,9 +7853,10 @@
                 { title: 'Find SB-485', text: 'Open the C-100 and look at the bottom row of terminals. SB-485 (CN7) is the sensor terminal. It sits between EX-485 and 24 VDC.', show: [], focus: ['blk-sb'] },
                 { title: 'Sensor wires land in SB-485', text: 'The cable from the SmartBobs lands here: + to +, − to −, shield to SH. Give each wire a light tug. None should pull out.', show: ['in', 'dev-sensors'], focus: ['blk-sb', 'in'] },
                 { title: 'Gateway wires leave from SB-485', text: 'Using a gateway or RS-485 converter? Its cable leaves from the same SB-485 screws, doubled up with the sensor wires: 485+ with +, 485− with −. If that pair is loose or missing, the gateway shows Break.', show: ['in', 'out', 'dev-sensors', 'dev-gw'], focus: ['blk-sb', 'out'] },
+                { title: 'Termination: IN → OUT', text: 'SmartBobs only: when SB-485 goes to a gateway or RS-485 converter, set the C-100 termination from IN to OUT. On the console: Setup → SB-485 Termination → Out.', show: ['in', 'out', 'dev-sensors', 'dev-gw'], focus: ['blk-sb', 'out'] },
                 { title: 'Not in EX-485', text: 'EX-485 is only for C-50 consoles. Sensor or gateway wires on EX-485 never reach the sensors. Move them to SB-485.', show: ['bad', 'bad-mark', 'dev-sensors'], focus: ['blk-ex', 'bad'], wrong: 'Wrong: sensor wires on EX-485' },
                 { title: '+ and − not swapped', text: 'Check every stop on the line: each sensor, the C-100, the gateway. + must meet + and − must meet −. One swap anywhere silences the whole line.', show: ['swap', 'swap-mark', 'dev-sensors'], focus: ['blk-sb', 'swap'], wrong: 'Wrong: + and − swapped' },
-                { title: 'Wired right', text: 'Sensors land in SB-485. The gateway leaves from SB-485. EX-485 stays free for a C-50. Still Break? Open the article.', show: ['in', 'out', 'dev-sensors', 'dev-gw'], focus: ['in', 'out'], correct: true }
+                { title: 'Wired right', text: 'Sensors land in SB-485. The gateway leaves from SB-485 with termination set from IN to OUT. EX-485 stays free for a C-50. Still Break? Open the article.', show: ['in', 'out', 'dev-sensors', 'dev-gw'], focus: ['in', 'out'], correct: true }
             ],
             finish: { troubleshoot: [{ label: 'Open the Break article ↗', url: TS_COMM_ERROR_URL }, { label: 'Done', close: true }] }
         },
