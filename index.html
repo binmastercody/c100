@@ -54,25 +54,69 @@
 
         .home-page {
             background: #ffffff;
-            border-radius: 20px;
-            padding: 32px;
-            max-width: 460px;
+            border-radius: 24px;
+            padding: 26px 24px 24px;
+            max-width: 560px;
             width: 100%;
             box-shadow: 0 18px 50px rgba(0, 0, 0, 0.35);
             text-align: center;
+            box-sizing: border-box;
+        }
+
+        .c100-welcome-photo-wrap {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            height: 176px;
+            margin: 0 auto 12px;
+        }
+
+        .c100-welcome-photo {
+            display: block;
+            width: auto;
+            max-width: 100%;
+            height: 100%;
+            object-fit: contain;
+            filter: drop-shadow(0 12px 18px rgba(0, 0, 0, 0.22));
+            animation: c100-welcome-float 4.2s ease-in-out infinite;
+        }
+
+        @keyframes c100-welcome-float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-6px); }
         }
 
         .home-page h1 {
             color: #764ba2;
-            margin-bottom: 12px;
-            font-size: 28px;
+            margin: 0 0 10px;
+            font-family: 'Outfit', system-ui, sans-serif;
+            font-weight: 700;
+            line-height: 1.2;
         }
 
-        .home-page p {
-            color: #555;
-            margin-bottom: 24px;
-            font-size: 15px;
-            line-height: 1.6;
+        .welcome-line {
+            display: block;
+            color: var(--c100-purple-ink);
+            font-size: clamp(1.25rem, 4.8vw, 1.5rem);
+        }
+
+        .welcome-line--accent {
+            color: var(--c100-purple-end);
+            font-size: clamp(1.45rem, 5.6vw, 1.85rem);
+        }
+
+        .home-page .welcome-tagline {
+            color: #666;
+            margin: 0 auto 18px;
+            max-width: 340px;
+            font-size: 14px;
+            line-height: 1.5;
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .c100-welcome-photo {
+                animation: none;
+            }
         }
         .tutorial-tooltip {
             position: fixed;
@@ -167,34 +211,97 @@
         .device-type-selection {
             display: flex;
             flex-direction: column;
-            gap: 14px;
+            gap: 10px;
+            width: 100%;
+            max-width: 340px;
+            margin: 0 auto;
         }
 
         .device-btn {
             background: var(--c100-ts-gradient);
             color: #ffffff;
             border: none;
-            padding: 16px 20px;
-            font-size: 18px;
-            font-weight: bold;
+            padding: 12px 18px;
             border-radius: 12px;
             cursor: pointer;
-            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.25);
-            transition: transform 0.2s ease, box-shadow 0.2s ease;
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.35);
+            transition: transform 0.15s ease, box-shadow 0.15s ease;
             text-align: center;
-            line-height: 1.35;
+            line-height: 1.3;
             width: 100%;
             box-sizing: border-box;
         }
 
+        .device-btn__title {
+            display: block;
+            font-family: 'Outfit', system-ui, sans-serif;
+            font-size: 16px;
+            font-weight: 700;
+        }
+
+        .device-btn__sub {
+            display: block;
+            margin-top: 2px;
+            font-size: 12px;
+            font-weight: 500;
+            color: rgba(255, 255, 255, 0.88);
+        }
+
         .device-btn:hover {
             transform: translateY(-2px);
-            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.35);
+            box-shadow: 0 8px 22px rgba(102, 126, 234, 0.5);
         }
 
         .device-btn:active {
             transform: translateY(0);
-            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+            box-shadow: 0 3px 12px rgba(102, 126, 234, 0.4);
+        }
+
+        /* BinDisc-style side-by-side welcome layout */
+        @media (min-width: 720px) {
+            .home-page {
+                display: grid;
+                grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+                grid-template-rows: auto auto 1fr;
+                gap: 4px 26px;
+                align-items: center;
+                padding: 28px 30px;
+                text-align: left;
+            }
+
+            .c100-welcome-photo-wrap {
+                grid-column: 1;
+                grid-row: 1 / span 3;
+                height: 250px;
+                margin: 0;
+            }
+
+            .home-page h1 {
+                grid-column: 2;
+                margin-bottom: 8px;
+            }
+
+            .welcome-line {
+                font-size: 1.3rem;
+            }
+
+            .welcome-line--accent {
+                font-size: 1.6rem;
+            }
+
+            .home-page .welcome-tagline {
+                grid-column: 2;
+                margin: 0 0 16px;
+                max-width: none;
+                text-align: left;
+            }
+
+            .device-type-selection {
+                grid-column: 2;
+                align-self: start;
+                max-width: none;
+                margin: 0;
+            }
         }
 
         .hidden {
@@ -1051,16 +1158,14 @@
             max-height: 100dvh;
             overflow: hidden;
             font-family: "DM Sans", system-ui, -apple-system, Segoe UI, sans-serif;
-            background:
-                radial-gradient(ellipse 120% 80% at 50% 0%, rgba(99, 102, 241, 0.22) 0%, transparent 55%),
-                radial-gradient(ellipse 90% 60% at 100% 100%, rgba(167, 139, 250, 0.18) 0%, transparent 50%),
-                linear-gradient(168deg, #0f172a 0%, #1e1b4b 38%, #172554 72%, #0c1222 100%);
-            color: #e2e8f0;
+            /* Same purple as the rest of the guide; the recap sits in a white card. */
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: #374151;
             -webkit-overflow-scrolling: touch;
             align-self: stretch;
             width: 100%;
             box-sizing: border-box;
-            scrollbar-gutter: stable;
+            padding: max(14px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) max(14px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left));
         }
         .tutorial-recap-page.tutorial-recap-page--visible {
             display: flex;
@@ -1074,7 +1179,11 @@
             width: 100%;
             margin: 0 auto;
             box-sizing: border-box;
-            padding: max(16px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) 0 max(16px, env(safe-area-inset-left));
+            padding: 20px 18px 0;
+            background: #ffffff;
+            border-radius: 20px;
+            box-shadow: 0 18px 50px rgba(0, 0, 0, 0.35);
+            overflow: hidden;
         }
         .tutorial-recap-page__header {
             flex-shrink: 0;
@@ -1085,14 +1194,14 @@
             font-family: "Outfit", "DM Sans", system-ui, sans-serif;
             font-size: clamp(1.35rem, 4vw, 1.75rem);
             font-weight: 700;
-            color: #f8fafc;
+            color: #764ba2;
             margin: 0 0 8px;
         }
         .tutorial-recap-page__lede {
             margin: 0;
             font-size: 0.9rem;
             line-height: 1.45;
-            color: #94a3b8;
+            color: #6b7280;
         }
         .tutorial-recap-page__body {
             flex: 1 1 auto;
@@ -1109,13 +1218,13 @@
             font-family: "Outfit", "DM Sans", system-ui, sans-serif;
             font-size: 1rem;
             font-weight: 600;
-            color: #f1f5f9;
+            color: #312e81;
             margin: 0 0 12px;
         }
         .recap-note {
             margin: 0 0 16px;
             font-size: 0.85rem;
-            color: #94a3b8;
+            color: #6b7280;
         }
         .recap-list {
             margin: 0;
@@ -1126,22 +1235,25 @@
         }
         .recap-item strong {
             display: block;
-            color: #a5b4fc;
-            font-weight: 600;
+            color: #4338ca;
+            font-weight: 700;
             margin-bottom: 0.3rem;
         }
         .recap-item p {
             margin: 0;
-            color: #cbd5e1;
+            color: #374151;
             font-weight: 400;
         }
         .tutorial-recap-page__footer {
             flex-shrink: 0;
-            margin-top: auto;
-            padding-top: 12px;
-            padding-bottom: max(12px, env(safe-area-inset-bottom));
-            border-top: 1px solid rgba(148, 163, 184, 0.2);
-            background: linear-gradient(180deg, transparent 0%, rgba(15, 23, 42, 0.92) 40%);
+            margin: auto -18px 0;
+            padding: 14px 18px 16px;
+            border-top: 1px solid #ede9fe;
+            background: #ffffff;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 8px;
         }
         .tutorial-recap-page__complete {
             width: 100%;
@@ -1242,12 +1354,31 @@
                 overflow: hidden;
                 box-sizing: border-box;
             }
+            .main-content:has(#home-page:not(.hidden)) {
+                align-items: flex-start;
+                overflow-y: auto;
+                -webkit-overflow-scrolling: touch;
+            }
+            /* Tall phones: center the welcome card like the BinDisc guide. */
+            @media (min-height: 700px) {
+                .main-content:has(#home-page:not(.hidden)) {
+                    align-items: center;
+                }
+            }
             .home-page {
-                padding: 22px max(16px, env(safe-area-inset-left)) 22px max(16px, env(safe-area-inset-right));
-                border-radius: 16px;
+                padding: 20px max(16px, env(safe-area-inset-left)) 22px max(16px, env(safe-area-inset-right));
+                border-radius: 18px;
             }
             .home-page h1 {
                 font-size: clamp(22px, 6vw, 28px);
+            }
+            .c100-welcome-photo-wrap {
+                height: 170px;
+                margin-bottom: 10px;
+            }
+            .home-page .welcome-tagline {
+                margin-bottom: 16px;
+                font-size: 13px;
             }
 
             /*
@@ -1648,6 +1779,1193 @@
             }
         }
 
+        /* --- Troubleshooting: 3D-style side panel on desktop; full page on mobile --- */
+        .troubleshoot-launch {
+            position: fixed;
+            top: max(10px, env(safe-area-inset-top));
+            left: max(10px, env(safe-area-inset-left));
+            z-index: 10018;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            border: 1px solid rgba(255, 255, 255, 0.42);
+            background: rgba(49, 46, 129, 0.55);
+            color: #ffffff;
+            font-family: inherit;
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 0.02em;
+            padding: 8px 12px;
+            border-radius: 999px;
+            cursor: pointer;
+            box-shadow: 0 2px 12px rgba(49, 46, 129, 0.35);
+        }
+
+        .troubleshoot-launch:hover {
+            background: rgba(49, 46, 129, 0.72);
+            border-color: rgba(255, 255, 255, 0.6);
+        }
+
+        .troubleshoot-launch svg {
+            flex: none;
+        }
+
+        .ts-panel {
+            display: none;
+            position: fixed;
+            top: 28px;
+            left: auto;
+            right: auto;
+            z-index: 10012;
+            width: 272px;
+            max-height: calc(100vh - 56px);
+            flex-direction: column;
+            overflow: hidden;
+            background: #ffffff;
+            color: var(--c100-purple-ink);
+            border: none;
+            border-radius: 16px;
+            box-shadow: 0 10px 28px rgba(30, 20, 60, 0.22);
+            font-family: 'DM Sans', Arial, sans-serif;
+        }
+
+        body.desk-sidebar .ts-panel {
+            display: flex;
+        }
+
+        .ts-panel__hdr {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 14px 14px 0;
+            border-bottom: none;
+            background: transparent;
+            flex: none;
+        }
+
+        .ts-panel__hdr svg {
+            flex: none;
+            color: #b82220;
+        }
+
+        .ts-panel__title {
+            flex: 1;
+            font-family: 'Outfit', system-ui, sans-serif;
+            font-size: 16px;
+            font-weight: 700;
+            letter-spacing: 0;
+        }
+
+        .ts-panel__min {
+            width: 24px;
+            height: 24px;
+            padding: 0;
+            border: none;
+            border-radius: 8px;
+            background: #f3f0ff;
+            color: var(--c100-purple-ink);
+            cursor: pointer;
+            font-family: inherit;
+            font-size: 16px;
+            line-height: 1;
+            flex: none;
+        }
+
+        .ts-panel__min:hover,
+        .ts-panel__min:focus-visible {
+            background: #ebe5ff;
+            color: var(--c100-purple-muted);
+            outline: none;
+        }
+
+        .ts-panel__model {
+            padding: 2px 14px 10px;
+            font-size: 12px;
+            font-weight: 500;
+            color: #777777;
+            flex: none;
+        }
+
+        .ts-panel__body {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+            min-height: 0;
+            padding: 0 8px 8px;
+            overflow-y: auto;
+        }
+
+        .ts-panel.is-mini .ts-panel__model,
+        .ts-panel.is-mini .ts-panel__body {
+            display: none;
+        }
+
+        .ts-topic {
+            display: block;
+            width: 100%;
+            margin: 0;
+            padding: 8px 10px;
+            text-align: left;
+            border: none;
+            border-radius: 10px;
+            background: transparent;
+            color: var(--c100-purple-ink);
+            cursor: pointer;
+            font-family: inherit;
+        }
+
+        .ts-topic:hover {
+            background: #f3f0ff;
+        }
+
+        .ts-topic.is-on {
+            background: var(--c100-ts-gradient);
+            color: #ffffff;
+        }
+
+        .ts-topic__title {
+            display: block;
+            font-size: 13px;
+            font-weight: 700;
+            line-height: 1.3;
+        }
+
+        .ts-topic__hint {
+            display: block;
+            margin-top: 2px;
+            font-size: 11px;
+            font-weight: 400;
+            line-height: 1.35;
+            color: #777777;
+        }
+
+        .ts-topic.is-on .ts-topic__hint {
+            color: rgba(255, 255, 255, 0.85);
+        }
+
+        /* Kind badges live on the full-page mobile list only. */
+        .ts-topic__kind {
+            display: none;
+        }
+
+        /* Full-page troubleshooting used below the side-panel breakpoint. */
+        .troubleshoot-page {
+            display: none;
+            position: fixed;
+            inset: 0;
+            z-index: 10030;
+            overflow-y: auto;
+            -webkit-overflow-scrolling: touch;
+            padding: max(14px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) max(20px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left));
+            box-sizing: border-box;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+
+        .troubleshoot-page.is-open {
+            display: block;
+        }
+
+        .troubleshoot-page__inner {
+            width: 100%;
+            max-width: 560px;
+            margin: 0 auto;
+            padding: 20px 18px 24px;
+            box-sizing: border-box;
+            background: #ffffff;
+            border-radius: 20px;
+            box-shadow: 0 18px 50px rgba(0, 0, 0, 0.35);
+        }
+
+        .troubleshoot-page__head {
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+        }
+
+        .troubleshoot-back {
+            width: 36px;
+            height: 36px;
+            flex: none;
+            border: 1px solid var(--c100-purple-border);
+            border-radius: 50%;
+            background: var(--c100-purple-surface);
+            color: var(--c100-purple-ink);
+            font-family: inherit;
+            font-size: 18px;
+            line-height: 1;
+            cursor: pointer;
+        }
+
+        .troubleshoot-back:hover {
+            background: #f3f0ff;
+        }
+
+        .troubleshoot-page__headtext {
+            min-width: 0;
+            padding-top: 1px;
+        }
+
+        .troubleshoot-page h1 {
+            margin: 0;
+            color: #764ba2;
+            font-size: 26px;
+            line-height: 1.1;
+        }
+
+        .troubleshoot-page__model {
+            margin: 4px 0 0;
+            color: #6b7280;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .troubleshoot-page__intro {
+            margin: 14px 0 0;
+            color: #555;
+            font-size: 14px;
+            line-height: 1.5;
+        }
+
+        .troubleshoot-issues {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            margin-top: 16px;
+        }
+
+        .troubleshoot-issue {
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+            width: 100%;
+            margin: 0;
+            padding: 14px;
+            text-align: left;
+            border: 1px solid #e7e1fb;
+            border-radius: 14px;
+            background: #ffffff;
+            color: var(--c100-purple-ink);
+            cursor: pointer;
+            font-family: inherit;
+            transition: border-color 0.15s ease, background 0.15s ease, transform 0.15s ease;
+        }
+
+        .troubleshoot-issue:hover,
+        .troubleshoot-issue:focus-visible {
+            border-color: var(--c100-purple-border);
+            background: #faf8ff;
+            outline: none;
+            transform: translateY(-1px);
+        }
+
+        .troubleshoot-issue__num {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 30px;
+            height: 30px;
+            flex: none;
+            border-radius: 50%;
+            background: var(--c100-ts-gradient);
+            color: #ffffff;
+            font-size: 13px;
+            font-weight: 700;
+        }
+
+        .troubleshoot-issue__text {
+            display: flex;
+            flex-direction: column;
+            gap: 3px;
+            flex: 1;
+            min-width: 0;
+        }
+
+        .troubleshoot-issue__label {
+            font-size: 14px;
+            font-weight: 700;
+            line-height: 1.3;
+        }
+
+        .troubleshoot-issue__hint {
+            font-size: 12.5px;
+            font-weight: 400;
+            line-height: 1.4;
+            color: #6b7280;
+        }
+
+        .troubleshoot-kind {
+            align-self: flex-start;
+            margin-top: 3px;
+            padding: 2px 7px;
+            border-radius: 999px;
+            font-size: 10px;
+            font-weight: 700;
+            letter-spacing: 0.03em;
+            text-transform: uppercase;
+        }
+
+        .troubleshoot-kind--link {
+            background: #fdecec;
+            color: #b82220;
+        }
+
+        .troubleshoot-kind--walkthrough {
+            background: #ebe8fb;
+            color: #5b21b6;
+        }
+
+        .troubleshoot-kind--wiring {
+            background: #dcfce7;
+            color: #166534;
+        }
+
+        /* Guide picker sits above the console; wiring check above both. */
+        .guide-page {
+            z-index: 10032;
+        }
+
+        .guide-page.is-open {
+            display: flex;
+            align-items: center;
+        }
+
+        /* PDF guides */
+        .pdf-page {
+            z-index: 10036;
+        }
+
+        .pdf-open-btn {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            width: 100%;
+            margin-top: 14px;
+            padding: 12px 14px;
+            border: 1px solid var(--c100-purple-border);
+            border-radius: 12px;
+            background: var(--c100-purple-surface);
+            color: var(--c100-purple-muted);
+            font: 700 14px 'DM Sans', Arial, sans-serif;
+            cursor: pointer;
+        }
+
+        .pdf-open-btn:hover {
+            background: #f3f0ff;
+        }
+
+        .pdf-sec {
+            margin: 20px 0 6px;
+            padding-bottom: 5px;
+            border-bottom: 2px solid #ede9fe;
+            font-size: 12px;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            color: #7c3aed;
+        }
+
+        .pdf-row {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px 12px;
+            padding: 12px 0;
+            border-bottom: 1px solid #f1f0f7;
+        }
+
+        .pdf-row__text {
+            display: flex;
+            flex-direction: column;
+            min-width: 0;
+            flex: 1 1 180px;
+        }
+
+        .pdf-row__title {
+            font-size: 15px;
+            font-weight: 700;
+            color: var(--c100-purple-ink);
+        }
+
+        .pdf-row__meta {
+            font-size: 12px;
+            color: #6b7280;
+            margin-top: 2px;
+        }
+
+        .pdf-row__actions {
+            display: flex;
+            gap: 6px;
+        }
+
+        .pdf-act {
+            border: 1px solid var(--c100-purple-border);
+            border-radius: 999px;
+            padding: 7px 12px;
+            background: #ffffff;
+            color: var(--c100-purple-muted);
+            font: 700 12.5px 'DM Sans', Arial, sans-serif;
+            text-decoration: none;
+            cursor: pointer;
+            white-space: nowrap;
+        }
+
+        .pdf-act--main {
+            background: var(--c100-ts-gradient);
+            border-color: transparent;
+            color: #ffffff;
+        }
+
+        .pdf-toast {
+            position: fixed;
+            left: 50%;
+            bottom: 28px;
+            z-index: 10070;
+            transform: translate(-50%, 20px);
+            padding: 10px 16px;
+            border-radius: 999px;
+            background: #312e81;
+            color: #ffffff;
+            font: 600 13px 'DM Sans', Arial, sans-serif;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.2s ease, transform 0.2s ease;
+        }
+
+        .pdf-toast.show {
+            opacity: 1;
+            transform: translate(-50%, 0);
+        }
+
+        .guide-page .troubleshoot-issues {
+            margin-top: 18px;
+        }
+
+        .wiring-page {
+            z-index: 10034;
+        }
+
+        .wiring-page__inner {
+            max-width: 820px;
+        }
+
+        /* --- 3D wiring stage --- */
+        .wz-stage {
+            position: relative;
+            margin-top: 14px;
+            height: clamp(230px, 46vw, 380px);
+            border-radius: 16px;
+            background: radial-gradient(ellipse at 50% 35%, #f5f3ff 0%, #e9e5fb 70%, #ddd6fe 100%);
+            perspective: 1100px;
+            perspective-origin: 50% 30%;
+            overflow: hidden;
+            touch-action: none;
+            cursor: grab;
+            user-select: none;
+        }
+
+        .wz-stage.is-dragging {
+            cursor: grabbing;
+        }
+
+        .wz-plane {
+            --rx: 36deg;
+            --rz: -8deg;
+            position: absolute;
+            left: 50%;
+            top: 47%;
+            /* Fit inside the stage height (aspect 800:460) so device boxes are never cut off. */
+            width: min(92%, calc(clamp(230px, 46vw, 380px) * 1.6));
+            aspect-ratio: 800 / 460;
+            /* --u = one drawing unit (plane width / 800) in px, set from JS; 3D heights use it. */
+            --u: 0.8px;
+            /* scale3d (not scale) so raised parts keep their height when the phone view zooms in. */
+            transform: translate(-50%, -50%) rotateX(var(--rx)) rotateZ(var(--rz)) scale3d(var(--zs, 1), var(--zs, 1), var(--zs, 1)) translate(var(--zx, 0%), var(--zy, 0%));
+            transform-style: preserve-3d;
+            transition: transform 0.45s cubic-bezier(.2, .8, .2, 1);
+        }
+
+        .wz-stage.is-dragging .wz-plane {
+            transition: none;
+        }
+
+        .wz-svg {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            overflow: visible;
+            transform: translateZ(0);
+        }
+
+        /*
+         * Real 3D boxes (terminal blocks, devices, enclosure walls). Footprint = the element box in
+         * drawing units; --h = height in units; faces fold up from the footprint edges.
+         */
+        .wz-box {
+            position: absolute;
+            transform-style: preserve-3d;
+            transform: translateZ(calc(var(--z0, 0) * var(--u)));
+            pointer-events: none;
+        }
+
+        .wz-face {
+            position: absolute;
+            box-sizing: border-box;
+            -webkit-backface-visibility: hidden;
+            backface-visibility: hidden;
+        }
+
+        .wz-face--top {
+            inset: 0;
+            transform: translateZ(calc(var(--h) * var(--u)));
+        }
+
+        .wz-face--front {
+            left: 0;
+            right: 0;
+            bottom: 0;
+            height: calc(var(--h) * var(--u));
+            transform-origin: 50% 100%;
+            transform: rotateX(-90deg);
+        }
+
+        .wz-face--back {
+            left: 0;
+            right: 0;
+            top: 0;
+            height: calc(var(--h) * var(--u));
+            transform-origin: 50% 0;
+            transform: rotateX(90deg);
+        }
+
+        .wz-face--left {
+            top: 0;
+            bottom: 0;
+            left: 0;
+            width: calc(var(--h) * var(--u));
+            transform-origin: 0 50%;
+            transform: rotateY(-90deg);
+        }
+
+        .wz-face--right {
+            top: 0;
+            bottom: 0;
+            right: 0;
+            width: calc(var(--h) * var(--u));
+            transform-origin: 100% 50%;
+            transform: rotateY(90deg);
+        }
+
+        /* Flat parts lying on the board inside a box (shadow, focus ring, label). */
+        .wz-flat {
+            position: absolute;
+            transform: translateZ(0.6px);
+        }
+
+        .wz-shadow {
+            inset: 0;
+            border-radius: calc(4 * var(--u));
+            box-shadow: calc(3 * var(--u)) calc(8 * var(--u)) calc(12 * var(--u)) rgba(0, 0, 0, 0.5);
+        }
+
+        /* Enclosure walls: the board SVG is the lid, the walls drop below it. */
+        .wz-enc3d .wz-face { background: #9ca3af; }
+        .wz-enc3d .wz-face--front { background: linear-gradient(#a3a9b4, #7b8190); }
+        .wz-enc3d .wz-face--left,
+        .wz-enc3d .wz-face--right { background: #858b97; }
+        .wz-enc-shadow {
+            inset: 0;
+            transform: none;
+            border-radius: calc(10 * var(--u));
+            background: rgba(49, 46, 129, 0.25);
+            box-shadow: 0 calc(26 * var(--u)) calc(36 * var(--u)) rgba(49, 46, 129, 0.35);
+        }
+
+        /* Green Phoenix-style terminal block. */
+        .wz-blk .wz-face--top {
+            border: calc(1.5 * var(--u)) solid #14532d;
+            border-radius: calc(3 * var(--u));
+            background: linear-gradient(#34c584, #22a06b 40%, #1e9461);
+        }
+
+        .wz-blk .wz-face--front {
+            border: calc(1.5 * var(--u)) solid #14532d;
+            background: linear-gradient(#1f9562, #167a4f);
+        }
+
+        .wz-blk .wz-face--left,
+        .wz-blk .wz-face--right { background: #126c45; border: calc(1 * var(--u)) solid #0f4d32; }
+        .wz-blk .wz-face--back { background: #0f5f3c; }
+
+        .wz-mark {
+            position: absolute;
+            left: 0;
+            right: 0;
+            top: 0;
+            height: calc(15 * var(--u));
+            background: #15603f;
+            border-bottom: calc(1 * var(--u)) solid #0f4d32;
+        }
+
+        .wz-pinlbl {
+            position: absolute;
+            top: 0;
+            width: calc(40 * var(--u));
+            margin-left: calc(-20 * var(--u));
+            line-height: calc(15 * var(--u));
+            text-align: center;
+            font: 700 calc(12 * var(--u)) 'DM Sans', Arial, sans-serif;
+            color: #ffffff;
+            white-space: nowrap;
+        }
+
+        .wz-blk--small .wz-pinlbl { font-size: calc(9.5 * var(--u)); }
+
+        .wz-screw {
+            position: absolute;
+            box-sizing: border-box;
+            border-radius: 50%;
+            border: calc(2 * var(--u)) solid #4b5563;
+            background: radial-gradient(circle at 35% 30%, #ffffff 0%, #e5e7eb 40%, #9ca3af 100%);
+            box-shadow: 0 0 0 calc(2 * var(--u)) #0f5f3c;
+        }
+
+        .wz-screw::after {
+            content: '';
+            position: absolute;
+            left: 14%;
+            right: 14%;
+            top: 50%;
+            height: calc(2.5 * var(--u));
+            margin-top: calc(-1.25 * var(--u));
+            border-radius: calc(2 * var(--u));
+            background: #4b5563;
+            transform: rotate(45deg);
+        }
+
+        /* Wire-entry openings: notches on the top's front edge (seen in Flat) and holes in the front face. */
+        .wz-notch {
+            position: absolute;
+            bottom: 0;
+            width: calc(16 * var(--u));
+            height: calc(7 * var(--u));
+            margin-left: calc(-8 * var(--u));
+            border-radius: calc(2 * var(--u)) calc(2 * var(--u)) 0 0;
+            background: #052e1c;
+        }
+
+        .wz-hole {
+            position: absolute;
+            bottom: 0;
+            width: calc(16 * var(--u));
+            height: calc(14 * var(--u));
+            margin-left: calc(-8 * var(--u));
+            border-radius: calc(3 * var(--u)) calc(3 * var(--u)) 0 0;
+            background: #031a10;
+            box-shadow: inset 0 calc(3 * var(--u)) 0 #9ca3af, inset 0 calc(5 * var(--u)) calc(3 * var(--u)) rgba(0, 0, 0, 0.6);
+        }
+
+        .wz-blk__label {
+            position: absolute;
+            left: -50%;
+            right: -50%;
+            bottom: calc(100% + 5 * var(--u));
+            text-align: center;
+            white-space: nowrap;
+            font: 700 calc(15 * var(--u)) / 1 'DM Sans', Arial, sans-serif;
+            color: #ffffff;
+            text-shadow: 0 calc(1 * var(--u)) calc(2 * var(--u)) rgba(0, 0, 0, 0.45);
+        }
+
+        .wz-blk__label small {
+            font-size: calc(11 * var(--u));
+            font-weight: 600;
+            color: #a7f3d0;
+        }
+
+        /* Raised device boxes at the bottom. */
+        .wz-dev .wz-face--top {
+            border: calc(2.5 * var(--u)) solid #a78bfa;
+            border-radius: calc(6 * var(--u));
+            background: #ffffff;
+            overflow: hidden;
+        }
+
+        .wz-dev .wz-face--front { background: linear-gradient(#ede9fe, #c4b5fd); border: calc(1 * var(--u)) solid #a78bfa; }
+        .wz-dev .wz-face--left,
+        .wz-dev .wz-face--right { background: #b9a8f5; }
+        .wz-dev .wz-face--back { background: #a796ee; }
+        .wz-dev--bad .wz-face--top { border-color: #ef4444; background: #fef2f2; }
+        .wz-dev--bad .wz-face--front { background: linear-gradient(#fee2e2, #fca5a5); border-color: #ef4444; }
+        .wz-dev--bad .wz-face--left,
+        .wz-dev--bad .wz-face--right,
+        .wz-dev--bad .wz-face--back { background: #f19999; }
+
+        .wz-facesvg {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+        }
+
+        .wz-facesvg text {
+            font-family: 'DM Sans', Arial, sans-serif;
+            text-anchor: middle;
+        }
+
+        /* Focus: pulsing ring on the board around the part, glow on its top. */
+        .wz-ring3d {
+            box-sizing: border-box;
+            border: calc(4 * var(--u)) solid #f59e0b;
+            border-radius: calc(12 * var(--u));
+            opacity: 0;
+        }
+
+        .is-focus > .wz-ring3d {
+            opacity: 1;
+            animation: wz-ring3d-pulse 1.4s ease-in-out infinite;
+        }
+
+        .wz-box.is-focus > .wz-face--top {
+            box-shadow: 0 0 0 calc(3 * var(--u)) #fbbf24, 0 0 calc(16 * var(--u)) rgba(251, 191, 36, 0.85);
+        }
+
+        @keyframes wz-ring3d-pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.35; }
+        }
+
+        /* Raised red X marker over a wrong spot. */
+        .wz-badge {
+            position: absolute;
+            transform: translateZ(calc(var(--z, 40) * var(--u)));
+            filter: drop-shadow(0 calc(4 * var(--u)) calc(4 * var(--u)) rgba(0, 0, 0, 0.45));
+        }
+
+        .wz-badge svg {
+            display: block;
+            width: 100%;
+            height: 100%;
+            overflow: visible;
+        }
+
+        .wz-svg text {
+            font-family: 'DM Sans', Arial, sans-serif;
+            text-anchor: middle;
+        }
+
+        .wz-pin {
+            fill: #ffffff;
+            font-size: 14px;
+            font-weight: 700;
+        }
+
+        .wz-blk-label {
+            fill: #ffffff;
+            font-size: 15px;
+            font-weight: 700;
+        }
+
+        .wz-blk-cn {
+            fill: #a7f3d0;
+            font-size: 11px;
+            font-weight: 600;
+        }
+
+        .wz-enc-label {
+            fill: #312e81;
+            font-size: 18px;
+            font-weight: 700;
+            text-anchor: start !important;
+        }
+
+        .wz-enc-sub {
+            fill: #6b7280;
+            font-size: 13px;
+            text-anchor: start !important;
+        }
+
+        .wz-dev-title {
+            fill: #312e81;
+            font-size: 15px;
+            font-weight: 700;
+        }
+
+        .wz-dev-term {
+            fill: #374151;
+            font-size: 12px;
+            font-weight: 700;
+        }
+
+        .wz-dev-tag {
+            fill: #6b7280;
+            font-size: 11px;
+            font-weight: 700;
+        }
+
+        /* Dim the other blocks. Filter on the faces, never opacity on the box (that would flatten it). */
+        .wz-plane.has-focus .wz-blk:not(.is-focus) > .wz-face {
+            filter: saturate(0.45) brightness(0.82);
+        }
+
+        .wz-opt {
+            display: none;
+        }
+
+        .wz-opt.is-shown {
+            display: inline;
+        }
+
+        .wz-jacket-halo {
+            fill: none;
+            stroke: #374151;
+            stroke-width: 15;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+        }
+
+        .wz-jacket {
+            fill: none;
+            stroke: #9ca3af;
+            stroke-width: 11;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+        }
+
+        .wz-wire-halo {
+            fill: none;
+            stroke: #0f172a;
+            stroke-width: 7.5;
+            stroke-linecap: round;
+        }
+
+        .wz-wire {
+            fill: none;
+            stroke-width: 4.5;
+            stroke-linecap: round;
+        }
+
+        .wz-wire--plus { stroke: #2563eb; }
+        .wz-wire--minus { stroke: #f8fafc; }
+        .wz-wire--sh { stroke: #16a34a; stroke-dasharray: 7 5; }
+        .wz-wire--bad { stroke: #ef4444; }
+        .wz-wire--dry { stroke: #f97316; }
+        .wz-jacket--bad { stroke: #fca5a5; }
+
+        .wz-pin--small {
+            font-size: 10px;
+        }
+
+        .wz-enc-label--light,
+        .wz-enc-sub--light {
+            text-anchor: middle !important;
+        }
+
+        .wz-enc-label--light { fill: #ffffff; font-size: 22px; }
+        .wz-enc-sub--light { fill: #a7f3d0; }
+        .wz-wire.swapped { stroke-width: 5.5; }
+
+        /* Wrong wiring keeps its real wire colors; a pulsing red halo marks it instead. */
+        .wz-cable--wrong .wz-wire-halo,
+        .wz-cable--wrong .wz-jacket-halo {
+            stroke: #dc2626;
+            animation: wz-wrong-pulse 1s ease-in-out infinite;
+        }
+
+        .wz-cable--wrong .wz-wire-halo { stroke-width: 11; }
+        .wz-cable--wrong .wz-jacket-halo { stroke-width: 20; }
+
+        @keyframes wz-wrong-pulse {
+            0%, 100% { stroke-opacity: 1; }
+            50% { stroke-opacity: 0.3; }
+        }
+
+        /* Verdict pill on the stage (outside the zoomed plane, so it never scales or clips). */
+        .wz-verdict {
+            position: absolute;
+            top: 10px;
+            left: 10px;
+            max-width: calc(100% - 140px);
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            padding: 6px 12px 6px 8px;
+            border-radius: 999px;
+            font: 700 13px/1.25 'DM Sans', Arial, sans-serif;
+            color: #ffffff;
+            background: #dc2626;
+            box-shadow: 0 4px 14px rgba(220, 38, 38, 0.4);
+            pointer-events: none;
+            z-index: 2;
+        }
+
+        .wz-verdict[hidden] { display: none; }
+        .wz-verdict--ok { background: #16a34a; box-shadow: 0 4px 14px rgba(22, 163, 74, 0.35); }
+
+        .wz-verdict__icon {
+            flex: none;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: #ffffff;
+            color: #dc2626;
+            font-size: 13px;
+        }
+
+        .wz-verdict--ok .wz-verdict__icon { color: #16a34a; }
+
+        @media (max-width: 600px) {
+            .wz-verdict {
+                top: 48px;
+                left: 8px;
+                right: 8px;
+                max-width: none;
+                font-size: 12.5px;
+            }
+        }
+
+        .wz-pulse {
+            fill: none;
+            stroke: rgba(255, 255, 255, 0.9);
+            stroke-width: 2;
+            stroke-linecap: round;
+            stroke-dasharray: 3 15;
+            opacity: 0;
+        }
+
+        .wz-pulse--jacket {
+            stroke-width: 3;
+        }
+
+        .wz-cable.is-focus .wz-pulse {
+            opacity: 1;
+            animation: wz-flow 1.1s linear infinite;
+        }
+
+        #wz-bad .wz-pulse,
+        #wz-swap .wz-pulse {
+            display: none;
+        }
+
+        @keyframes wz-flow {
+            to { stroke-dashoffset: -36; }
+        }
+
+        .wz-stage__tools {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            display: flex;
+            gap: 4px;
+            padding: 3px;
+            border-radius: 999px;
+            background: rgba(255, 255, 255, 0.85);
+            box-shadow: 0 2px 8px rgba(49, 46, 129, 0.15);
+        }
+
+        .wz-tool {
+            border: none;
+            border-radius: 999px;
+            padding: 5px 12px;
+            background: transparent;
+            color: var(--c100-purple-muted);
+            font: 700 12px 'DM Sans', Arial, sans-serif;
+            cursor: pointer;
+        }
+
+        .wz-tool[aria-pressed="true"] {
+            background: var(--c100-ts-gradient);
+            color: #ffffff;
+        }
+
+        .wz-stage__hint {
+            position: absolute;
+            left: 12px;
+            bottom: 10px;
+            font-size: 11px;
+            font-weight: 600;
+            color: #6d5bd0;
+            opacity: 0.8;
+            pointer-events: none;
+        }
+
+        .wz-legend {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px 14px;
+            margin-top: 10px;
+            font-size: 12px;
+            font-weight: 600;
+            color: #4b5563;
+        }
+
+        .wz-legend span {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .wz-swatch {
+            display: inline-block;
+            width: 22px;
+            height: 6px;
+            border-radius: 3px;
+            border: 1.5px solid #0f172a;
+        }
+
+        .wz-swatch--plus { background: #2563eb; }
+        .wz-swatch--minus { background: #f8fafc; }
+        .wz-swatch--sh { background: repeating-linear-gradient(90deg, #16a34a 0 6px, transparent 6px 9px); }
+        .wz-swatch--dry { background: #f97316; }
+
+        /* Only the wire kinds visible in the current step are listed. */
+        .wz-legend[hidden],
+        .wz-legend span[hidden] { display: none; }
+
+        @media (max-width: 600px) {
+            .wz-stage {
+                height: 300px;
+            }
+
+            .wiring-page .troubleshoot-page__inner {
+                padding: 16px 12px 18px;
+            }
+
+            .wz-legend {
+                font-size: 11px;
+                gap: 4px 10px;
+            }
+        }
+
+        .wz-step {
+            margin-top: 14px;
+            padding: 14px 16px;
+            border-radius: 14px;
+            background: var(--c100-purple-surface);
+            border: 1px solid #e7e1fb;
+        }
+
+        .wz-step__count {
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 0.05em;
+            text-transform: uppercase;
+            color: #7c3aed;
+        }
+
+        .wz-step__title {
+            margin: 4px 0 6px;
+            font-family: 'Outfit', system-ui, sans-serif;
+            font-size: 19px;
+            color: var(--c100-purple-ink);
+        }
+
+        .wz-step__text {
+            margin: 0;
+            font-size: 14.5px;
+            line-height: 1.55;
+            color: #374151;
+        }
+
+        .wz-nav {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            margin-top: 12px;
+        }
+
+        .wz-dots {
+            display: flex;
+            gap: 6px;
+        }
+
+        .wz-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #ddd6fe;
+        }
+
+        .wz-dot.is-on {
+            background: #7c3aed;
+        }
+
+        .wz-btn {
+            border: none;
+            border-radius: 12px;
+            padding: 11px 18px;
+            background: var(--c100-ts-gradient);
+            color: #ffffff;
+            font: 700 14px 'DM Sans', Arial, sans-serif;
+            cursor: pointer;
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.35);
+        }
+
+        .wz-btn--ghost {
+            background: #ffffff;
+            color: var(--c100-purple-muted);
+            border: 1px solid var(--c100-purple-border);
+            box-shadow: none;
+        }
+
+        .wz-btn:disabled {
+            opacity: 0.4;
+            cursor: default;
+        }
+
+        .wz-finish {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 12px;
+        }
+
+        .wz-finish .wz-btn {
+            flex: 1 1 180px;
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .wz-plane { transition: none; }
+            .is-focus > .wz-ring3d,
+            .wz-cable--wrong .wz-wire-halo,
+            .wz-cable--wrong .wz-jacket-halo,
+            .wz-cable.is-focus .wz-pulse { animation: none; }
+        }
+
+        .troubleshoot-issue__chev {
+            align-self: center;
+            flex: none;
+            color: #b8b0d6;
+            font-size: 20px;
+            font-weight: 700;
+        }
+
+        /* C-100-R topics are not in this build, so keep the Smartbob panel out of Radar sessions. */
+        body.no-troubleshooting .ts-panel,
+        body.no-troubleshooting .troubleshoot-launch {
+            display: none !important;
+        }
+
+        body.desk-sidebar .troubleshoot-launch {
+            display: none;
+        }
+
+        @media (max-width: 540px) {
+            .troubleshoot-page__inner {
+                border-radius: 16px;
+                padding: 18px 14px 22px;
+            }
+
+            .troubleshoot-page h1 {
+                font-size: 23px;
+            }
+        }
+
         .tech-support-corner {
             position: fixed;
             right: max(10px, env(safe-area-inset-right));
@@ -1679,6 +2997,15 @@
 
         body.free-play-mode .tech-support-corner:hover {
             background: linear-gradient(145deg, rgba(102, 126, 234, 0.88), rgba(118, 75, 162, 0.92));
+        }
+
+        /* Mobile: keep Agent out of the bottom zone (tutorial complete / dismiss, keypad hints). */
+        @media (max-width: 540px) {
+            .tech-support-corner {
+                top: max(10px, env(safe-area-inset-top, 0px));
+                bottom: auto;
+                right: max(10px, env(safe-area-inset-right, 0px));
+            }
         }
 
         .tech-support-modal {
@@ -1792,14 +3119,139 @@
 
 <button type="button" class="tech-support-corner" id="tech-support-open" title="Agent: use the emulator without the guided walkthrough">Agent?</button>
 
+<button type="button" class="troubleshoot-launch" id="troubleshoot-open" aria-label="Open troubleshooting">
+    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M12 3 2.5 20h19L12 3Z"></path>
+        <path d="M12 9v5"></path>
+        <path d="M12 17.4v.2"></path>
+    </svg>
+    Troubleshooting
+</button>
+
+<aside class="ts-panel" id="ts-panel" aria-label="Troubleshooting">
+    <div class="ts-panel__hdr">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 3 2.5 20h19L12 3Z"></path>
+            <path d="M12 9v5"></path>
+            <path d="M12 17.4v.2"></path>
+        </svg>
+        <span class="ts-panel__title">Troubleshooting</span>
+        <button type="button" class="ts-panel__min" id="ts-panel-min" aria-label="Minimize troubleshooting">−</button>
+    </div>
+    <div class="ts-panel__model">C-100-SB (Smartbob)</div>
+    <div class="ts-panel__body" id="ts-panel-list"></div>
+</aside>
+
+<div id="troubleshoot-page" class="troubleshoot-page" aria-hidden="true">
+    <div class="troubleshoot-page__inner" role="dialog" aria-modal="true" aria-labelledby="troubleshoot-title">
+        <div class="troubleshoot-page__head">
+            <button type="button" class="troubleshoot-back" id="troubleshoot-back" aria-label="Back">&#8592;</button>
+            <div class="troubleshoot-page__headtext">
+                <h1 id="troubleshoot-title">Troubleshooting</h1>
+                <p class="troubleshoot-page__model">C-100-SB (Smartbob)</p>
+            </div>
+        </div>
+        <p class="troubleshoot-page__intro">Pick a topic. Wiring checks show the terminals in 3D. Walkthroughs run on the live console.</p>
+        <div class="troubleshoot-issues" id="troubleshoot-issues"></div>
+        <button type="button" class="pdf-open-btn" data-pdf-open="trouble">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg>
+            PDF guides: open, share or save
+        </button>
+    </div>
+</div>
+
+<!-- Guide picker: shown after the model is chosen (BinDisc-style) -->
+<div id="guide-page" class="troubleshoot-page guide-page" aria-hidden="true">
+    <div class="troubleshoot-page__inner" role="dialog" aria-modal="true" aria-labelledby="guide-title">
+        <div class="troubleshoot-page__head">
+            <button type="button" class="troubleshoot-back" id="guide-back" aria-label="Back to model choice">&#8592;</button>
+            <div class="troubleshoot-page__headtext">
+                <h1 id="guide-title">C-100 Setup</h1>
+                <p class="troubleshoot-page__model">Pick what you want to do. Each guide is short.</p>
+            </div>
+        </div>
+        <div class="troubleshoot-issues" id="guide-list"></div>
+        <button type="button" class="pdf-open-btn" data-pdf-open="setup">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg>
+            PDF guides: open, share or save
+        </button>
+    </div>
+</div>
+
+<!-- PDF guides: phone-sized PDFs from tools/guide-pdf/build-c100-guides.mjs (list in guides/guides.js) -->
+<div id="pdf-page" class="troubleshoot-page pdf-page" aria-hidden="true">
+    <div class="troubleshoot-page__inner" role="dialog" aria-modal="true" aria-labelledby="pdf-title">
+        <div class="troubleshoot-page__head">
+            <button type="button" class="troubleshoot-back" id="pdf-back" aria-label="Close PDF guides">&#8592;</button>
+            <div class="troubleshoot-page__headtext">
+                <h1 id="pdf-title">PDF Guides</h1>
+                <p class="troubleshoot-page__model">Short, phone-sized. One page per step.</p>
+            </div>
+        </div>
+        <div id="pdf-list"></div>
+    </div>
+</div>
+<div id="pdf-toast" class="pdf-toast" role="status" aria-live="polite"></div>
+
+<!-- 3D wiring check: Break (SB-485) and C-50 (EX-485) -->
+<div id="wiring-page" class="troubleshoot-page wiring-page" aria-hidden="true">
+    <div class="troubleshoot-page__inner wiring-page__inner" role="dialog" aria-modal="true" aria-labelledby="wiring-title">
+        <div class="troubleshoot-page__head">
+            <button type="button" class="troubleshoot-back" id="wiring-back" aria-label="Close wiring check">&#8592;</button>
+            <div class="troubleshoot-page__headtext">
+                <h1 id="wiring-title">Wiring Check</h1>
+                <p class="troubleshoot-page__model" id="wiring-sub">C-100 bottom terminal row</p>
+            </div>
+        </div>
+        <div class="wz-stage" id="wz-stage" aria-label="3D view of the C-100 terminals. Drag to turn it.">
+            <div class="wz-plane" id="wz-plane"></div>
+            <div class="wz-stage__tools">
+                <button type="button" class="wz-tool" id="wz-view-3d" aria-pressed="true">3D</button>
+                <button type="button" class="wz-tool" id="wz-view-flat" aria-pressed="false">Flat</button>
+            </div>
+            <div class="wz-stage__hint">Drag to turn</div>
+            <div class="wz-verdict" id="wz-verdict" role="status" hidden></div>
+        </div>
+        <div class="wz-legend" id="wz-legend" aria-hidden="true">
+            <span data-kind="plus"><i class="wz-swatch wz-swatch--plus"></i>+</span>
+            <span data-kind="minus"><i class="wz-swatch wz-swatch--minus"></i>−</span>
+            <span data-kind="sh"><i class="wz-swatch wz-swatch--sh"></i>Shield (SH)</span>
+            <span data-kind="dry"><i class="wz-swatch wz-swatch--dry"></i>Dry contact</span>
+        </div>
+        <div class="wz-step" aria-live="polite">
+            <div class="wz-step__count" id="wz-step-count"></div>
+            <h2 class="wz-step__title" id="wz-step-title"></h2>
+            <p class="wz-step__text" id="wz-step-text"></p>
+        </div>
+        <div class="wz-nav">
+            <button type="button" class="wz-btn wz-btn--ghost" id="wz-prev">Back</button>
+            <div class="wz-dots" id="wz-dots" aria-hidden="true"></div>
+            <button type="button" class="wz-btn" id="wz-next">Next</button>
+        </div>
+        <div class="wz-finish hidden" id="wz-finish"></div>
+    </div>
+</div>
+
 <div class="main-content">
-    <!-- Front-page device type selection (styled similar to BinDisc home screen) -->
+    <!-- Welcome landing (BinDisc-style: product photo, then device choice) -->
     <div id="home-page" class="home-page">
-        <h1>BinMaster C-100 Guide</h1>
-        <p>Select the type of C-100 device you want to emulate.</p>
+        <div class="c100-welcome-photo-wrap">
+            <img class="c100-welcome-photo" src="assets/c100-console-photo.webp" alt="BinMaster C-100 SmartBob Console" width="760" height="800">
+        </div>
+        <h1>
+            <span class="welcome-line">Welcome to the</span>
+            <span class="welcome-line welcome-line--accent">C-100 Setup Guide</span>
+        </h1>
+        <p class="welcome-tagline">Choose the C-100 you have. SmartBob Console or Radar NCR/CNCR.</p>
         <div class="device-type-selection">
-            <button class="device-btn" onclick="selectDevice('C100-SB')">C-100-SB (Smartbob Console)</button>
-            <button class="device-btn" onclick="selectDevice('C100-R')">C-100-R (Radar)</button>
+            <button class="device-btn" onclick="selectDevice('C100-SB')">
+                <span class="device-btn__title">C-100-SB</span>
+                <span class="device-btn__sub">SmartBob Console</span>
+            </button>
+            <button class="device-btn" onclick="selectDevice('C100-R')">
+                <span class="device-btn__title">C-100-R</span>
+                <span class="device-btn__sub">Radar NCR/CNCR</span>
+            </button>
         </div>
     </div>
 </div>
@@ -1904,6 +3356,7 @@
             </div>
         </div>
         <div class="tutorial-complete__actions" id="tutorial-complete-actions">
+            <button type="button" class="tutorial-complete__recap-btn" id="tutorial-get-pdf">Get the PDF</button>
             <button type="button" class="tutorial-complete__recap-btn" id="tutorial-open-recap">View training recap</button>
             <button type="button" class="tutorial-complete__dismiss" id="tutorial-complete-dismiss">Complete</button>
         </div>
@@ -1938,11 +3391,531 @@
     </div>
 </div>
 
+<script src="guides/guides.js"></script>
 <script>
     // --- FRONT-PAGE DEVICE TYPE SELECTION ---
     let selectedDevice = null;
     /** When true, the guided tutorial does not run (sandbox / agent mode). */
     let freePlayMode = false;
+
+    /**
+     * C-50 slave GIN reply (PROGRAMS/C-50/v200/c50_v200_source): C50Protocol.c case GIN builds
+     *   strcpy( data, MODEL_NUM_STR "," VERSION_STR "," __DATE__ );
+     * Common.h defines MODEL_NUM_STR / VERSION_STR. Third field is build date; MenuC50Query.c only
+     * displays product_str and version_str on the Console / Firmware rows (plus ms on Response).
+     */
+    const C50_SIM_GIN_PRODUCT_STR = 'C-50';
+    const C50_SIM_GIN_VERSION_STR = 'v2.00';
+
+    /**
+     * PROGRAMS/SBR/SBR_v29/SBR_v29_Project/Main.c e_CmdGetInfo:
+     *   sprintf( aucRespData, "%s,%s", strProduct, VERSION_STR );
+     * strProduct is "SBRX-II" or "SB-TS1" (hardware detect); VERSION_STR is "v2.9".
+     * MenuSmartBobQuery.c prints "%s, %s" on row 3 (comma+space).
+     */
+    const COUNTS_PER_FOOT_SBR = 80;
+    /** Sb485.h TIMEOUT_PROTO_A_RESPONSE; Common.h TIMEOUT_SHOW_NEW_SETTING — MenuSmartBobMaxDrop.c */
+    const TIMEOUT_PROTO_A_RESPONSE_MS = 1500;
+    const TIMEOUT_SHOW_NEW_SETTING_MS = 800;
+    const SBR_SIM_PRODUCT_STR = 'SBRX-II';
+    const SBR_SIM_VERSION_STR = 'v2.9';
+
+    /**
+     * MenuMain.c: three KEY_CANCEL (X) within 1 s arms alt keypad; KEY_RIGHT opens MENU_UTILITIES.
+     * Timer resets burst and alt after 1 s idle (matches CLOCK_IsTimeoutExpired(ticks, 1000)).
+     */
+    let mainMenuCancelBurst = 0;
+    let mainMenuAltKeypadActive = false;
+    let mainMenuSecretDeadlineMs = null;
+    /** Utilities submenu simulation (MenuRetract.c, MenuSmartBobQuery.c, etc.). */
+    let utilityRetractPhase = 0;
+    let utilityRetractAddrIdx = 0;
+    /** Simulated PROTO_A_GET_RETRACT count after retract (MenuRetract.c, COUNTS_PER_FOOT). */
+    let utilityRetractSimCount = 200;
+    let utilitySbQueryPhase = 0;
+    let utilitySbQueryAddr = 1;
+    /** Last simulated GST+GIN: see utilitySbQueryAddressResponds(). */
+    let utilitySbQueryHasReply = false;
+    let utilitySbQuerySimMsec = 124;
+    let utilityC50Phase = 0;
+    let utilityC50Addr = 1;
+    /** Simulated GIN reply (MenuC50Query.c case 3): ms, product_str, version_str */
+    let utilityC50SimResponseMs = 124;
+    let utilityC50SimProduct = C50_SIM_GIN_PRODUCT_STR;
+    let utilityC50SimFirmware = C50_SIM_GIN_VERSION_STR;
+    /** Only address 1 simulated; 2–5 → MenuC50Query.c timeout fields (None / Unknown). */
+    let utilityC50QueryHasReply = false;
+    let utility420Tenths = 40;
+    let utilityEepromPhase = 0;
+    let utilityEepromLoadPhase = 0;
+    let utilityEepromDumpTimer = null;
+    let utilityEepromLoadTimer = null;
+    let utilityConfigExportPhase = 0;
+    let utilityConfigImportPhase = 0;
+    let utilityConfigExportTimer = null;
+    let utilityConfigImportTimer = null;
+    let utilityMaxDropPhase = 0;
+    let utilityMaxDropAddr = 1;
+    /** Simulated PROTO_A_GET_MAX_DROP count (MenuSmartBobMaxDrop.c COUNTS_PER_FOOT). */
+    let utilityMaxDropReadCount = 200;
+    /** Working PROTO_A max-drop count; sync’d from digit buffer before save. */
+    let utilityMaxDropEditCount = 200;
+    /** MENU_SMARTBOB_MAX_DROP_StartEditor buffer (%06.2f ft / %05.2f m) + cursor index on a digit. */
+    let utilityMaxDropEditBuf = '002.50';
+    let utilityMaxDropEditCursorPos = 0;
+    let utilityMaxDropTimer = null;
+    /** 'comm_get' | 'old_fw' | 'busy_get' | 'comm_set' | 'busy_set' — LangEnglish strings in UTILITY_SMARTBOB_MAX_DROP. */
+    let utilityMaxDropErrKind = null;
+
+    function isSb485ProtocolA() {
+        const pc = menuData['SETUP_SB485_PROTOCOL'].checked;
+        const idx = typeof pc === 'function' ? pc()[0] : pc;
+        return idx === 0;
+    }
+
+    function getUtilityRetractAddrList() {
+        if (enabledSensors.length) return [...enabledSensors].sort();
+        return ['001', '004', '009'];
+    }
+
+    function getUtilityRetractAddr() {
+        const list = getUtilityRetractAddrList();
+        return list[utilityRetractAddrIdx % list.length];
+    }
+
+    /**
+     * Simulates SmartBob on the bus: all enabled sensor IDs respond; if none enabled, addresses 1–3 demo reply.
+     */
+    function utilitySbQueryAddressResponds(addr) {
+        if (enabledSensors.length) {
+            return enabledSensors.includes(String(addr).padStart(3, '0'));
+        }
+        return addr >= 1 && addr <= 3;
+    }
+
+    function runUtilitySbQuerySimulation() {
+        if (utilitySbQueryAddressResponds(utilitySbQueryAddr)) {
+            utilitySbQueryHasReply = true;
+            utilitySbQuerySimMsec = 110 + Math.floor(Math.random() * 41);
+        } else {
+            utilitySbQueryHasReply = false;
+        }
+    }
+
+    function formatRetractStatusLine(addrStr, tail) {
+        return `${addrStr}:  ${tail}`;
+    }
+
+    function runUtilityMaxDropReadSimulation() {
+        const raw = parseFloat(String(vesselConfig.smartBobMaxDrop || '2.50'));
+        const ft = Number.isFinite(raw) ? raw : 2.5;
+        utilityMaxDropReadCount = Math.min(39999, Math.max(0, Math.round(ft * COUNTS_PER_FOOT_SBR)));
+    }
+
+    /**
+     * Demo bus: with Add/Remove empty, only address 1 responds (1 → 001). With sensors enabled,
+     * only listed IDs respond. MenuSmartBobMaxDrop.c GET timeouts → str_Comm_error_or_SmartBob_has_old_firmware_;
+     * wrong command → str_Not_supported__SmartBob_has_old_firmware_ (simulated when 002 is enabled and addr is 2).
+     */
+    function utilityMaxDropAddressResponds(addr) {
+        const id = String(addr).padStart(3, '0');
+        if (enabledSensors.length) return enabledSensors.includes(id);
+        return addr === 1;
+    }
+
+    function utilityMaxDropSimulateOldFirmwareReply() {
+        return enabledSensors.includes('002') && utilityMaxDropAddr === 2;
+    }
+
+    function clearUtilityMaxDropTimer() {
+        if (utilityMaxDropTimer != null) {
+            clearTimeout(utilityMaxDropTimer);
+            utilityMaxDropTimer = null;
+        }
+    }
+
+    function maxDropEditableIndices(buf) {
+        const ix = [];
+        for (let i = 0; i < buf.length; i++) {
+            if (buf[i] !== '.') ix.push(i);
+        }
+        return ix;
+    }
+
+    function maxDropFormatBufFeet(v) {
+        const x = Math.min(399.99, Math.max(0, v));
+        const [a, b] = x.toFixed(2).split('.');
+        return a.padStart(3, '0') + '.' + b;
+    }
+
+    function maxDropFormatBufMetric(v) {
+        const x = Math.min(99.99, Math.max(0, v));
+        const [a, b] = x.toFixed(2).split('.');
+        return a.padStart(2, '0') + '.' + b;
+    }
+
+    function maxDropClampNumericFromBuffer() {
+        let v = parseFloat(utilityMaxDropEditBuf);
+        if (!Number.isFinite(v)) v = 0;
+        utilityMaxDropEditBuf = unitOfMeasureIsMetric ? maxDropFormatBufMetric(v) : maxDropFormatBufFeet(v);
+        const ix = maxDropEditableIndices(utilityMaxDropEditBuf);
+        if (!ix.includes(utilityMaxDropEditCursorPos)) utilityMaxDropEditCursorPos = ix[0] ?? 0;
+    }
+
+    function maxDropInitEditBufFromCount(cnt) {
+        const ft = cnt / COUNTS_PER_FOOT_SBR;
+        if (unitOfMeasureIsMetric) {
+            let m = ft * M_PER_FT;
+            utilityMaxDropEditBuf = maxDropFormatBufMetric(m);
+        } else {
+            utilityMaxDropEditBuf = maxDropFormatBufFeet(ft);
+        }
+        const ix = maxDropEditableIndices(utilityMaxDropEditBuf);
+        utilityMaxDropEditCursorPos = ix[0] ?? 0;
+    }
+
+    /** MenuSmartBobMaxDrop_GetEditorValue: strip decimal, atol, scale to counts. */
+    function maxDropBufToCount() {
+        const joined = utilityMaxDropEditBuf.replace('.', '');
+        let val = parseInt(joined, 10);
+        if (!Number.isFinite(val)) val = 0;
+        if (unitOfMeasureIsMetric) {
+            return Math.min(39999, Math.max(0, Math.round((val / 100) * (1 / M_PER_FT) * COUNTS_PER_FOOT_SBR)));
+        }
+        return Math.min(39999, Math.max(0, Math.round((val / 100) * COUNTS_PER_FOOT_SBR)));
+    }
+
+    function maxDropCursorLeft() {
+        const ix = maxDropEditableIndices(utilityMaxDropEditBuf);
+        const k = ix.indexOf(utilityMaxDropEditCursorPos);
+        if (k > 0) utilityMaxDropEditCursorPos = ix[k - 1];
+    }
+
+    function maxDropCursorRight() {
+        const ix = maxDropEditableIndices(utilityMaxDropEditBuf);
+        const k = ix.indexOf(utilityMaxDropEditCursorPos);
+        if (k >= 0 && k < ix.length - 1) utilityMaxDropEditCursorPos = ix[k + 1];
+    }
+
+    function maxDropDigitUp() {
+        const ix = maxDropEditableIndices(utilityMaxDropEditBuf);
+        if (!ix.length) return;
+        if (!ix.includes(utilityMaxDropEditCursorPos)) utilityMaxDropEditCursorPos = ix[0];
+        const pos = utilityMaxDropEditCursorPos;
+        const arr = utilityMaxDropEditBuf.split('');
+        let d = (arr[pos].charCodeAt(0) - 48 + 1) % 10;
+        arr[pos] = String(d);
+        utilityMaxDropEditBuf = arr.join('');
+        maxDropClampNumericFromBuffer();
+    }
+
+    function maxDropDigitDown() {
+        const ix = maxDropEditableIndices(utilityMaxDropEditBuf);
+        if (!ix.length) return;
+        if (!ix.includes(utilityMaxDropEditCursorPos)) utilityMaxDropEditCursorPos = ix[0];
+        const pos = utilityMaxDropEditCursorPos;
+        const arr = utilityMaxDropEditBuf.split('');
+        let d = (arr[pos].charCodeAt(0) - 48 + 9) % 10;
+        arr[pos] = String(d);
+        utilityMaxDropEditBuf = arr.join('');
+        maxDropClampNumericFromBuffer();
+    }
+
+    function utilityMaxDropCompleteReadSim() {
+        clearUtilityMaxDropTimer();
+        if (!utilityMaxDropAddressResponds(utilityMaxDropAddr)) {
+            utilityMaxDropErrKind = 'comm_get';
+            utilityMaxDropPhase = 5;
+        } else if (utilityMaxDropSimulateOldFirmwareReply()) {
+            utilityMaxDropErrKind = 'old_fw';
+            utilityMaxDropPhase = 5;
+        } else {
+            runUtilityMaxDropReadSimulation();
+            maxDropInitEditBufFromCount(utilityMaxDropReadCount);
+            utilityMaxDropPhase = 2;
+        }
+        renderScreen();
+        updateTutorialUI();
+    }
+
+    function utilityMaxDropCompleteSaveSim() {
+        clearUtilityMaxDropTimer();
+        utilityMaxDropEditCount = maxDropBufToCount();
+        utilityMaxDropSaveEditToVessel();
+        utilityMaxDropPhase = 4;
+        utilityMaxDropTimer = setTimeout(() => {
+            clearUtilityMaxDropTimer();
+            utilityMaxDropPhase = 0;
+            utilityMaxDropErrKind = null;
+            currentState = 'UTILITIES_MENU';
+            selectedIndex = stateIndexMap['UTILITIES_MENU'] != null ? stateIndexMap['UTILITIES_MENU'] : 0;
+            renderScreen();
+            updateTutorialUI();
+        }, TIMEOUT_SHOW_NEW_SETTING_MS);
+    }
+
+    function utilityMaxDropSaveEditToVessel() {
+        const ft = utilityMaxDropEditCount / COUNTS_PER_FOOT_SBR;
+        const [wi, frac] = ft.toFixed(2).split('.');
+        vesselConfig.smartBobMaxDrop = wi.padStart(3, '0') + '.' + frac;
+        utilityMaxDropReadCount = utilityMaxDropEditCount;
+    }
+
+    function utilityScreenIdForLabel(label) {
+        const m = {
+            'Retract': 'UTILITY_RETRACT',
+            'SmartBob Query': 'UTILITY_SMARTBOB_QUERY',
+            'C-50 Query': 'UTILITY_C50_QUERY',
+            '4-20mA Test': 'UTILITY_420_TEST',
+            'SmartBob Max Drop': 'UTILITY_SMARTBOB_MAX_DROP',
+            'EEPROM Dump': 'UTILITY_EEPROM_DUMP',
+            'EEPROM Load': 'UTILITY_EEPROM_LOAD',
+            'Config Export': 'UTILITY_CONFIG_EXPORT',
+            'Config Import': 'UTILITY_CONFIG_IMPORT'
+        };
+        return m[label] || null;
+    }
+
+    function initUtilitySubmenus() {
+        utilityRetractPhase = 0;
+        utilityRetractAddrIdx = 0;
+        utilityRetractSimCount = 200;
+        utilitySbQueryPhase = 0;
+        utilitySbQueryAddr = 1;
+        utilitySbQueryHasReply = false;
+        utilitySbQuerySimMsec = 124;
+        utilityC50Phase = 0;
+        utilityC50Addr = 1;
+        utilityC50SimResponseMs = 124;
+        utilityC50SimProduct = C50_SIM_GIN_PRODUCT_STR;
+        utilityC50SimFirmware = C50_SIM_GIN_VERSION_STR;
+        utilityC50QueryHasReply = false;
+        utility420Tenths = 40;
+        utilityEepromPhase = 0;
+        utilityEepromLoadPhase = 0;
+        if (utilityEepromDumpTimer != null) {
+            clearTimeout(utilityEepromDumpTimer);
+            utilityEepromDumpTimer = null;
+        }
+        if (utilityEepromLoadTimer != null) {
+            clearTimeout(utilityEepromLoadTimer);
+            utilityEepromLoadTimer = null;
+        }
+        utilityConfigExportPhase = 0;
+        utilityConfigImportPhase = 0;
+        if (utilityConfigExportTimer != null) {
+            clearTimeout(utilityConfigExportTimer);
+            utilityConfigExportTimer = null;
+        }
+        if (utilityConfigImportTimer != null) {
+            clearTimeout(utilityConfigImportTimer);
+            utilityConfigImportTimer = null;
+        }
+        clearUtilityMaxDropTimer();
+        utilityMaxDropPhase = 0;
+        utilityMaxDropAddr = 1;
+        utilityMaxDropReadCount = 200;
+        utilityMaxDropEditCount = 200;
+        utilityMaxDropEditBuf = '002.50';
+        utilityMaxDropEditCursorPos = 0;
+        utilityMaxDropErrKind = null;
+    }
+
+    /**
+     * MenuTest420.c: OPENED/CLOSED from OUT420_IsLoopOpen() (GPIO). No hardware here—default OPENED
+     * so the guide matches a typical “loop not wired / check wiring” starting point; change if you add a toggle.
+     */
+    function utility420LoopIsOpen() {
+        return true;
+    }
+
+    function utilityC50ConsoleResponds(addr) {
+        return addr === 1;
+    }
+
+    function runUtilityC50QuerySimulation() {
+        if (utilityC50ConsoleResponds(utilityC50Addr)) {
+            utilityC50QueryHasReply = true;
+            utilityC50SimResponseMs = 90 + Math.floor(Math.random() * 71);
+            utilityC50SimProduct = C50_SIM_GIN_PRODUCT_STR;
+            utilityC50SimFirmware = C50_SIM_GIN_VERSION_STR;
+        } else {
+            utilityC50QueryHasReply = false;
+        }
+    }
+
+    function adjustUtility420(direction) {
+        const right = direction === 'right';
+        if (right) {
+            if (utility420Tenths < 40) utility420Tenths++;
+            else if (utility420Tenths < 200) utility420Tenths += 2;
+            else utility420Tenths = Math.min(220, utility420Tenths + 2);
+        } else {
+            if (utility420Tenths > 200) utility420Tenths = Math.max(200, utility420Tenths - 2);
+            else if (utility420Tenths > 40) utility420Tenths -= 2;
+            else utility420Tenths = Math.max(35, utility420Tenths - 1);
+        }
+    }
+
+    function handleUtilityInfoSelect(st) {
+        switch (st) {
+            case 'UTILITY_420_TEST':
+                return;
+            case 'UTILITY_RETRACT':
+                if (!enabledSensors.length) return;
+                if (utilityRetractPhase === 0) {
+                    utilityRetractSimCount = 160 + Math.floor(Math.random() * 81);
+                    utilityRetractPhase = 1;
+                } else if (utilityRetractPhase === 1) {
+                    utilityRetractPhase = 2;
+                }
+                break;
+            case 'UTILITY_SMARTBOB_QUERY':
+                if (!isSb485ProtocolA()) return;
+                /* MenuSmartBobQuery.c: STATE_PAGE1_VIEW & STATE_BUSY_OR_COMM_ERROR — KEY_OK re-runs GST (Please wait… then status). */
+                if (utilitySbQueryPhase === 0) utilitySbQueryPhase = 1;
+                runUtilitySbQuerySimulation();
+                break;
+            case 'UTILITY_C50_QUERY':
+                /* MenuC50Query.c: case 1 KEY_OK → query; case 4 KEY_OK re-runs (not back to address). */
+                if (utilityC50Phase === 0) utilityC50Phase = 1;
+                runUtilityC50QuerySimulation();
+                break;
+            case 'UTILITY_EEPROM_DUMP':
+                if (utilityEepromPhase === 0) {
+                    utilityEepromPhase = 1;
+                    if (utilityEepromDumpTimer != null) {
+                        clearTimeout(utilityEepromDumpTimer);
+                        utilityEepromDumpTimer = null;
+                    }
+                    utilityEepromDumpTimer = setTimeout(() => {
+                        utilityEepromDumpTimer = null;
+                        if (currentState !== 'UTILITY_EEPROM_DUMP' || utilityEepromPhase !== 1) return;
+                        utilityEepromPhase = 2;
+                        renderScreen();
+                        updateTutorialUI();
+                    }, 1200);
+                } else if (utilityEepromPhase === 1) {
+                    if (utilityEepromDumpTimer != null) {
+                        clearTimeout(utilityEepromDumpTimer);
+                        utilityEepromDumpTimer = null;
+                    }
+                    utilityEepromPhase = 2;
+                }
+                break;
+            case 'UTILITY_EEPROM_LOAD':
+                if (utilityEepromLoadPhase === 0) {
+                    utilityEepromLoadPhase = 1;
+                    if (utilityEepromLoadTimer != null) {
+                        clearTimeout(utilityEepromLoadTimer);
+                        utilityEepromLoadTimer = null;
+                    }
+                    utilityEepromLoadTimer = setTimeout(() => {
+                        utilityEepromLoadTimer = null;
+                        if (currentState !== 'UTILITY_EEPROM_LOAD' || utilityEepromLoadPhase !== 1) return;
+                        utilityEepromLoadPhase = 2;
+                        renderScreen();
+                        updateTutorialUI();
+                    }, 1200);
+                } else if (utilityEepromLoadPhase === 1) {
+                    if (utilityEepromLoadTimer != null) {
+                        clearTimeout(utilityEepromLoadTimer);
+                        utilityEepromLoadTimer = null;
+                    }
+                    utilityEepromLoadPhase = 2;
+                }
+                break;
+            case 'UTILITY_CONFIG_EXPORT':
+                if (utilityConfigExportPhase === 0) {
+                    utilityConfigExportPhase = 1;
+                    if (utilityConfigExportTimer != null) {
+                        clearTimeout(utilityConfigExportTimer);
+                        utilityConfigExportTimer = null;
+                    }
+                    utilityConfigExportTimer = setTimeout(() => {
+                        utilityConfigExportTimer = null;
+                        if (currentState !== 'UTILITY_CONFIG_EXPORT' || utilityConfigExportPhase !== 1) return;
+                        utilityConfigExportPhase = 2;
+                        renderScreen();
+                        updateTutorialUI();
+                    }, 1200);
+                } else if (utilityConfigExportPhase === 1) {
+                    if (utilityConfigExportTimer != null) {
+                        clearTimeout(utilityConfigExportTimer);
+                        utilityConfigExportTimer = null;
+                    }
+                    utilityConfigExportPhase = 2;
+                }
+                break;
+            case 'UTILITY_CONFIG_IMPORT':
+                if (utilityConfigImportPhase === 0) {
+                    utilityConfigImportPhase = 1;
+                    if (utilityConfigImportTimer != null) {
+                        clearTimeout(utilityConfigImportTimer);
+                        utilityConfigImportTimer = null;
+                    }
+                    utilityConfigImportTimer = setTimeout(() => {
+                        utilityConfigImportTimer = null;
+                        if (currentState !== 'UTILITY_CONFIG_IMPORT' || utilityConfigImportPhase !== 1) return;
+                        utilityConfigImportPhase = 2;
+                        renderScreen();
+                        updateTutorialUI();
+                    }, 1200);
+                } else if (utilityConfigImportPhase === 1) {
+                    if (utilityConfigImportTimer != null) {
+                        clearTimeout(utilityConfigImportTimer);
+                        utilityConfigImportTimer = null;
+                    }
+                    utilityConfigImportPhase = 2;
+                }
+                break;
+            case 'UTILITY_SMARTBOB_MAX_DROP':
+                if (!isSb485ProtocolA()) return;
+                if (utilityMaxDropPhase === 0) {
+                    clearUtilityMaxDropTimer();
+                    utilityMaxDropPhase = 1;
+                    utilityMaxDropTimer = setTimeout(utilityMaxDropCompleteReadSim, TIMEOUT_PROTO_A_RESPONSE_MS);
+                } else if (utilityMaxDropPhase === 2) {
+                    clearUtilityMaxDropTimer();
+                    utilityMaxDropEditCount = maxDropBufToCount();
+                    utilityMaxDropPhase = 3;
+                    utilityMaxDropTimer = setTimeout(utilityMaxDropCompleteSaveSim, TIMEOUT_PROTO_A_RESPONSE_MS);
+                }
+                break;
+            default:
+                return;
+        }
+    }
+
+    function refreshMainMenuUtilitiesSecretDeadline() {
+        if (mainMenuSecretDeadlineMs != null && performance.now() > mainMenuSecretDeadlineMs) {
+            mainMenuCancelBurst = 0;
+            mainMenuAltKeypadActive = false;
+            mainMenuSecretDeadlineMs = null;
+        }
+    }
+
+    /**
+     * Secret Utilities (MenuUtilities.c order where applicable).
+     * C-100R: C-50 Query, then 4-20mA Test — matches C-100R field units and this guide.
+     * C-100 SmartBob: full utility list per C-100 v304 MenuUtilities.c.
+     */
+    function getUtilitiesMenuItems() {
+        if (selectedDevice === 'C100-R') {
+            return ['C-50 Query', '4-20mA Test'];
+        }
+        return [
+            'Retract',
+            'SmartBob Query',
+            'C-50 Query',
+            '4-20mA Test',
+            'SmartBob Max Drop',
+            'EEPROM Dump',
+            'EEPROM Load',
+            'Config Export',
+            'Config Import'
+        ];
+    }
 
     /**
      * Matches NUM_SENSORS_SUPPORTED in Common.h (C-100 v304 + C-100-R v204): same for SmartBob and radar.
@@ -1976,6 +3949,19 @@
 
     function isC50ExpansionMode() {
         return c50SetupEnabled && c50SimEnabledCount > 0 && c50SimPorts.length > 0;
+    }
+
+    /**
+     * MenuExpanIoAssignment.c builds its list from ports that are unassigned, plus the port this
+     * sensor already holds. A port owned by another sensor is not offered.
+     */
+    function expanIoPortChoices() {
+        const mine = expanIoAssignSensor ? expanIoBySensor[expanIoAssignSensor] : null;
+        const takenByOthers = new Set();
+        Object.keys(expanIoBySensor).forEach((sensorId) => {
+            if (sensorId !== expanIoAssignSensor) takenByOthers.add(expanIoBySensor[sensorId]);
+        });
+        return ['Unassigned'].concat(c50SimPorts.filter((p) => p === mine || !takenByOthers.has(p)));
     }
 
     function stopC50Scan() {
@@ -2046,6 +4032,7 @@
         disableC50Expansion();
         selectedDevice = deviceType;
         document.body.classList.toggle('device-variant-radar', deviceType === 'C100-R');
+        syncTroubleshootAvailability();
 
         const homePage = document.getElementById('home-page');
         const mainContent = document.querySelector('.main-content');
@@ -2061,11 +4048,14 @@
         renderScreen();
 
         requestAnimationFrame(() => {
-            requestAnimationFrame(() => fitConsoleScale());
+            requestAnimationFrame(() => {
+                fitConsoleScale();
+                syncTroubleshootPanel();
+            });
         });
 
         if (!freePlayMode && !tutorialActive) {
-            setTimeout(() => startTutorial(), 100);
+            openGuidePage();
         }
     }
 
@@ -2141,7 +4131,198 @@
             }
         },
         'MAIN_MENU': { type: 'nav', items: ['Measure/View', 'Setup'] },
-        
+
+        /** MenuUtilities.c — hidden from main: X X X (within 1 s) then Right. */
+        'UTILITIES_MENU': {
+            type: 'nav',
+            items: function () {
+                return getUtilitiesMenuItems();
+            }
+        },
+        'UTILITY_RETRACT': {
+            type: 'info',
+            items: function () {
+                if (!enabledSensors.length) {
+                    return ['RETRACT', 'No sensors enabled.', 'Use Setup Add/Remove.', 'X back'];
+                }
+                const addr = getUtilityRetractAddr();
+                /* MenuRetract.c + LangEnglish: row1 address hint; MENU_RETRACT_Refresh draws "%03d:  " + status on row3. */
+                const hintA = '▲/▼ to change address,';
+                const hintB = 'X to exit or ✓ to retract.';
+                if (utilityRetractPhase === 0) {
+                    return ['RETRACT', hintA, hintB, formatRetractStatusLine(addr, '---')];
+                }
+                if (utilityRetractPhase === 1) {
+                    return ['RETRACT', hintA, hintB, formatRetractStatusLine(addr, 'Retracting...')];
+                }
+                const c = utilityRetractSimCount;
+                const dFt = c / COUNTS_PER_FOOT_SBR;
+                const tail = unitOfMeasureIsMetric
+                    ? `${(dFt * M_PER_FT).toFixed(2)} m (${c})`
+                    : `${dFt.toFixed(2)} ft (${c})`;
+                return ['RETRACT', hintA, hintB, formatRetractStatusLine(addr, tail)];
+            }
+        },
+        'UTILITY_SMARTBOB_QUERY': {
+            type: 'info',
+            items: function () {
+                if (!isSb485ProtocolA()) {
+                    return ['SMARTBOB QUERY', 'This utility is only available', 'when configured for', 'protocol A.'];
+                }
+                if (utilitySbQueryPhase === 0) {
+                    return [
+                        'SMARTBOB QUERY',
+                        '▲/▼ to change address,',
+                        'X to exit or ✓ to query.',
+                        String(utilitySbQueryAddr).padStart(3, '0')
+                    ];
+                }
+                if (utilitySbQueryHasReply) {
+                    /* MenuSmartBobQuery.c: GST elapsed → "%d msec"; state "Idle (0)"; GIN → "%s, %s" with comma+space. */
+                    return [
+                        'SMARTBOB QUERY',
+                        `${utilitySbQuerySimMsec} msec`,
+                        'Idle (0)',
+                        `${SBR_SIM_PRODUCT_STR}, ${SBR_SIM_VERSION_STR}`
+                    ];
+                }
+                /* STATE_STATUS_RESPONSE timeout → str_No_response_ (LangEnglish: "No response."); BUSY_OR_COMM_ERROR: OK retry, X cancel to init → address. */
+                return ['SMARTBOB QUERY', '', 'No response.', '\u2713 retry  X address'];
+            }
+        },
+        'UTILITY_C50_QUERY': {
+            type: 'info',
+            items: function () {
+                /* LangEnglish str_____ + MENU_C50_QUERY_RefreshAddr: row1 instruction, row3 = %03d address (MENU_ROW3). */
+                if (utilityC50Phase === 0) {
+                    return [
+                        'C-50 QUERY',
+                        '▲/▼ to change address,',
+                        'X to exit or ✓ to query.',
+                        String(utilityC50Addr).padStart(3, '0')
+                    ];
+                }
+                /* MENU_C50_QUERY_RefreshLabels + case 3 success, or timeout → None / Unknown / Unknown (LangEnglish). */
+                if (utilityC50QueryHasReply) {
+                    return [
+                        'C-50 QUERY',
+                        `Response: ${utilityC50SimResponseMs} ms`,
+                        `Console: ${utilityC50SimProduct}`,
+                        `Firmware: ${utilityC50SimFirmware}`
+                    ];
+                }
+                return [
+                    'C-50 QUERY',
+                    'Response: None',
+                    'Console: Unknown',
+                    'Firmware: Unknown'
+                ];
+            }
+        },
+        'UTILITY_420_TEST': {
+            type: 'info',
+            items: function () {
+                /* MenuTest420.c: str_Adjust_with…, str_Output_, str_Circuit_ + values (LangEnglish). */
+                return [
+                    '4-20mA TEST',
+                    'Adjust with ◀, ▶, ▲ or ▼.',
+                    `Output: ${(utility420Tenths / 10).toFixed(1)} mA`,
+                    `Circuit: ${utility420LoopIsOpen() ? 'OPENED' : 'CLOSED'}`
+                ];
+            }
+        },
+        'UTILITY_SMARTBOB_MAX_DROP': {
+            type: 'info',
+            items: function () {
+                if (!isSb485ProtocolA()) {
+                    return ['SMARTBOB MAX DROP', 'This utility is only available', 'when configured for', 'protocol A.'];
+                }
+                if (utilityMaxDropPhase === 0) {
+                    return [
+                        'SMARTBOB MAX DROP',
+                        '\u25B2/\u25BC to change address,',
+                        'X to exit or \u2713 to read/set.',
+                        String(utilityMaxDropAddr).padStart(3, '0')
+                    ];
+                }
+                if (utilityMaxDropPhase === 1 || utilityMaxDropPhase === 3) {
+                    /* MENU_SMARTBOB_MAX_DROP_Process: str_Please_wait___ on MENU_ROW2 after OK (address or implied during SET). */
+                    return ['SMARTBOB MAX DROP', '', 'Please wait...', ''];
+                }
+                if (utilityMaxDropPhase === 4) {
+                    return ['SMARTBOB MAX DROP', '', 'Successfully set.', ''];
+                }
+                if (utilityMaxDropPhase === 5) {
+                    const k = utilityMaxDropErrKind;
+                    /* LangEnglish.c row1–2 + MENU_ROW3 Press X (str_Press_X_to_exit_). */
+                    if (k === 'old_fw') {
+                        return ['SMARTBOB MAX DROP', 'Not supported. SmartBob', 'has old firmware.', 'Press X to exit.'];
+                    }
+                    if (k === 'comm_get') {
+                        return ['SMARTBOB MAX DROP', 'Comm error or SmartBob', 'has old firmware.', 'Press X to exit.'];
+                    }
+                    if (k === 'busy_get' || k === 'busy_set') {
+                        return ['SMARTBOB MAX DROP', 'SmartBob network is busy.', 'Try again later.', 'Press X to exit.'];
+                    }
+                    if (k === 'comm_set') {
+                        return ['SMARTBOB MAX DROP', 'Comm error.', '', 'Press X to exit.'];
+                    }
+                }
+                /* STATE_EDIT_MAX_DROP — MENU_SMARTBOB_MAX_DROP_StartEditor + str______Cursor________Digit */
+                const enterLabel = unitOfMeasureIsMetric ? 'Enter in meters:' : 'Enter in feet:';
+                const hint = '\u25C0/\u25B6: Cursor   \u25B2/\u25BC: Digit';
+                return ['SMARTBOB MAX DROP', enterLabel, utilityMaxDropEditBuf, hint];
+            }
+        },
+        'UTILITY_EEPROM_DUMP': {
+            type: 'info',
+            items: function () {
+                if (utilityEepromPhase === 0) {
+                    return ['EEPROM DUMP', 'Press ✓ to dump', 'EEPROM to serial port.', ''];
+                }
+                if (utilityEepromPhase === 1) {
+                    return ['EEPROM DUMP', 'Dumping...', '', ''];
+                }
+                return ['EEPROM DUMP', 'Done.', '', ''];
+            }
+        },
+        'UTILITY_EEPROM_LOAD': {
+            type: 'info',
+            items: function () {
+                if (utilityEepromLoadPhase === 0) {
+                    return ['EEPROM LOAD', 'Press ✓ to load', 'EEPROM from serial.', ''];
+                }
+                if (utilityEepromLoadPhase === 1) {
+                    return ['EEPROM LOAD', 'Loading...', '', ''];
+                }
+                return ['EEPROM LOAD', 'Done.', '', ''];
+            }
+        },
+        'UTILITY_CONFIG_EXPORT': {
+            type: 'info',
+            items: function () {
+                if (utilityConfigExportPhase === 0) {
+                    return ['CONFIG EXPORT', 'Press ✓ to export', 'configuration to file.', ''];
+                }
+                if (utilityConfigExportPhase === 1) {
+                    return ['CONFIG EXPORT', 'Exporting...', '', ''];
+                }
+                return ['CONFIG EXPORT', 'Done.', '', ''];
+            }
+        },
+        'UTILITY_CONFIG_IMPORT': {
+            type: 'info',
+            items: function () {
+                if (utilityConfigImportPhase === 0) {
+                    return ['CONFIG IMPORT', 'This will erase existing', 'configuration. ✓ continue', ''];
+                }
+                if (utilityConfigImportPhase === 1) {
+                    return ['CONFIG IMPORT', 'Importing...', '', ''];
+                }
+                return ['CONFIG IMPORT', 'Archiving data.', 'Complete.', ''];
+            }
+        },
+
         // --- MEASURE/VIEW BRANCH ---
         'MEASURE_VIEW_NO_SENSORS': {
             type: 'info',
@@ -2478,14 +4659,14 @@
             type: 'info',
             items: ['C-50 SETUP', 'No C-50 consoles found.', 'Check wiring and power.', '']
         },
-        /** MenuExpanIoAssignment.c — Unassigned + "console : slot : port" rows. */
+        /** MenuExpanIoAssignment.c — Unassigned + "console : slot : port" rows (free ports + this sensor's own). */
         'SETUP_EXPAN_IO_ASSIGNMENT': {
             type: 'select',
             items: function () {
-                return ['Unassigned'].concat(c50SimPorts);
+                return expanIoPortChoices();
             },
             checked: function () {
-                const ports = ['Unassigned'].concat(c50SimPorts);
+                const ports = expanIoPortChoices();
                 const cur = expanIoAssignSensor ? expanIoBySensor[expanIoAssignSensor] : null;
                 const i = cur ? ports.indexOf(cur) : 0;
                 return [i >= 0 ? i : 0];
@@ -2868,7 +5049,36 @@
         'in lb/cu ft:': 'en lb/pie³:',
         'in feet:': 'en pies:',
         'in meters:': 'en metros:',
-        'in kg/m³:': 'en kg/m³:'
+        'in kg/m³:': 'en kg/m³:',
+        'UTILITIES': 'UTILIDADES',
+        'Retract': 'Retraer',
+        'SmartBob Query': 'SmartBob Consulta',
+        'C-50 Query': 'C-50 Consulta',
+        '4-20mA Test': 'Prueba del 4-20mA',
+        'SmartBob Max Drop': 'Maxima Caida SmartBob',
+        'EEPROM Dump': 'Volcado de EEPROM',
+        'EEPROM Load': 'Carga de EEPROM',
+        'Config Export': 'Exportar Config',
+        'Config Import': 'Importar Config',
+        'Not fully simulated.': 'No simulado por completo.',
+        'Firmware utility screen.': 'Utilidad del firmware.',
+        'No response.': 'No respuesta.',
+        '\u2713 retry  X address': '\u2713 reintentar  X direcci\u00f3n',
+        'Response: None': 'Respuesta: Nada',
+        'Console: Unknown': 'Consola: No conocido',
+        'Firmware: Unknown': 'Versi\u00f3n: No conocido',
+        'Enter in feet:': 'Entre en pies:',
+        'Enter in meters:': 'Entre en metros:',
+        'Please wait...': 'Por favor, espere...',
+        'Successfully set.': 'Exitosamente configuro.',
+        'Press X to exit.': 'Presione X para salir.',
+        'Not supported. SmartBob': 'No soportado. SmartBob',
+        'Comm error or SmartBob': 'Error comm o SmartBob',
+        'has old firmware.': 'version antigua de firmware.',
+        'SmartBob network is busy.': 'La red del SmartBob esta ocupada.',
+        'Try again later.': 'Trate otra vez.',
+        'Comm error.': 'Error de comm.',
+        '\u25C0/\u25B6: Cursor   \u25B2/\u25BC: Digit': '\u25C0/\u25B6: Cursor   \u25B2/\u25BC: D\u00EDgitos'
     };
 
     function uiDisplay(text) {
@@ -3542,6 +5752,7 @@
             title = menuItems[selectedIndex];
             // Get proper screen title from context
             if (currentState === 'MAIN_MENU') title = 'MAIN MENU';
+            if (currentState === 'UTILITIES_MENU') title = 'UTILITIES';
             if (currentState === 'SETUP') title = 'SETUP';
             if (currentState.startsWith('MEASURE_VIEW')) {
                 title = measurementType === 'Headroom' ? 'MEASURE/VIEW Hdrm' : 'MEASURE/VIEW Prod';
@@ -3626,7 +5837,11 @@
                 title = 'C-50 SETUP';
             }
             if (currentState === 'SETUP_EXPAN_IO_ASSIGNMENT') {
-                title = 'EXPANSION I/O';
+                /* LangEnglish str_ASSIGNMENT_FOR_ + %03d sensor (MenuExpanIoAssignment.c). */
+                title = expanIoAssignSensor ? 'ASSIGNMENT FOR ' + expanIoAssignSensor : 'EXPANSION I/O';
+            }
+            if (currentState === 'SETUP_IO_ASSIGNMENT') {
+                title = 'I/O ASSIGNMENT';
             }
             if (currentState === 'SETUP_4_20MA_OUTPUT') {
                 title = '4-20mA OUTPUT';
@@ -3837,61 +6052,232 @@
         return step.title || '';
     }
 
+    /*
+     * GUIDES (BinDisc-style): pick a short guide after choosing the model.
+     * Each step may carry a `goal`; the tooltip shows it until the next step that sets a new one.
+     * Select steps use `targetLabel` so one step covers "press ▼ to X, then ✓" (the pointer moves
+     * from ▼/▲ to ✓ by itself once X is highlighted).
+     */
+
+    /** Quick Start: find sensors, enter the silo size, read the level. */
     const tutorialSteps = [
         {
+            goal: 'Get started',
             state: 'WELCOME',
             title: function tutorialWelcomeTitle() {
-                if (selectedDevice === 'C100-R') return 'Welcome to the C-100-R Guide';
-                if (selectedDevice === 'C100-SB') return 'Welcome to the C-100-SB Guide';
-                return 'Welcome to the C-100 Guide';
+                if (selectedDevice === 'C100-R') return 'C-100-R Quick Start';
+                if (selectedDevice === 'C100-SB') return 'C-100-SB Quick Start';
+                return 'C-100 Quick Start';
             },
-            message: 'Press any key to begin the guided setup.',
+            message: 'Follow the red circle. It always sits on the next key to press. Press any key to begin.',
             action: 'any',
             target: '#screen'
         },
-        { state: 'MAIN_MENU', title: 'Move to Setup', message: 'Press the down arrow to highlight "Setup".', action: 'down', targetIndex: 1 },
-        { state: 'MAIN_MENU', title: 'Open Setup', message: 'Press ✓ to enter Setup.', action: 'select', targetIndex: 1 },
-        { state: 'SETUP', title: 'Move to Auto Add/Remove', message: 'Press the down arrow to highlight the next option.', action: 'down', targetIndex: 1 },
-        { state: 'SETUP', title: 'Move to Auto Add/Remove', message: 'Press the down arrow again to highlight "Auto Add/Remove".', action: 'down', targetIndex: 2 },
-        { state: 'SETUP', title: 'Auto Add/Remove', message: 'Press ✓ to start the scan.', action: 'select', targetIndex: 2 },
+        { goal: 'Find sensors', state: 'MAIN_MENU', title: 'Open Setup', message: 'Press ▼ to highlight Setup, then press ✓.', action: 'select', targetLabel: 'Setup' },
+        { state: 'SETUP', title: 'Auto Add/Remove', message: 'Press ▼ to Auto Add/Remove, then ✓. The console looks for every sensor on the SB-485 line.', action: 'select', targetLabel: 'Auto Add/Remove' },
         // Require scan to have finished (past NUM_SENSORS_SUPPORTED), not just !scanning — before startAutoAddRemoveScanning(),
         // scanning is still false for one render; the extra maybeAutoAdvanceTutorial() after pending would skip
         // this step early and allow back while the scan is running.
-        { state: 'SETUP_AUTO_ADD_REMOVE', title: 'Scan for Sensors', message: 'Wait for the scan to finish. When it says "Finished," we will continue.', action: 'wait', target: '#screen', advanceWhen: () => currentState === 'SETUP_AUTO_ADD_REMOVE' && !autoAddRemoveScanning && autoAddRemoveCurrentSensor > getAutoAddRemoveScanLimit() },
-        { state: 'SETUP_AUTO_ADD_REMOVE', title: 'Return to Setup', message: 'Press X to return to Setup menu.', action: 'back', target: '#screen' },
-        { state: 'SETUP', title: 'Move to Weight Calculations', message: 'Press the down arrow to highlight "Add/Remove".', action: 'down', targetIndex: 3 },
-        { state: 'SETUP', title: 'Move to Weight Calculations', message: 'Press the down arrow to highlight "Unit of Measure".', action: 'down', targetIndex: 4 },
-        { state: 'SETUP', title: 'Move to Weight Calculations', message: 'Press the down arrow to highlight "Weight Calculations".', action: 'down', targetIndex: 5 },
-        { state: 'SETUP', title: 'Weight Calculations', message: 'Press ✓ to open Weight Calculations.', action: 'select', targetIndex: 5 },
-        { state: 'SETUP_WEIGHT_CALCULATIONS', title: 'Enable Weight Calculations', message: 'Press ✓ to select "Enabled".', action: 'select', targetIndex: 0 },
-        { state: 'SETUP', title: 'Move to Vessel Setup', message: 'Press the down arrow to highlight "Vessel Setup".', action: 'down', targetIndex: 6 },
-        { state: 'SETUP', title: 'Vessel Setup', message: 'Press ✓ to open Vessel Setup.', action: 'select', targetIndex: 6 },
-        { state: 'SETUP_VESSEL_SETUP', title: 'Set All', message: 'Press ✓ on "Set All" to configure every sensor.', action: 'select', targetIndex: 0 },
-        { state: 'CONFIG_VESSEL_SHAPE', title: 'Vessel Shape', message: 'Press ✓ to select "Circular".', action: 'select', targetIndex: 0 },
-        { state: 'CONFIG_BODY_HEIGHT', title: 'Body Height', message: 'Body Height is the measurement from the top of your cone to the top weld seam. Press ✓ to continue.', action: 'select', selector: '.input-value' },
-        { state: 'CONFIG_BODY_RADIUS', title: 'Body Radius', message: 'Body Radius is the half of the diameter of the vessel. Press ✓ to continue.', action: 'select', selector: '.input-value' },
-        { state: 'CONFIG_HOPPER_PRESENT', title: 'Hopper Present', message: 'Hopper is also known as a Cone. Press ✓ to select "Yes" if the vessel has a hopper/cone.', action: 'select', targetIndex: 0 },
-        { state: 'CONFIG_HOPPER_HEIGHT', title: 'Hopper Height', message: 'Enter the hopper/cone height, then press ✓.', action: 'select', selector: '.input-value' },
-        { state: 'CONFIG_OUTLET_RADIUS', title: 'Outlet Radius', message: 'Enter the outlet radius at the hopper/cone discharge, then press ✓.', action: 'select', selector: '.input-value' },
-        { state: 'CONFIG_SENSOR_OFFSET', title: 'Sensor Offset', message: 'The sensor offset is typically 0. If the sensor is 3 feet inside the silo. Set the number to +03.00. If raised by 3 feet, change the + to - and set it to -03.00. Press ✓ to continue.', action: 'select', selector: '.input-value' },
-        { state: 'CONFIG_PRODUCT_DENSITY', title: 'Product Density', message: 'Enter product density in lb/cu ft (U.S.) or kg/m³ (Metric), per Unit of Measure under Setup. For the most accurate number, measure a 1×1 cube with material in it, then press ✓.', action: 'select', selector: '.input-value' },
-        { state: 'CONFIG_SMARTBOB_MAX_DROP', title: 'SmartBob Max Drop', message: 'This is the distance in feet your Smartbob is allowed to drop. Usually set to vessel height or top of cone. Press the up arrow to select "Enabled".', action: 'up', targetIndex: 0, skipWhen: () => selectedDevice === 'C100-R' },
-        { state: 'CONFIG_SMARTBOB_MAX_DROP', title: 'SmartBob Max Drop', message: 'Press ✓ to confirm Enabled.', action: 'select', targetIndex: 0, skipWhen: () => selectedDevice === 'C100-R' },
-        { state: 'CONFIG_SMARTBOB_MAX_DROP_INPUT', title: 'Max Drop Value', message: 'This is the distance in feet your Smartbob is allowed to drop. Usually set to vessel height or top of cone. Enter the value, then press ✓.', action: 'select', selector: '.input-value', skipWhen: () => selectedDevice === 'C100-R' },
-        { state: 'SETUP_VESSEL_SETUP', title: 'Return to Setup', message: 'Press X to return to the Setup menu.', action: 'back', target: '#screen' },
-        { state: 'SETUP', title: 'Return to Main Menu', message: 'Press X to return to the Main Menu.', action: 'back', target: '#screen' },
-        { state: 'MAIN_MENU', title: 'Move to Measure/View', message: 'Press the up arrow to highlight "Measure/View".', action: 'up', targetIndex: 0 },
-        { state: 'MAIN_MENU', title: 'Measure/View', message: 'Press ✓ to open Measure/View.', action: 'select', targetIndex: 0 },
-        { state: 'MEASURE_VIEW_PROD', title: 'Measure All', message: 'Press ✓ on "Measure All" to measure all sensor addresses. Wait for each to show its value (format is set under Setup → Measurement Format).', action: 'select', targetIndex: 0 },
-        { state: 'MEASURE_VIEW_PROD', title: 'Wait for Measurements', message: 'Wait for the measurements to complete. Each address will show its value when ready.', action: 'wait', target: '#screen', advanceWhen: () => currentState === 'MEASURE_VIEW_PROD' && !measureAllInProgress },
-        { state: 'MEASURE_VIEW_PROD', title: 'Select an Address', message: 'Press the down arrow to select an address (001, 004, etc.) to view its measurement types.', action: 'down', targetIndex: 1 },
-        { state: 'MEASURE_VIEW_PROD', title: 'Open Address Details', message: 'Press ✓ to open this sensor\'s detail view. Use ▶ to move through Product, Capacity, and Headroom.', action: 'select', targetIndex: 1 },
-        { state: 'MEASURE_VIEW_PRODUCT_DETAIL', title: 'Product Level', message: 'Product represents how much material is in the bin (the fill). Press ▶ to view Capacity.', action: 'right', keyTarget: 'right' },
-        { state: 'MEASURE_VIEW_CAPACITY_DETAIL', title: 'Capacity', message: 'Capacity is the full volume for this sensor (vessel height). Press ▶ to view Headroom Height.', action: 'right', keyTarget: 'right' },
-        { state: 'MEASURE_VIEW_HEADROOM_DETAIL', title: 'Headroom Height', message: 'Headroom is the empty space from the sensor down to the product surface. When you are ready, press X to return to the Measure/View list.', action: 'back', target: '#screen' },
-        { state: 'MEASURE_VIEW_PROD', title: 'Back to Main Menu', message: 'Press X to return to the Main Menu.', action: 'back', target: '#screen' }
+        { state: 'SETUP_AUTO_ADD_REMOVE', title: 'Scanning…', message: 'Wait for "Finished."', action: 'wait', target: '#screen', advanceWhen: () => currentState === 'SETUP_AUTO_ADD_REMOVE' && !autoAddRemoveScanning && autoAddRemoveCurrentSensor > getAutoAddRemoveScanLimit() },
+        { state: 'SETUP_AUTO_ADD_REMOVE', title: 'Sensors found', message: 'Press ✕ to go back to Setup.', action: 'back', target: '#screen' },
+        { goal: 'Enter silo size', state: 'SETUP', title: 'Weight Calculations', message: 'Press ▼ to Weight Calculations, then ✓.', action: 'select', targetLabel: 'Weight Calculations' },
+        { state: 'SETUP_WEIGHT_CALCULATIONS', title: 'Turn it on', message: 'Press ✓ on Enabled. Now the console can show weight and volume.', action: 'select', targetLabel: 'Enabled' },
+        { state: 'SETUP', title: 'Vessel Setup', message: 'Press ▼ to Vessel Setup, then ✓.', action: 'select', targetLabel: 'Vessel Setup' },
+        { state: 'SETUP_VESSEL_SETUP', title: 'Set All', message: 'Press ✓ on Set All. Every sensor gets the same silo size.', action: 'select', targetIndex: 0 },
+        { state: 'CONFIG_VESSEL_SHAPE', title: 'Shape', message: 'Round silo? Press ✓ on Circular.', action: 'select', targetIndex: 0 },
+        { state: 'CONFIG_BODY_HEIGHT', title: 'Body Height', message: 'Top of the cone to the top weld seam. ◀ ▶ picks a digit, ▲ ▼ changes it. Press ✓ when done.', action: 'select', selector: '.input-value' },
+        { state: 'CONFIG_BODY_RADIUS', title: 'Body Radius', message: 'Half the silo width. A 30 ft silo is 15 ft. Press ✓.', action: 'select', selector: '.input-value' },
+        { state: 'CONFIG_HOPPER_PRESENT', title: 'Cone', message: 'Has a cone (hopper) at the bottom? Press ✓ on Yes.', action: 'select', targetIndex: 0 },
+        { state: 'CONFIG_HOPPER_HEIGHT', title: 'Cone Height', message: 'Enter the cone height. Press ✓.', action: 'select', selector: '.input-value' },
+        { state: 'CONFIG_OUTLET_RADIUS', title: 'Outlet Radius', message: 'Half the width of the opening at the bottom of the cone. Press ✓.', action: 'select', selector: '.input-value' },
+        { state: 'CONFIG_SENSOR_OFFSET', title: 'Sensor Offset', message: 'Usually 0. Sensor 3 ft inside the silo: +03.00. Raised 3 ft above it: −03.00. Press ✓.', action: 'select', selector: '.input-value' },
+        { state: 'CONFIG_PRODUCT_DENSITY', title: 'Product Density', message: 'What 1 cubic foot of your product weighs (lb). Press ✓.', action: 'select', selector: '.input-value' },
+        { state: 'CONFIG_SMARTBOB_MAX_DROP', title: 'Max Drop', message: 'How far the bob may drop. Press ▲ to Enabled, then ✓.', action: 'select', targetIndex: 0, skipWhen: () => selectedDevice === 'C100-R' },
+        { state: 'CONFIG_SMARTBOB_MAX_DROP_INPUT', title: 'Max Drop', message: 'Usually the silo height or the top of the cone. Press ✓.', action: 'select', selector: '.input-value', skipWhen: () => selectedDevice === 'C100-R' },
+        { goal: 'Read the level', state: 'SETUP_VESSEL_SETUP', title: 'Saved', message: 'Press ✕ to go back.', action: 'back', target: '#screen' },
+        { state: 'SETUP', title: 'Main Menu', message: 'Press ✕ again.', action: 'back', target: '#screen' },
+        { state: 'MAIN_MENU', title: 'Measure/View', message: 'Press ▲ to Measure/View, then ✓.', action: 'select', targetLabel: 'Measure/View' },
+        { state: 'MEASURE_VIEW_PROD', title: 'Measure All', message: 'Press ✓ on Measure All.', action: 'select', targetIndex: 0 },
+        { state: 'MEASURE_VIEW_PROD', title: 'Measuring…', message: 'Each sensor shows its level when it is done.', action: 'wait', target: '#screen', advanceWhen: () => currentState === 'MEASURE_VIEW_PROD' && !measureAllInProgress },
+        { state: 'MEASURE_VIEW_PROD', title: 'Pick a sensor', message: 'Press ▼ to a sensor, then ✓ to see its details.', action: 'select', targetIndex: 1 },
+        { state: 'MEASURE_VIEW_PRODUCT_DETAIL', title: 'Product', message: 'How much is in the bin. Press ▶.', action: 'right', keyTarget: 'right' },
+        { state: 'MEASURE_VIEW_CAPACITY_DETAIL', title: 'Capacity', message: 'How much the bin holds when full. Press ▶.', action: 'right', keyTarget: 'right' },
+        { state: 'MEASURE_VIEW_HEADROOM_DETAIL', title: 'Headroom', message: 'The empty space above the product. Press ✕.', action: 'back', target: '#screen' },
+        { state: 'MEASURE_VIEW_PROD', title: 'All done', message: 'Press ✕ to finish.', action: 'back', target: '#screen' }
     ];
 
+    /** C-50 Setup → scan. Shared by Add a C-50 and the C-50 Not Found troubleshooting rescan. */
+    const C50_SCAN_STEPS = [
+        { goal: 'Turn on the C-50', state: 'MAIN_MENU', title: 'Open Setup', message: 'Press ▼ to highlight Setup, then press ✓.', action: 'select', targetLabel: 'Setup' },
+        { state: 'SETUP', title: 'C-50 Setup', message: 'Press ▼ until C-50 Setup is highlighted, then press ✓.', action: 'select', targetLabel: 'C-50 Setup' },
+        { state: 'SETUP_C50_SETUP', title: 'Turn it on', message: 'Press ✓ on Enabled. The C-100 looks for C-50s.', action: 'select', targetLabel: 'Enabled' },
+        { state: 'SETUP_C50_SCANNING', title: 'Searching…', message: 'The C-100 checks C-50 addresses 1 to 5. Wait for it to finish.', action: 'wait', target: '#screen', hideCircle: true, advanceWhen: () => currentState === 'SETUP' && c50SetupEnabled }
+    ];
+
+    /** Add a C-50: wiring check (3D page), C-50 Setup scan, then give two sensors an output. */
+    const ADD_C50_STEPS = C50_SCAN_STEPS.concat([
+        { goal: 'Assign outputs', state: 'SETUP', title: 'C-50 found', message: 'It found 1 C-50 and jumped to I/O Assignment. Press ✓.', action: 'select', targetLabel: 'I/O Assignment' },
+        { state: 'SETUP_IO_ASSIGNMENT', title: 'Pick a sensor', message: 'Each sensor can send its level out one C-50 port. Press ✓ on sensor 001.', action: 'select', targetLabel: '001' },
+        { state: 'SETUP_EXPAN_IO_ASSIGNMENT', title: 'Pick a port', message: 'Each row is a C-50 port. 1 : 0 : 0 means C-50 address 1, slot 0, port 0. Press ▼ to it, then ✓.', action: 'select', targetLabel: '1 : 0 : 0' },
+        { state: 'SETUP_IO_ASSIGNMENT', title: 'Next sensor', message: 'Sensor 001 now goes out port 0. Press ▼ to sensor 004, then ✓.', action: 'select', targetLabel: '004' },
+        { state: 'SETUP_EXPAN_IO_ASSIGNMENT', title: 'Pick a port', message: 'Port 0 is taken, so it is gone from the list. Press ▼ to 1 : 0 : 1 (port 1), then ✓.', action: 'select', targetLabel: '1 : 0 : 1' },
+        { state: 'SETUP_IO_ASSIGNMENT', title: 'Ports set', message: 'Sensor 004 now goes out port 1. Press ✕ to finish.', action: 'back', target: '#screen' }
+    ]);
+
+    /** Change C-50 Outputs: the C-50 is already set up (001 → 1:0:0, 004 → 1:0:1); move 004. */
+    const ASSIGN_OUTPUT_STEPS = [
+        { goal: 'Open I/O Assignment', state: 'MAIN_MENU', title: 'Open Setup', message: 'Press ▼ to highlight Setup, then press ✓.', action: 'select', targetLabel: 'Setup' },
+        { state: 'SETUP', title: 'I/O Assignment', message: 'Press ▼ until I/O Assignment is highlighted, then press ✓.', action: 'select', targetLabel: 'I/O Assignment' },
+        { goal: 'Move a sensor', state: 'SETUP_IO_ASSIGNMENT', title: 'Pick the sensor', message: 'Press ▼ to sensor 004, then ✓.', action: 'select', targetLabel: '004' },
+        { state: 'SETUP_EXPAN_IO_ASSIGNMENT', title: 'Pick the new port', message: 'The ✔ shows its port now: 1 : 0 : 1 (C-50 address 1, slot 0, port 1). Press ▼ to 1 : 0 : 2 (port 2), then ✓. Unassigned frees the port.', action: 'select', targetLabel: '1 : 0 : 2' },
+        { state: 'SETUP_IO_ASSIGNMENT', title: 'Moved', message: 'Sensor 004 now goes out port 2. Move the PLC wires to port 2 too. Press ✕ to finish.', action: 'back', target: '#screen' }
+    ];
+
+    /**
+     * Guide list shown after the model is picked. `wiring` opens the 3D wiring check first.
+     * `prep` runs after a fresh reset (sensors, C-50 state) so each guide starts the same way.
+     */
+    const GUIDES = [
+        {
+            id: 'quick-start',
+            label: 'Quick Start',
+            hint: 'Find sensors, enter the silo size, read the level.',
+            steps: tutorialSteps,
+            start: 'WELCOME',
+            doneTitle: 'Setup Complete',
+            doneLine: 'Sensors found, silo size saved, levels read.'
+        },
+        {
+            id: 'add-c50',
+            label: 'Add a C-50',
+            hint: 'Wire it, learn the ports, turn it on, give each sensor a port.',
+            steps: ADD_C50_STEPS,
+            start: 'MAIN_MENU',
+            wiring: ['c50', 'c50ports'],
+            prep: () => { ensureGuideSensors(); },
+            doneTitle: 'C-50 Added',
+            doneLine: 'Sensor 001 goes out C-50 port 0. Sensor 004 goes out port 1.'
+        },
+        {
+            id: 'assign-outputs',
+            label: 'Change C-50 Ports',
+            hint: 'Send a sensor out a different C-50 port.',
+            steps: ASSIGN_OUTPUT_STEPS,
+            start: 'MAIN_MENU',
+            prep: () => { ensureGuideSensors(); ensureGuideC50Ready(); },
+            doneTitle: 'Port Changed',
+            doneLine: 'Sensor 004 now goes out C-50 port 2.'
+        }
+    ];
+
+    /** Guides that start past Auto Add/Remove pretend three sensors were found. */
+    function ensureGuideSensors() {
+        if (enabledSensors.length === 0) enabledSensors = ['001', '004', '009'];
+    }
+
+    /** Change C-50 Outputs starts with one C-50 found and two outputs in use. */
+    function ensureGuideC50Ready() {
+        c50SetupEnabled = true;
+        c50SimEnabledCount = 1;
+        c50SimPorts = ['1 : 0 : 0', '1 : 0 : 1', '1 : 0 : 2', '1 : 0 : 3'];
+        expanIoBySensor = { '001': '1 : 0 : 0', '004': '1 : 0 : 1' };
+        expanIoAssignSensor = null;
+    }
+
+    function guideById(id) {
+        for (let i = 0; i < GUIDES.length; i++) {
+            if (GUIDES[i].id === id) return GUIDES[i];
+        }
+        return null;
+    }
+
+    /** Goal of a step: its own, or the last goal set before it. */
+    function getTutorialStepGoal(stepIndex) {
+        for (let i = stepIndex; i >= 0; i--) {
+            const s = activeTutorialSteps[i];
+            if (s && s.goal) return s.goal;
+        }
+        return '';
+    }
+
+    /** Steps a guide will actually show (honors skipWhen, e.g. no Max Drop on C-100-R). */
+    function countGuideSteps(steps) {
+        return steps.filter((s) => !s.skipWhen || !s.skipWhen()).length;
+    }
+
+    /* --- TROUBLESHOOTING TOPICS ---
+       C-100-SB first. Add C-100-R topics only when supplied. */
+    const TS_COMM_ERROR_URL = 'https://support.binmaster.com/kb/view/a5d3b4e0-a336-43f4-94f4-962eeef7d7af';
+
+    const TROUBLESHOOT_TOPICS = [
+        {
+            id: 'break',
+            label: 'Break — Communications Error',
+            hint: 'Sensors stop talking. Check the SB-485 wiring in 3D.',
+            kind: 'wiring',
+            scene: 'break'
+        },
+        {
+            id: 'c50-not-found',
+            label: 'C-50 Not Found',
+            hint: 'C-50 Setup says no C-50 found. Check the EX-485 wiring, then rescan.',
+            kind: 'wiring',
+            scene: 'c50'
+        },
+        {
+            id: 'c50-output',
+            label: 'No 4-20 mA from the C-50',
+            hint: 'PLC reads nothing or a wrong value. See what each C-50 port does in 3D.',
+            kind: 'wiring',
+            scene: 'c50ports'
+        },
+        {
+            id: 'wrong-output',
+            label: 'PLC Shows the Wrong Bin',
+            hint: 'A C-50 output follows the wrong sensor. Fix it in I/O Assignment.',
+            kind: 'walkthrough',
+            flow: 'assign-outputs'
+        },
+        {
+            id: 'silo-dimensions',
+            label: 'Silo Reading Incorrectly',
+            hint: 'Capacity or weight does not match the silo. Walk through Vessel Setup.',
+            kind: 'walkthrough',
+            flow: 'silo-dimensions'
+        }
+    ];
+
+    /** Live walkthrough: Setup → Vessel Setup → Set All → silo dimensions. */
+    const SILO_DIMENSION_STEPS = [
+        { goal: 'Turn on weight', state: 'MAIN_MENU', title: 'Open Setup', message: 'Press ▼ to highlight Setup, then press ✓.', action: 'select', targetLabel: 'Setup' },
+        { state: 'SETUP', title: 'Weight Calculations', message: 'Press ▼ until Weight Calculations is highlighted, then ✓.', action: 'select', targetLabel: 'Weight Calculations' },
+        { state: 'SETUP_WEIGHT_CALCULATIONS', title: 'Turn it on', message: 'Press ✓ on Enabled. This unlocks the full Vessel Setup.', action: 'select', targetLabel: 'Enabled' },
+        { goal: 'Enter silo size', state: 'SETUP', title: 'Vessel Setup', message: 'Press ▼ to Vessel Setup, then ✓.', action: 'select', targetLabel: 'Vessel Setup' },
+        { state: 'SETUP_VESSEL_SETUP', title: 'Set All', message: 'Press ✓ on Set All to apply the size to every sensor.', action: 'select', targetIndex: 0 },
+        { state: 'CONFIG_VESSEL_SHAPE', title: 'Shape', message: 'Choose Circular or Rectangular, then press ✓.', action: 'select' },
+        { state: 'CONFIG_BODY_HEIGHT', title: 'Body Height', message: 'Top of the cone to the top weld seam. ◀ ▶ picks a digit, ▲ ▼ changes it. Press ✓.', action: 'select', selector: '.input-value' },
+        { state: 'CONFIG_BODY_RADIUS', title: 'Body Radius', message: 'Half the silo width. Press ✓.', action: 'select', selector: '.input-value' },
+        { state: 'CONFIG_HOPPER_PRESENT', title: 'Cone', message: 'Choose Yes if the silo has a cone, otherwise No. Press ✓.', action: 'select' },
+        { state: 'CONFIG_HOPPER_HEIGHT', title: 'Cone Height', message: 'Enter the cone height, then press ✓.', action: 'select', selector: '.input-value', skipWhen: () => menuData['CONFIG_HOPPER_PRESENT'].checked === 1 },
+        { state: 'CONFIG_OUTLET_RADIUS', title: 'Outlet Radius', message: 'Half the width of the cone opening, then press ✓.', action: 'select', selector: '.input-value', skipWhen: () => menuData['CONFIG_HOPPER_PRESENT'].checked === 1 },
+        { state: 'CONFIG_SENSOR_OFFSET', title: 'Sensor Offset', message: '+ if the sensor sits inside the silo, − if it is raised above it. Press ✓.', action: 'select', selector: '.input-value' },
+        { state: 'CONFIG_PRODUCT_DENSITY', title: 'Product Density', message: 'What 1 cubic foot of your product weighs, then press ✓.', action: 'select', selector: '.input-value' },
+        { state: 'CONFIG_SMARTBOB_MAX_DROP', title: 'Max Drop', message: 'Press ▲ to Enabled, then ✓, so the bob can reach the product.', action: 'select', targetIndex: 0 },
+        { state: 'CONFIG_SMARTBOB_MAX_DROP_INPUT', title: 'Max Drop', message: 'Usually the silo height or the top of the cone. Press ✓.', action: 'select', selector: '.input-value' },
+        { state: 'SETUP_VESSEL_SETUP', title: 'Size saved', message: 'Press Done, then open Measure/View to check the reading.', action: 'wait', hideCircle: true }
+    ];
+
+    /** C-50 Not Found: after the wiring check, rescan on the console. */
+    const C50_RESCAN_STEPS = C50_SCAN_STEPS.concat([
+        { goal: 'Check outputs', state: 'SETUP', title: 'C-50 found', message: 'The C-100 sees the C-50 again. Press Done, or open I/O Assignment to check each sensor\'s output.', action: 'wait', hideCircle: true }
+    ]);
+
+    /** Console walkthroughs started from the troubleshooting list. */
+    const TS_FLOWS = {
+        'silo-dimensions': { steps: SILO_DIMENSION_STEPS },
+        'c50-rescan': { steps: C50_RESCAN_STEPS, prep: () => { ensureGuideSensors(); } },
+        'assign-outputs': { steps: ASSIGN_OUTPUT_STEPS, prep: () => { ensureGuideSensors(); ensureGuideC50Ready(); } }
+    };
     function escapeHtmlForRecap(s) {
         if (s == null) return '';
         return String(s)
@@ -3910,7 +6296,7 @@
             parts.push('<p class="recap-note">Everything below is what you walked through, in order.</p>');
         }
         parts.push('<ol class="recap-list">');
-        tutorialSteps.forEach((step) => {
+        activeTutorialSteps.forEach((step) => {
             if (step.skipWhen && step.skipWhen()) return;
             parts.push(
                 '<li class="recap-item"><strong>' +
@@ -3930,6 +6316,9 @@
     let tutorialHighlightElement = null;
     let tutorialSettingSelection = false;
     let tutorialPendingAdvance = null;
+    /** Step list for the running tutorial: training recap uses tutorialSteps, troubleshooting uses its own. */
+    let activeTutorialSteps = tutorialSteps;
+    let troubleshootingActive = false;
 
     const tutorialTooltip = document.getElementById('tutorial-tooltip');
     const tutorialStepCount = document.getElementById('tutorial-step-count');
@@ -3940,7 +6329,7 @@
     const tutorialPointerCircle = document.getElementById('tutorial-pointer-circle');
 
     function getTutorialStep() {
-        return tutorialActive ? tutorialSteps[currentTutorialStep] : null;
+        return tutorialActive ? activeTutorialSteps[currentTutorialStep] : null;
     }
 
     function getMenuIndexByLabel(state, label) {
@@ -3960,13 +6349,16 @@
 
     function getTutorialTargetElement(step) {
         if (!step) return null;
-        // For select steps with targetIndex: point to up/down when user needs to navigate to target first
-        if (step.action === 'select' && step.state === currentState && (step.targetIndex !== undefined && step.targetIndex !== null)) {
-            if (selectedIndex > step.targetIndex) {
+        // For select steps with targetIndex/targetLabel: point to up/down when user needs to navigate to target first
+        const navTargetIdx = (step.targetIndex !== undefined && step.targetIndex !== null)
+            ? step.targetIndex
+            : (step.targetLabel ? getMenuIndexByLabel(step.state, step.targetLabel) : null);
+        if (step.action === 'select' && step.state === currentState && navTargetIdx !== null) {
+            if (selectedIndex > navTargetIdx) {
                 const upBtn = document.querySelector('button[data-key="up"]');
                 if (upBtn) return upBtn;
             }
-            if (selectedIndex < step.targetIndex) {
+            if (selectedIndex < navTargetIdx) {
                 const downBtn = document.querySelector('button[data-key="down"]');
                 if (downBtn) return downBtn;
             }
@@ -4099,6 +6491,9 @@
     }
 
     function updateTutorialUI() {
+        if (tutorialExitButton) {
+            tutorialExitButton.textContent = troubleshootingActive ? 'Done' : 'Exit';
+        }
         const step = getTutorialStep();
         if (!tutorialActive || !step || !tutorialTooltip) {
             if (tutorialTooltip) tutorialTooltip.classList.add('tutorial-hidden');
@@ -4108,7 +6503,8 @@
             return;
         }
 
-        tutorialStepCount.textContent = `Step ${currentTutorialStep + 1} of ${tutorialSteps.length}`;
+        const stepGoal = getTutorialStepGoal(currentTutorialStep);
+        tutorialStepCount.textContent = (stepGoal ? stepGoal + ' · ' : '') + `Step ${currentTutorialStep + 1} of ${activeTutorialSteps.length}`;
         tutorialTitle.textContent = getTutorialStepTitle(step);
         tutorialMessage.textContent = step.message || '';
         tutorialTooltip.classList.remove('tutorial-hidden');
@@ -4139,6 +6535,7 @@
         clearTimeout(layoutResizeDebounce);
         layoutResizeDebounce = setTimeout(() => {
             fitConsoleScale();
+            if (typeof syncTroubleshootPanel === 'function') syncTroubleshootPanel();
             if (typeof tutorialActive !== 'undefined' && tutorialActive) {
                 updateTutorialUI();
             }
@@ -4180,12 +6577,12 @@
 
     function showTutorialStep(stepIndex) {
         if (!tutorialActive) return;
-        while (stepIndex < tutorialSteps.length) {
-            const s = tutorialSteps[stepIndex];
+        while (stepIndex < activeTutorialSteps.length) {
+            const s = activeTutorialSteps[stepIndex];
             if (!s.skipWhen || !s.skipWhen()) break;
             stepIndex++;
         }
-        if (stepIndex >= tutorialSteps.length) {
+        if (stepIndex >= activeTutorialSteps.length) {
             endTutorial(false);
             return;
         }
@@ -4199,7 +6596,7 @@
 
         updateTutorialUI();
 
-        const step = tutorialSteps[stepIndex];
+        const step = activeTutorialSteps[stepIndex];
         if (step && step.action === 'auto') {
             const delay = step.advanceDelay || 1500;
             tutorialAdvanceTimer = setTimeout(() => nextTutorialStep(), delay);
@@ -4479,14 +6876,15 @@
         if (!overlay || !titleEl || !line1 || !line2) return;
         if (skipped) {
             titleEl.textContent = 'Guide closed.';
-            line1.textContent = 'The tutorial was skipped. Use View training recap for the full text summary, or press Complete to return home.';
+            line1.textContent = 'The guide was skipped. Use View training recap for the full text summary, or press Complete to pick another guide.';
             line2.textContent = '';
             line2.style.display = 'none';
             if (previewWrap) previewWrap.classList.add('hidden');
             clearTutorialCompleteMiniScreen();
         } else {
-            titleEl.textContent = 'Setup Complete';
-            line1.textContent = "You've finished the guided walkthrough. Open the recap for a full text summary, or press Complete to return home.";
+            const doneGuide = guideById(activeGuideId);
+            titleEl.textContent = doneGuide ? doneGuide.doneTitle : 'Setup Complete';
+            line1.textContent = (doneGuide ? doneGuide.doneLine + ' ' : '') + 'Press Complete to pick another guide.';
             line2.textContent = '';
             line2.style.display = 'none';
             if (previewWrap) previewWrap.classList.remove('hidden');
@@ -4531,8 +6929,8 @@
         if (body) body.innerHTML = buildTutorialRecapHtml(skipped);
         if (lede) {
             lede.textContent = skipped
-                ? 'You skipped the guided steps — here is the full text summary. Press Complete when you are done.'
-                : 'Full text summary of the walkthrough. Press Complete when you are done to return home.';
+                ? 'You skipped the guided steps. Here is the full text summary.'
+                : 'Every step you did, in order. Press Complete to pick another guide.';
         }
         const completeOverlay = document.getElementById('tutorial-complete-overlay');
         if (completeOverlay) {
@@ -4572,6 +6970,8 @@
 
         tutorialActive = false;
         currentTutorialStep = 0;
+        activeTutorialSteps = tutorialSteps;
+        troubleshootingActive = false;
 
         currentState = 'WELCOME';
         previousState = 'WELCOME';
@@ -4653,6 +7053,33 @@
         menuData['SETUP_INTERVAL_TIMER'].checked = 1;
         menuData['SETUP_SMARTBOB_MAX_DROP'].checked = 1;
         setupLanguageIndex = 0;
+        mainMenuCancelBurst = 0;
+        mainMenuAltKeypadActive = false;
+        mainMenuSecretDeadlineMs = null;
+        initUtilitySubmenus();
+        syncTroubleshootAvailability();
+    }
+
+    /**
+     * MenuUtilities.c: KEY_CANCEL calls NVIC_SystemReset() — LCD startup / "Press any key" again.
+     * Emulator: same RAM defaults as resetEmulatorStateCore, but keep selectedDevice + freePlayMode
+     * so the session stays on the console (not the device-pick home page).
+     */
+    function resetConsoleAfterUtilitiesExit() {
+        const savedDevice = selectedDevice;
+        const savedFreePlay = freePlayMode;
+        resetEmulatorStateCore();
+        freePlayMode = savedFreePlay;
+        if (document.body) {
+            document.body.classList.toggle('free-play-mode', !!savedFreePlay);
+        }
+        if (savedDevice) {
+            selectedDevice = savedDevice;
+            document.body.classList.toggle('device-variant-radar', savedDevice === 'C100-R');
+        }
+        renderScreen();
+        updateTutorialUI();
+        requestAnimationFrame(() => fitConsoleScale());
     }
 
     function hideSessionOverlaysAndTutorialChrome() {
@@ -4731,6 +7158,8 @@
     function enterTechnicalSupportSandbox(deviceType) {
         freePlayMode = true;
         if (document.body) document.body.classList.add('free-play-mode');
+        closeGuidePage();
+        closeWiringCheck();
         resetEmulatorStateCore();
         hideSessionOverlaysAndTutorialChrome();
         closeTechSupportModal();
@@ -4738,10 +7167,292 @@
         updateTechSupportCornerTitle();
     }
 
+    /* --- TROUBLESHOOTING UI --- */
+    let tsActiveFlowId = null;
+
+    const tsPanel = document.getElementById('ts-panel');
+    const tsPanelList = document.getElementById('ts-panel-list');
+    const tsPanelMin = document.getElementById('ts-panel-min');
+    const tsLaunch = document.getElementById('troubleshoot-open');
+    const tsPage = document.getElementById('troubleshoot-page');
+    const tsPageList = document.getElementById('troubleshoot-issues');
+    const tsPageBack = document.getElementById('troubleshoot-back');
+
+    function tsTopicById(id) {
+        for (let i = 0; i < TROUBLESHOOT_TOPICS.length; i++) {
+            if (TROUBLESHOOT_TOPICS[i].id === id) return TROUBLESHOOT_TOPICS[i];
+        }
+        return null;
+    }
+
+    function tsTopicKindLabel(topic) {
+        if (topic.kind === 'link') return 'Opens article';
+        if (topic.kind === 'wiring') return '3D wiring check';
+        return 'Live walkthrough';
+    }
+
+    function tsTopicKindClass(topic) {
+        if (topic.kind === 'link') return 'troubleshoot-kind--link';
+        if (topic.kind === 'wiring') return 'troubleshoot-kind--wiring';
+        return 'troubleshoot-kind--walkthrough';
+    }
+
+    function renderTroubleshootTopics() {
+        if (tsPanelList) {
+            tsPanelList.innerHTML = TROUBLESHOOT_TOPICS.map((topic) => {
+                const on = troubleshootingActive && tsActiveFlowId === topic.flow;
+                return '<button type="button" class="ts-topic' + (on ? ' is-on' : '') + '" data-ts-topic="' + escapeHtmlForRecap(topic.id) + '">' +
+                    '<span class="ts-topic__title">' + escapeHtmlForRecap(topic.label) + '</span>' +
+                    '<span class="ts-topic__hint">' + escapeHtmlForRecap(topic.hint) + '</span>' +
+                    '<span class="ts-topic__kind">' + escapeHtmlForRecap(tsTopicKindLabel(topic)) + '</span>' +
+                    '</button>';
+            }).join('');
+        }
+        if (tsPageList) {
+            tsPageList.innerHTML = TROUBLESHOOT_TOPICS.map((topic, i) => {
+                return '<button type="button" class="troubleshoot-issue" data-ts-topic="' + escapeHtmlForRecap(topic.id) + '">' +
+                    '<span class="troubleshoot-issue__num">' + (i + 1) + '</span>' +
+                    '<span class="troubleshoot-issue__text">' +
+                    '<span class="troubleshoot-issue__label">' + escapeHtmlForRecap(topic.label) + '</span>' +
+                    '<span class="troubleshoot-issue__hint">' + escapeHtmlForRecap(topic.hint) + '</span>' +
+                    '<span class="troubleshoot-kind ' + tsTopicKindClass(topic) + '">' + escapeHtmlForRecap(tsTopicKindLabel(topic)) + '</span>' +
+                    '</span>' +
+                    '<span class="troubleshoot-issue__chev">' + (topic.kind === 'link' ? '↗' : '›') + '</span>' +
+                    '</button>';
+            }).join('');
+        }
+        syncTroubleshootPanel();
+    }
+
+    function openTroubleshootPage() {
+        if (!tsPage) return;
+        renderTroubleshootTopics();
+        tsPage.classList.add('is-open');
+        tsPage.setAttribute('aria-hidden', 'false');
+        tsPage.scrollTop = 0;
+        if (tsPageBack) tsPageBack.focus();
+    }
+
+    function closeTroubleshootPage() {
+        if (!tsPage) return;
+        tsPage.classList.remove('is-open');
+        tsPage.setAttribute('aria-hidden', 'true');
+    }
+
+    /** Topics in this build are C-100-SB only. Hide the entry points during a Radar session. */
+    function syncTroubleshootAvailability() {
+        const hide = selectedDevice === 'C100-R';
+        if (document.body) document.body.classList.toggle('no-troubleshooting', hide);
+        if (hide) closeTroubleshootPage();
+        syncTroubleshootPanel();
+    }
+
+    /** Right edge of the live guide surface (console or welcome card). */
+    function troubleshootAnchorRight() {
+        const viewport = document.getElementById('emulator-console-viewport');
+        if (viewport && !viewport.classList.contains('hidden')) {
+            const r = viewport.getBoundingClientRect();
+            if (r.width) return r.right;
+        }
+        const home = document.getElementById('home-page');
+        if (home && !home.classList.contains('hidden')) {
+            const r = home.getBoundingClientRect();
+            if (r.width) return r.right;
+        }
+        return 0;
+    }
+
+    /** BinDisc-style: sit in the gap beside the guide when it fits, otherwise pin right. */
+    function syncTroubleshootPanel() {
+        if (!tsPanel) return;
+        const desk = window.matchMedia('(min-width: 1100px)').matches;
+        const allowed = selectedDevice !== 'C100-R';
+        if (!desk || !allowed) {
+            document.body.classList.remove('desk-sidebar');
+            tsPanel.classList.add('hidden');
+            tsPanel.style.left = '';
+            tsPanel.style.right = '';
+            return;
+        }
+
+        document.body.classList.add('desk-sidebar');
+        tsPanel.classList.remove('hidden');
+        const width = tsPanel.offsetWidth || 272;
+        const gap = 24;
+        const margin = 24;
+        const anchorRight = troubleshootAnchorRight();
+        const beside = Math.round(anchorRight + gap);
+
+        if (anchorRight && beside + width + margin <= window.innerWidth) {
+            tsPanel.style.left = beside + 'px';
+            tsPanel.style.right = 'auto';
+            return;
+        }
+
+        const edgeLeft = window.innerWidth - margin - width;
+        if (!anchorRight || edgeLeft >= anchorRight + 12) {
+            tsPanel.style.left = 'auto';
+            tsPanel.style.right = margin + 'px';
+            return;
+        }
+
+        document.body.classList.remove('desk-sidebar');
+        tsPanel.classList.add('hidden');
+        tsPanel.style.left = '';
+        tsPanel.style.right = '';
+    }
+
+    function selectTroubleshootTopic(id) {
+        const topic = tsTopicById(id);
+        if (!topic) return;
+        if (topic.kind === 'link' && topic.url) {
+            window.open(topic.url, '_blank', 'noopener');
+            return;
+        }
+        if (topic.kind === 'walkthrough' && topic.flow) {
+            startTroubleshootFlow(topic.flow);
+            return;
+        }
+        if (topic.kind === 'wiring' && topic.scene) {
+            closeTroubleshootPage();
+            if (tutorialActive && troubleshootingActive) stopTroubleshootingWalkthrough();
+            openWiringCheck(topic.scene, { mode: 'troubleshoot' });
+        }
+    }
+
+    /** Show the console on C-100-SB at the main menu without wiping a Smartbob session. */
+    function prepareTroubleshootConsole() {
+        closeTroubleshootPage();
+        closeTechSupportModal();
+        freePlayMode = false;
+        if (document.body) document.body.classList.remove('free-play-mode');
+
+        if (selectedDevice !== 'C100-SB') {
+            resetEmulatorStateCore();
+            selectedDevice = 'C100-SB';
+            document.body.classList.remove('device-variant-radar');
+            syncTroubleshootAvailability();
+        } else {
+            stopAutoAddRemoveScanning();
+            clearMeasureAllTimers();
+            if (measurementTimeout) {
+                clearTimeout(measurementTimeout);
+                measurementTimeout = null;
+            }
+            if (tutorialAdvanceTimer) {
+                clearTimeout(tutorialAdvanceTimer);
+                tutorialAdvanceTimer = null;
+            }
+            tutorialPendingAdvance = null;
+            tutorialSettingSelection = false;
+            clearTutorialHighlight();
+            tutorialActive = false;
+            currentTutorialStep = 0;
+        }
+
+        currentState = 'MAIN_MENU';
+        previousState = 'MAIN_MENU';
+        history = ['MAIN_MENU'];
+        selectedIndex = 0;
+        previousSelectedIndex = 0;
+        previousViewportOffset = -1;
+        lastListNavDirection = null;
+        inputCursorPos = 0;
+        stateIndexMap = {};
+
+        const homePage = document.getElementById('home-page');
+        const mainContent = document.querySelector('.main-content');
+        const consoleViewport = document.getElementById('emulator-console-viewport');
+        const consoleRoot = document.getElementById('console-root');
+        if (homePage) homePage.classList.add('hidden');
+        if (mainContent) mainContent.classList.add('hidden');
+        if (consoleViewport) consoleViewport.classList.remove('hidden');
+        if (consoleRoot) consoleRoot.classList.remove('hidden');
+
+        updateTechSupportCornerTitle();
+        renderScreen();
+        requestAnimationFrame(() => {
+            requestAnimationFrame(() => {
+                fitConsoleScale();
+                syncTroubleshootPanel();
+            });
+        });
+    }
+
+    function startTroubleshootFlow(flowId) {
+        const flow = TS_FLOWS[flowId];
+        if (!flow) return;
+        closeWiringCheck();
+        closeGuidePage();
+        hideSessionOverlaysAndTutorialChrome();
+        prepareTroubleshootConsole();
+        if (flow.prep) flow.prep();
+        renderScreen();
+        activeGuideId = null;
+        activeTutorialSteps = flow.steps;
+        troubleshootingActive = true;
+        tsActiveFlowId = flowId;
+        tutorialActive = true;
+        currentTutorialStep = 0;
+        renderTroubleshootTopics();
+        showTutorialStep(0);
+    }
+
+    function stopTroubleshootingWalkthrough() {
+        tutorialActive = false;
+        troubleshootingActive = false;
+        tsActiveFlowId = null;
+        activeTutorialSteps = tutorialSteps;
+        if (tutorialAdvanceTimer) {
+            clearTimeout(tutorialAdvanceTimer);
+            tutorialAdvanceTimer = null;
+        }
+        updateTutorialUI();
+        renderTroubleshootTopics();
+        renderScreen();
+    }
+
+    if (tsLaunch) tsLaunch.addEventListener('click', openTroubleshootPage);
+    if (tsPageBack) tsPageBack.addEventListener('click', closeTroubleshootPage);
+    if (tsPanelMin) {
+        tsPanelMin.addEventListener('click', () => {
+            if (!tsPanel) return;
+            tsPanel.classList.toggle('is-mini');
+            const mini = tsPanel.classList.contains('is-mini');
+            tsPanelMin.textContent = mini ? '+' : '−';
+            tsPanelMin.setAttribute('aria-label', mini ? 'Expand troubleshooting' : 'Minimize troubleshooting');
+        });
+    }
+    if (tsPanelList) {
+        tsPanelList.addEventListener('click', (e) => {
+            const btn = e.target.closest ? e.target.closest('[data-ts-topic]') : null;
+            if (!btn) return;
+            e.preventDefault();
+            selectTroubleshootTopic(btn.getAttribute('data-ts-topic'));
+        });
+    }
+    if (tsPageList) {
+        tsPageList.addEventListener('click', (e) => {
+            const btn = e.target.closest ? e.target.closest('[data-ts-topic]') : null;
+            if (!btn) return;
+            e.preventDefault();
+            selectTroubleshootTopic(btn.getAttribute('data-ts-topic'));
+        });
+    }
+    document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && tsPage && tsPage.classList.contains('is-open')) {
+            closeTroubleshootPage();
+        }
+    });
+    renderTroubleshootTopics();
+
     /**
      * Full session reset: default emulator state + tutorial off + return to device (SB/R) home.
      */
     function resetSessionToHome() {
+        closeWiringCheck();
+        closeGuidePage();
+        activeGuideId = null;
         freePlayMode = false;
         if (document.body) document.body.classList.remove('free-play-mode');
         resetEmulatorStateCore();
@@ -4758,9 +7469,14 @@
 
         updateTechSupportCornerTitle();
         renderScreen();
+        syncTroubleshootPanel();
     }
 
     function endTutorial(skipped) {
+        if (troubleshootingActive) {
+            stopTroubleshootingWalkthrough();
+            return;
+        }
         tutorialActive = false;
         if (tutorialAdvanceTimer) {
             clearTimeout(tutorialAdvanceTimer);
@@ -4771,9 +7487,745 @@
     }
 
     function startTutorial() {
+        activeGuideId = 'quick-start';
+        activeTutorialSteps = tutorialSteps;
+        troubleshootingActive = false;
         tutorialActive = true;
         currentTutorialStep = 0;
         showTutorialStep(0);
+    }
+
+    // --- 3D WIRING CHECK ---
+    /*
+     * Terminal row from BinMaster's C-100 drawings (Smartbob-C-100-C-50, Smartbob-C100-RS485toUSB-BinVen):
+     * CN3 4-20mA (+ −) · CN4 · CN6 EX-485 (+ − SH) · CN7 SB-485 (+ − SH) · CN8 24 VDC (⏚ − +).
+     * Sensors (SmartBob RS485 + − SHD) land on SB-485. A gateway / RS-485 converter leaves from the same
+     * SB-485 screws. The C-50 IN lands on EX-485.
+     */
+    const WZ_PIN_PITCH = 34;
+    const WZ_BLOCKS = [
+        { id: '420', x0: 70, pins: ['+', '−'], label: '4-20mA', cn: 'CN3' },
+        { id: 'cn4', x0: 190, pins: ['', ''], label: '', cn: 'CN4' },
+        { id: 'ex', x0: 310, pins: ['+', '−', 'SH'], label: 'EX-485', cn: 'CN6' },
+        { id: 'sb', x0: 460, pins: ['+', '−', 'SH'], label: 'SB-485', cn: 'CN7' },
+        { id: '24', x0: 610, pins: ['⏚', '−', '+'], label: '24 VDC', cn: 'CN8' }
+    ];
+
+    /*
+     * C-50 (from BinMaster's C-50 PCB 353-0086 / I/O card 353-0087 and the Smartbob-C-100-C-50 template):
+     * main board EX-485 (+ − SH), power L N (internal transformer); each I/O port has IN plus OUT + / OUT −.
+     * Ports are drawn in I/O Assignment order (console : slot : port).
+     */
+    const WZ_C50_BLOCKS = [
+        { id: 'c50ex', x0: 90, y: 60, pins: ['+', '−', 'SH'], label: 'EX-485', cn: 'from C-100' },
+        { id: 'c50pwr', x0: 260, y: 60, pins: ['L', 'N'], label: 'POWER', cn: '' }
+    ].concat([0, 1, 2, 3].map((p) => ({
+        id: 'p' + p, x0: 90 + p * 160, y: 174, pitch: 30, pins: ['IN', 'IN', 'OUT+', 'OUT−'], label: 'Port ' + p, cn: '', small: true
+    })));
+
+    /** Blocks of the board being drawn (C-100 or C-50). */
+    let wzBlocks = WZ_BLOCKS;
+
+    function wzBlock(blockId) {
+        return wzBlocks.find((blk) => blk.id === blockId);
+    }
+
+    function wzPinX(blockId, i) {
+        const b = wzBlock(blockId);
+        const pitch = b.pitch || WZ_PIN_PITCH;
+        return b.x0 + 9 + pitch / 2 + pitch * i;
+    }
+
+    /** Front face of the terminal block (y + 62), where a conductor goes into its wire-entry hole. */
+    function wzEntryY(blockId) {
+        return (wzBlock(blockId).y || 70) + 62;
+    }
+
+    /** Length in drawing units as CSS (1 unit = plane width / 800, kept in --u). */
+    function wzU(n) {
+        return 'calc(' + n + ' * var(--u))';
+    }
+
+    /**
+     * A raised 3D box standing on the board. x, y, w, d = footprint in drawing units (800 x 460 plane),
+     * h = height in units. `top` = content of the top face (null = no top), `front` = front face (the side
+     * toward y = 460, where cables come in), `flat` = parts lying on the board around it.
+     */
+    function wzBox(o) {
+        return '<div class="wz-box ' + (o.cls || '') + '"' + (o.id ? ' id="' + o.id + '"' : '') +
+            (o.bb ? ' data-bb="' + o.bb.join(' ') + '"' : '') +
+            ' style="left:' + (o.x / 8) + '%;top:' + (o.y / 4.6) + '%;width:' + (o.w / 8) + '%;height:' + (o.d / 4.6) + '%;--h:' + o.h +
+            (o.z0 ? ';--z0:' + o.z0 : '') + '">' + (o.flat || '') +
+            '<div class="wz-face wz-face--back"></div><div class="wz-face wz-face--left"></div><div class="wz-face wz-face--right"></div>' +
+            '<div class="wz-face wz-face--front">' + (o.front || '') + '</div>' +
+            (o.top === null ? '' : '<div class="wz-face wz-face--top">' + (o.top || '') + '</div>') + '</div>';
+    }
+
+    /** Terminal block: green box with screws on top and wire-entry holes in the front face. */
+    function wzBlock3d(b) {
+        const y = b.y || 70;
+        const pitch = b.pitch || WZ_PIN_PITCH;
+        const w = b.pins.length * pitch + 18;
+        const r = pitch < 34 ? 10 : 11;
+        let top = '<div class="wz-mark"></div>';
+        let front = '';
+        b.pins.forEach((name, i) => {
+            const cx = wzPinX(b.id, i) - b.x0;
+            if (name) top += '<span class="wz-pinlbl" style="left:' + wzU(cx) + '">' + name + '</span>';
+            top += '<span class="wz-screw" style="left:' + wzU(cx - r) + ';top:' + wzU(30 - r) + ';width:' + wzU(r * 2) + ';height:' + wzU(r * 2) + '"></span>';
+            top += '<span class="wz-notch" style="left:' + wzU(cx) + '"></span>';
+            front += '<span class="wz-hole" style="left:' + wzU(cx) + '"></span>';
+        });
+        const label = (b.cn && b.small ? '<small>' + b.cn + ' </small>' : '') + (b.label ? b.label + ' ' : '') +
+            (b.cn && !b.small ? '<small>' + b.cn + '</small>' : '');
+        /* Name hangs off the top face's back edge (same height), so neither the block nor cables hide it. */
+        top += '<div class="wz-blk__label">' + label + '</div>';
+        const flat = '<div class="wz-flat wz-shadow"></div>' +
+            '<div class="wz-flat wz-ring3d" style="left:' + wzU(-9) + ';right:' + wzU(-9) + ';top:' + wzU(-42) + ';bottom:' + wzU(-10) + '"></div>';
+        return wzBox({
+            cls: 'wz-blk' + (b.small ? ' wz-blk--small' : ''), id: 'wz-blk-' + b.id,
+            x: b.x0, y: y, w: w, d: 62, h: b.small ? 26 : 30,
+            bb: [b.x0 - 9, y - 42, w + 18, 114], top: top, front: front, flat: flat
+        });
+    }
+
+    /** Enclosure walls under the board drawing (the SVG is the top surface). */
+    function wzEnclosure3d(x, y, w, d) {
+        return wzBox({ cls: 'wz-enc3d', x: x, y: y, w: w, d: d, h: 26, z0: -26, top: null,
+            flat: '<div class="wz-flat wz-enc-shadow"></div>' });
+    }
+
+    /** One conductor from a jacket end (jx, jy) into a terminal entry at (px, py). */
+    function wzConductor(jx, jy, px, py, kind) {
+        const k = Math.min(46, Math.max(18, (jy - py) / 2));
+        const d = 'M' + jx + ' ' + jy + ' C' + jx + ' ' + (jy - k) + ' ' + px + ' ' + (py + k) + ' ' + px + ' ' + py;
+        return '<path class="wz-wire-halo" d="' + d + '"/>' +
+            '<path class="wz-wire wz-wire--' + kind + '" d="' + d + '"/>' +
+            '<path class="wz-pulse" d="' + d + '"/>';
+    }
+
+    function wzJacket(points) {
+        const d = 'M' + points.map((p) => p[0] + ' ' + p[1]).join(' L');
+        return '<path class="wz-jacket-halo" d="' + d + '"/><path class="wz-jacket" d="' + d + '"/><path class="wz-pulse wz-pulse--jacket" d="' + d + '"/>';
+    }
+
+    /**
+     * Cable = gray jacket from a device, fanning into conductors at the terminal.
+     * `landing` lists the pin index each conductor lands on (defaults to 0, 1, 2…).
+     * `wrong` = miswired example: real wire colors, marked by a pulsing red halo.
+     */
+    function wzCable(id, route, jx, jy, block, offset, kinds, landing, wrong) {
+        let s = '<g class="wz-opt wz-cable' + (wrong ? ' wz-cable--wrong' : '') + '" id="wz-' + id + '">' + wzJacket(route.concat([[jx, jy]]));
+        const spread = kinds.length === 2 ? [-6, 6] : [-8, 0, 8];
+        kinds.forEach((kind, i) => {
+            const pin = landing ? landing[i] : i;
+            s += wzConductor(jx + spread[i], jy, wzPinX(block, pin) + offset, wzEntryY(block), kind);
+        });
+        return s + '</g>';
+    }
+
+    /** Device as a raised slab; its top face carries the terminals and name (drawn in board units). */
+    function wzDevice3d(id, x, y, w, title, terms, termX, extra, bad) {
+        let s = '<svg class="wz-facesvg" viewBox="' + x + ' ' + y + ' ' + w + ' 92" preserveAspectRatio="none" aria-hidden="true">';
+        terms.forEach((t, i) => {
+            s += '<circle cx="' + termX[i] + '" cy="' + (y + 22) + '" r="7" fill="#e5e7eb" stroke="#4b5563" stroke-width="1.5"/>';
+            s += '<text class="wz-dev-term" x="' + termX[i] + '" y="' + (y + 45) + '">' + t + '</text>';
+        });
+        s += '<text class="wz-dev-title" x="' + (x + w / 2) + '" y="' + (y + 76) + '">' + title + '</text>' + (extra || '') + '</svg>';
+        return wzBox({
+            cls: 'wz-opt wz-dev' + (bad ? ' wz-dev--bad' : ''), id: 'wz-dev-' + id,
+            x: x, y: y, w: w, d: 92, h: 22, bb: [x - 7, y - 7, w + 14, 106], top: s,
+            flat: '<div class="wz-flat wz-shadow"></div><div class="wz-flat wz-ring3d" style="inset:' + wzU(-7) + ';border-radius:' + wzU(16) + '"></div>'
+        });
+    }
+
+    /** Red X marker floating `z` units above the board at (x, y). */
+    function wzBadge(id, x, y, z) {
+        return '<div class="wz-opt wz-badge" id="wz-' + id + '" data-bb="' + (x - 15) + ' ' + (y - 15) + ' 30 30" style="left:' + ((x - 15) / 8) + '%;top:' +
+            ((y - 15) / 4.6) + '%;width:' + (30 / 8) + '%;height:' + (30 / 4.6) + '%;--z:' + z + '">' +
+            '<svg viewBox="0 0 30 30" aria-hidden="true"><circle cx="15" cy="15" r="13.5" fill="#dc2626" stroke="#fff" stroke-width="3"/>' +
+            '<path d="M9 9 L21 21 M21 9 L9 21" stroke="#fff" stroke-width="3.5" stroke-linecap="round"/></svg></div>';
+    }
+
+    function wzSvgOpen(label) {
+        return '<svg class="wz-svg" viewBox="0 0 800 460" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="' + label + '">';
+    }
+
+    /*
+     * Board = enclosure walls (3D) + one SVG lying on the board (enclosure top, board, cables) + raised
+     * terminal blocks, devices and markers (3D). Cables run on the board and end at the blocks' front holes.
+     */
+    function buildWiringSvg() {
+        wzBlocks = WZ_BLOCKS;
+        const K = ['plus', 'minus', 'sh'];
+        let s = wzSvgOpen('C-100 terminal row with sensor, gateway and C-50 cables');
+        // Enclosure + board
+        s += '<rect x="24" y="14" width="752" height="240" rx="8" fill="#e5e7eb" stroke="#9ca3af" stroke-width="3"/>';
+        s += '<rect x="46" y="32" width="708" height="160" rx="10" fill="#1f4d3a" stroke="#14532d" stroke-width="2"/>';
+        s += '<text class="wz-enc-label" x="58" y="226">C-100</text><text class="wz-enc-sub" x="122" y="226">bottom terminal row</text>';
+        [370, 500, 540].forEach((gx) => {
+            s += '<ellipse cx="' + gx + '" cy="254" rx="17" ry="8" fill="#374151"/>';
+        });
+        // Cables (on the board; conductors end at the blocks' front wire-entry holes)
+        s += wzCable('c50', [[370, 352]], 370, 212, 'ex', 0, K);
+        s += wzCable('in', [[150, 352], [150, 300]], 500, 212, 'sb', -4, K);
+        s += wzCable('out', [[660, 352], [660, 318], [540, 318]], 540, 220, 'sb', 4, K);
+        s += wzCable('bad', [[150, 352], [150, 300]], 370, 212, 'ex', 0, K, null, true);
+        s += wzCable('swap', [[150, 352], [150, 300]], 500, 212, 'sb', -4, ['plus swapped', 'minus swapped', 'sh'], [1, 0, 2], true);
+        s += '</svg>';
+        // Raised parts
+        WZ_BLOCKS.forEach((b) => { s += wzBlock3d(b); });
+        s += wzDevice3d('sensors', 40, 352, 230, 'SmartBob sensors', ['+', '−', 'SHD'], [115, 150, 185]);
+        s += wzDevice3d('c50', 280, 352, 180, 'C-50', ['+', '−', 'SH'], [340, 370, 400],
+            '<text class="wz-dev-tag" x="306" y="379">IN</text><text class="wz-dev-tag" x="434" y="379">PWR L N</text>');
+        s += wzDevice3d('gw', 545, 352, 230, 'Gateway / RS-485 converter', ['485+', '485−', 'SH'], [625, 660, 695]);
+        s += wzBadge('bad-mark', 445, 101, 46) + wzBadge('swap-mark', 595, 101, 46);
+        return wzEnclosure3d(24, 14, 752, 240) + s;
+    }
+
+    /** C-50 board: EX-485 + power on top, four I/O ports (IN, OUT+, OUT−) below. */
+    function buildC50PortsSvg() {
+        wzBlocks = WZ_C50_BLOCKS;
+        let s = wzSvgOpen('C-50 terminals: four I/O ports with 4-20 mA output and dry contact input');
+        s += '<rect x="24" y="10" width="752" height="266" rx="8" fill="#e5e7eb" stroke="#9ca3af" stroke-width="3"/>';
+        s += '<rect x="46" y="20" width="708" height="244" rx="10" fill="#1f4d3a" stroke="#14532d" stroke-width="2"/>';
+        s += '<rect x="70" y="130" width="664" height="124" rx="8" fill="#245a44" stroke="#3f8f6b" stroke-dasharray="6 4"/>';
+        s += '<text class="wz-enc-label wz-enc-label--light" x="560" y="74">C-50</text><text class="wz-enc-sub wz-enc-sub--light" x="560" y="96">Address 1 · I/O card in slot 0</text>';
+        [127, 187, 400].forEach((gx) => {
+            s += '<ellipse cx="' + gx + '" cy="276" rx="17" ry="8" fill="#374151"/>';
+        });
+        // Devices
+        const sw = '<path d="M86 392 H112 M112 392 L140 378 M146 392 H174" stroke="#312e81" stroke-width="3" stroke-linecap="round" fill="none"/>' +
+            '<circle cx="112" cy="392" r="3.5" fill="#312e81"/><circle cx="146" cy="392" r="3.5" fill="#312e81"/>' +
+            '<text class="wz-dev-tag" x="222" y="396">no voltage</text>';
+        // Cables
+        s += wzCable('dry', [[150, 352], [150, 326], [127, 326]], 127, 268, 'p0', 0, ['dry', 'dry']);
+        s += wzCable('loop', [[640, 352], [640, 306], [187, 306]], 187, 268, 'p0', -3, ['plus', 'minus'], [2, 3]);
+        s += wzCable('pwrbad', [[400, 352], [400, 330], [232, 330]], 232, 272, 'p0', 4, ['plus', 'minus'], [2, 3], true);
+        s += '</svg>';
+        // Raised parts
+        WZ_C50_BLOCKS.forEach((b) => { s += wzBlock3d(b); });
+        s += wzDevice3d('switch', 40, 352, 230, 'Start / stop contact', [], [], sw);
+        s += wzDevice3d('supply', 300, 352, 200, '24 V loop supply', ['+', '−'], [380, 420], '', true);
+        s += wzDevice3d('plc', 560, 352, 215, 'PLC analog input', ['+', '−'], [620, 660],
+            '<text class="wz-dev-tag" x="727" y="380">passive</text>');
+        s += wzBadge('supply-mark', 492, 360, 36);
+        return wzEnclosure3d(24, 10, 752, 266) + s;
+    }
+    const WIRING_SCENES = {
+        break: {
+            title: 'Break: Check the SB-485 Wiring',
+            sub: 'C-100-SB · sensors and gateway share SB-485',
+            steps: [
+                { title: 'Find SB-485', text: 'Open the C-100 and look at the bottom row of terminals. SB-485 (CN7) is the sensor terminal. It sits between EX-485 and 24 VDC.', show: [], focus: ['blk-sb'] },
+                { title: 'Sensor wires land in SB-485', text: 'The cable from the SmartBobs lands here: + to +, − to −, shield to SH. Give each wire a light tug. None should pull out.', show: ['in', 'dev-sensors'], focus: ['blk-sb', 'in'] },
+                { title: 'Gateway wires leave from SB-485', text: 'Using a gateway or RS-485 converter? Its cable leaves from the same SB-485 screws, doubled up with the sensor wires: 485+ with +, 485− with −. If that pair is loose or missing, the gateway shows Break.', show: ['in', 'out', 'dev-sensors', 'dev-gw'], focus: ['blk-sb', 'out'] },
+                { title: 'Not in EX-485', text: 'EX-485 is only for C-50 consoles. Sensor or gateway wires on EX-485 never reach the sensors. Move them to SB-485.', show: ['bad', 'bad-mark', 'dev-sensors'], focus: ['blk-ex', 'bad'], wrong: 'Wrong: sensor wires on EX-485' },
+                { title: '+ and − not swapped', text: 'Check every stop on the line: each sensor, the C-100, the gateway. + must meet + and − must meet −. One swap anywhere silences the whole line.', show: ['swap', 'swap-mark', 'dev-sensors'], focus: ['blk-sb', 'swap'], wrong: 'Wrong: + and − swapped' },
+                { title: 'Wired right', text: 'Sensors land in SB-485. The gateway leaves from SB-485. EX-485 stays free for a C-50. Still Break? Open the article.', show: ['in', 'out', 'dev-sensors', 'dev-gw'], focus: ['in', 'out'], correct: true }
+            ],
+            finish: { troubleshoot: [{ label: 'Open the Break article ↗', url: TS_COMM_ERROR_URL }, { label: 'Done', close: true }] }
+        },
+        c50: {
+            title: 'C-50: Check the EX-485 Wiring',
+            sub: 'The C-50 talks to the C-100 on EX-485',
+            steps: [
+                { title: 'Find EX-485', text: 'On the C-100 bottom row, EX-485 (CN6) is the C-50 terminal. It sits just left of SB-485.', show: [], focus: ['blk-ex'] },
+                { title: 'Run the cable to the C-50', text: 'Land a shielded cable in EX-485 and run it to the C-50 IN terminal: + to +, − to −, shield to SH.', show: ['c50', 'dev-c50'], focus: ['blk-ex', 'c50'] },
+                { title: 'Sensors stay on SB-485', text: 'The C-50 and the sensors use different terminals. Only the C-50 goes on EX-485. Sensors stay on SB-485.', show: ['c50', 'dev-c50', 'in', 'dev-sensors'], focus: ['blk-sb', 'in'] },
+                { title: 'Power the C-50', text: 'The C-50 has its own power input (L, N). Make sure it is on before the C-100 scans for it.', show: ['c50', 'dev-c50'], focus: ['dev-c50'] }
+            ],
+            finish: {
+                troubleshoot: [{ label: 'Rescan on the console', flow: 'c50-rescan' }, { label: 'Done', close: true }]
+            }
+        },
+        c50ports: {
+            title: 'C-50: What Each Port Does',
+            short: 'what each C-50 port does',
+            sub: 'One I/O port per sensor · 4-20 mA out + dry contact in',
+            build: buildC50PortsSvg,
+            steps: [
+                { title: 'Meet the C-50 ports', text: 'Each port has two jobs. OUT + / OUT − send a 4-20 mA level signal. IN takes a dry contact for an external start / stop. On the console, 1 : 0 : 2 means C-50 address 1, slot 0, port 2.', show: [], focus: ['blk-p0'] },
+                { title: '4-20 mA output', text: 'Wire OUT + to the PLC input +, and OUT − to the PLC input −. The port sends the level of the sensor you pick for it in I/O Assignment.', show: ['loop', 'dev-plc'], focus: ['blk-p0', 'loop'] },
+                { title: 'Never put voltage on the 4-20 output', text: 'The C-50 output is a powered loop. It makes its own loop power. Never connect a 24 V loop supply or a powered PLC input to OUT + / OUT −. Outside voltage on these terminals can damage the C-50 board.', show: ['loop', 'dev-plc', 'pwrbad', 'dev-supply', 'supply-mark'], focus: ['pwrbad', 'dev-supply'], wrong: 'Wrong: outside voltage on the 4-20 output' },
+                { title: 'Dry contact: external start / stop', text: 'IN takes a dry contact: a switch or relay contact with no voltage of its own. Use it for an external start / stop. Never land 24 V or 120 V on IN.', show: ['dry', 'dev-switch'], focus: ['blk-p0', 'dry'] },
+                { title: 'Wired right', text: 'OUT + / OUT − go to an unpowered (passive) PLC input. No outside voltage. IN goes to a dry contact. Do the same for each port you use.', show: ['loop', 'dev-plc', 'dry', 'dev-switch'], focus: ['loop', 'dry'], correct: true }
+            ],
+            finish: {
+                troubleshoot: [{ label: 'Check I/O Assignment', flow: 'assign-outputs' }, { label: 'Done', close: true }]
+            }
+        }
+    };
+
+    const wiringPage = document.getElementById('wiring-page');
+    const wzPlane = document.getElementById('wz-plane');
+    const wzStage = document.getElementById('wz-stage');
+    let wzScene = null;
+    let wzIndex = 0;
+    let wzOpts = {};
+    let wzRot = { rx: 36, rz: -8 };
+    let wzFlat = false;
+
+    function wzApplyRotation() {
+        if (!wzPlane) return;
+        const rx = wzFlat ? 0 : wzRot.rx;
+        const rz = wzFlat ? 0 : wzRot.rz;
+        wzPlane.style.setProperty('--rx', rx + 'deg');
+        wzPlane.style.setProperty('--rz', rz + 'deg');
+        const b3 = document.getElementById('wz-view-3d');
+        const bf = document.getElementById('wz-view-flat');
+        if (b3) b3.setAttribute('aria-pressed', wzFlat ? 'false' : 'true');
+        if (bf) bf.setAttribute('aria-pressed', wzFlat ? 'true' : 'false');
+    }
+
+    /**
+     * Phones: the whole board is too small to read, so zoom to what this step is about
+     * (focused parts plus the cables and devices it shows). Desktop keeps the full board.
+     */
+    /** Drawing unit in px (plane width / 800), so 3D heights scale with the board. */
+    function wzApplyUnit() {
+        if (wzPlane && wzPlane.offsetWidth) wzPlane.style.setProperty('--u', (wzPlane.offsetWidth / 800) + 'px');
+    }
+
+    function wzApplyZoom(step) {
+        if (!wzPlane) return;
+        wzApplyUnit();
+        let zs = 1, zx = 0, zy = 0;
+        if (window.matchMedia('(max-width: 600px)').matches) {
+            const ids = step.focus.concat(step.show);
+            let x1 = Infinity, y1 = Infinity, x2 = -Infinity, y2 = -Infinity;
+            ids.forEach((id) => {
+                const el = wzPlane.querySelector('#wz-' + id);
+                if (!el) return;
+                /* 3D parts carry their footprint in drawing units; SVG parts are measured. */
+                const bb = el.getAttribute('data-bb');
+                let b = null;
+                if (bb) {
+                    const v = bb.split(' ').map(Number);
+                    b = { x: v[0], y: v[1], width: v[2], height: v[3] };
+                } else if (el.getBBox) {
+                    b = el.getBBox();
+                }
+                if (!b) return;
+                if (!b.width && !b.height) return;
+                x1 = Math.min(x1, b.x); y1 = Math.min(y1, b.y);
+                x2 = Math.max(x2, b.x + b.width); y2 = Math.max(y2, b.y + b.height);
+            });
+            if (x1 < x2 && wzStage) {
+                const pad = 24;
+                /* The plane is sized by width on phones, so the stage has spare height to zoom into. */
+                const sw = wzStage.clientWidth, sh = wzStage.clientHeight;
+                const pw = wzPlane.offsetWidth || sw, ph = pw * 460 / 800;
+                const fitW = (sw / pw) * 800 / (x2 - x1 + pad * 2);
+                const fitH = (sh / ph) * 460 / (y2 - y1 + pad * 2);
+                /* 0.82 leaves room for the tilt and turn of the 3D view. */
+                zs = Math.max(1, Math.min(2.6, fitW * 0.82, fitH * 0.82));
+                zx = (400 - (x1 + x2) / 2) / 800 * 100;
+                zy = (230 - (y1 + y2) / 2) / 460 * 100;
+            }
+        }
+        wzPlane.style.setProperty('--zs', zs);
+        wzPlane.style.setProperty('--zx', zx + '%');
+        wzPlane.style.setProperty('--zy', zy + '%');
+    }
+
+    function renderWiringStep() {
+        const scene = WIRING_SCENES[wzScene];
+        if (!scene || !wzPlane) return;
+        const step = scene.steps[wzIndex];
+        /* Parts live in the board SVG (cables) and as 3D boxes (blocks, devices, markers). */
+        wzPlane.querySelectorAll('.wz-opt').forEach((el) => el.classList.remove('is-shown'));
+        wzPlane.querySelectorAll('.is-focus').forEach((el) => el.classList.remove('is-focus'));
+        step.show.forEach((id) => {
+            const el = wzPlane.querySelector('#wz-' + id);
+            if (el) el.classList.add('is-shown');
+        });
+        step.focus.forEach((id) => {
+            const el = wzPlane.querySelector('#wz-' + id);
+            if (el) el.classList.add('is-focus');
+        });
+        wzPlane.classList.toggle('has-focus', step.focus.length > 0);
+        wzApplyZoom(step);
+        /* Legend: only the wire kinds on screen in this step. */
+        const kinds = {};
+        wzPlane.querySelectorAll('.wz-cable.is-shown .wz-wire').forEach((w) => {
+            ['plus', 'minus', 'sh', 'dry'].forEach((k) => { if (w.classList.contains('wz-wire--' + k)) kinds[k] = true; });
+        });
+        const legend = document.getElementById('wz-legend');
+        if (legend) {
+            legend.querySelectorAll('[data-kind]').forEach((el) => { el.hidden = !kinds[el.getAttribute('data-kind')]; });
+            legend.hidden = !Object.keys(kinds).length;
+        }
+        /* Verdict pill: only on steps that show a wrong (or the finished, correct) wiring. */
+        const verdict = document.getElementById('wz-verdict');
+        if (verdict) {
+            verdict.hidden = !(step.wrong || step.correct);
+            verdict.classList.toggle('wz-verdict--ok', !step.wrong && !!step.correct);
+            verdict.innerHTML = step.wrong
+                ? '<span class="wz-verdict__icon" aria-hidden="true">✕</span>' + escapeHtmlForRecap(step.wrong)
+                : (step.correct ? '<span class="wz-verdict__icon" aria-hidden="true">✓</span>Correct' : '');
+        }
+        document.getElementById('wz-step-count').textContent = 'Step ' + (wzIndex + 1) + ' of ' + scene.steps.length;
+        document.getElementById('wz-step-title').textContent = step.title;
+        document.getElementById('wz-step-text').textContent = step.text;
+        document.getElementById('wz-dots').innerHTML = scene.steps.map((_, i) =>
+            '<span class="wz-dot' + (i === wzIndex ? ' is-on' : '') + '"></span>').join('');
+        const prev = document.getElementById('wz-prev');
+        const next = document.getElementById('wz-next');
+        const finish = document.getElementById('wz-finish');
+        const last = wzIndex === scene.steps.length - 1;
+        prev.disabled = wzIndex === 0;
+        next.classList.toggle('hidden', last);
+        finish.classList.toggle('hidden', !last);
+        if (last) {
+            const actions = wzOpts.mode === 'guide'
+                ? [{ label: wzOpts.nextLabel || 'Next: set it up on the console', next: true }]
+                : ((scene.finish && scene.finish[wzOpts.mode]) || [{ label: 'Done', close: true }]);
+            finish.innerHTML = actions.map((a, i) =>
+                '<button type="button" class="wz-btn' + (i > 0 ? ' wz-btn--ghost' : '') + '" data-wz-action="' + i + '">' + escapeHtmlForRecap(a.label) + '</button>').join('');
+            finish.querySelectorAll('[data-wz-action]').forEach((btn) => {
+                btn.addEventListener('click', () => runWiringAction(actions[Number(btn.getAttribute('data-wz-action'))]));
+            });
+        }
+    }
+
+    function runWiringAction(a) {
+        if (!a) return;
+        if (a.url) {
+            window.open(a.url, '_blank', 'noopener');
+            return;
+        }
+        if (a.flow) {
+            closeWiringCheck();
+            startTroubleshootFlow(a.flow);
+            return;
+        }
+        if (a.next) {
+            const done = wzOpts.onFinish;
+            closeWiringCheck();
+            if (done) done();
+            return;
+        }
+        closeWiringCheck();
+    }
+
+    function openWiringCheck(sceneId, opts) {
+        const scene = WIRING_SCENES[sceneId];
+        if (!scene || !wiringPage || !wzPlane) return;
+        wzScene = sceneId;
+        wzIndex = 0;
+        wzOpts = opts || {};
+        wzPlane.innerHTML = (scene.build || buildWiringSvg)();
+        document.getElementById('wiring-title').textContent = scene.title;
+        document.getElementById('wiring-sub').textContent = scene.sub;
+        wzApplyRotation();
+        wiringPage.classList.add('is-open');
+        wiringPage.setAttribute('aria-hidden', 'false');
+        wiringPage.scrollTop = 0;
+        /* After the page is visible, so the phone zoom can measure the stage. */
+        renderWiringStep();
+    }
+
+    function closeWiringCheck() {
+        if (!wiringPage || !wiringPage.classList.contains('is-open')) return;
+        wiringPage.classList.remove('is-open');
+        wiringPage.setAttribute('aria-hidden', 'true');
+        wzScene = null;
+    }
+
+    (function initWiringControls() {
+        const prev = document.getElementById('wz-prev');
+        const next = document.getElementById('wz-next');
+        const back = document.getElementById('wiring-back');
+        const b3 = document.getElementById('wz-view-3d');
+        const bf = document.getElementById('wz-view-flat');
+        if (prev) prev.addEventListener('click', () => { if (wzIndex > 0) { wzIndex--; renderWiringStep(); } });
+        if (next) next.addEventListener('click', () => {
+            const scene = WIRING_SCENES[wzScene];
+            if (scene && wzIndex < scene.steps.length - 1) { wzIndex++; renderWiringStep(); }
+        });
+        if (back) back.addEventListener('click', () => {
+            const onClose = wzOpts.onClose;
+            closeWiringCheck();
+            if (onClose) onClose();
+        });
+        if (b3) b3.addEventListener('click', () => { wzFlat = false; wzApplyRotation(); });
+        if (bf) bf.addEventListener('click', () => { wzFlat = true; wzApplyRotation(); });
+        window.addEventListener('resize', () => {
+            if (wiringPage && wiringPage.classList.contains('is-open')) renderWiringStep();
+        });
+        if (!wzStage) return;
+        let drag = null;
+        wzStage.addEventListener('pointerdown', (e) => {
+            if (e.target.closest && e.target.closest('.wz-stage__tools')) return;
+            drag = { x: e.clientX, y: e.clientY, rx: wzRot.rx, rz: wzRot.rz };
+            wzFlat = false;
+            wzStage.classList.add('is-dragging');
+            if (wzStage.setPointerCapture) wzStage.setPointerCapture(e.pointerId);
+        });
+        wzStage.addEventListener('pointermove', (e) => {
+            if (!drag) return;
+            wzRot.rz = Math.max(-40, Math.min(40, drag.rz + (e.clientX - drag.x) * 0.3));
+            wzRot.rx = Math.max(0, Math.min(62, drag.rx - (e.clientY - drag.y) * 0.3));
+            wzApplyRotation();
+        });
+        const end = () => { drag = null; wzStage.classList.remove('is-dragging'); };
+        wzStage.addEventListener('pointerup', end);
+        wzStage.addEventListener('pointercancel', end);
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape' && wiringPage && wiringPage.classList.contains('is-open')) {
+                const onClose = wzOpts.onClose;
+                closeWiringCheck();
+                if (onClose) onClose();
+            }
+        });
+    })();
+
+    // --- GUIDE PICKER (BinDisc-style: model first, then a short guide) ---
+    let activeGuideId = null;
+    const guidePage = document.getElementById('guide-page');
+    const guideList = document.getElementById('guide-list');
+    const guideTitle = document.getElementById('guide-title');
+    const guideBack = document.getElementById('guide-back');
+
+    function renderGuideList() {
+        if (!guideList) return;
+        const model = selectedDevice === 'C100-R' ? 'C-100-R' : 'C-100-SB';
+        if (guideTitle) guideTitle.textContent = model + ' Setup';
+        guideList.innerHTML = GUIDES.map((g, i) => {
+            const n = countGuideSteps(g.steps);
+            const badge = g.wiring ? '3D wiring + ' + n + ' steps' : n + ' steps';
+            return '<button type="button" class="troubleshoot-issue" data-guide="' + escapeHtmlForRecap(g.id) + '">' +
+                '<span class="troubleshoot-issue__num">' + (i + 1) + '</span>' +
+                '<span class="troubleshoot-issue__text">' +
+                '<span class="troubleshoot-issue__label">' + escapeHtmlForRecap(g.label) + '</span>' +
+                '<span class="troubleshoot-issue__hint">' + escapeHtmlForRecap(g.hint) + '</span>' +
+                '<span class="troubleshoot-kind troubleshoot-kind--walkthrough">' + escapeHtmlForRecap(badge) + '</span>' +
+                '</span>' +
+                '<span class="troubleshoot-issue__chev">›</span>' +
+                '</button>';
+        }).join('');
+    }
+
+    function openGuidePage() {
+        if (!guidePage) return;
+        renderGuideList();
+        guidePage.classList.add('is-open');
+        guidePage.setAttribute('aria-hidden', 'false');
+        guidePage.scrollTop = 0;
+    }
+
+    function closeGuidePage() {
+        if (!guidePage) return;
+        guidePage.classList.remove('is-open');
+        guidePage.setAttribute('aria-hidden', 'true');
+    }
+
+    /** Fresh emulator state for a guide, keeping the chosen model. */
+    function resetForGuide(device) {
+        resetEmulatorStateCore();
+        selectedDevice = device;
+        document.body.classList.toggle('device-variant-radar', device === 'C100-R');
+        syncTroubleshootAvailability();
+    }
+
+    function startGuide(id) {
+        const guide = guideById(id);
+        if (!guide) return;
+        const device = selectedDevice || 'C100-SB';
+        closeGuidePage();
+        hideSessionOverlaysAndTutorialChrome();
+        resetForGuide(device);
+        if (guide.prep) guide.prep();
+        currentState = guide.start;
+        previousState = guide.start;
+        history = guide.start === 'WELCOME' ? [] : ['MAIN_MENU'];
+        selectedIndex = 0;
+        activeGuideId = guide.id;
+        activeTutorialSteps = guide.steps;
+        troubleshootingActive = false;
+        renderScreen();
+        requestAnimationFrame(() => fitConsoleScale());
+
+        const begin = () => {
+            tutorialActive = true;
+            currentTutorialStep = 0;
+            showTutorialStep(0);
+        };
+        if (guide.wiring) {
+            runWiringSequence([].concat(guide.wiring), begin, returnToGuidePicker);
+        } else {
+            begin();
+        }
+    }
+
+    /** Show several wiring scenes in a row (guide mode), then call onDone. */
+    function runWiringSequence(sceneIds, onDone, onClose) {
+        const [first, ...rest] = sceneIds;
+        const nextScene = rest.length ? WIRING_SCENES[rest[0]] : null;
+        openWiringCheck(first, {
+            mode: 'guide',
+            nextLabel: nextScene ? 'Next: ' + nextScene.short : 'Next: set it up on the console',
+            onFinish: rest.length ? () => runWiringSequence(rest, onDone, onClose) : onDone,
+            onClose
+        });
+    }
+
+    /** Exit / Complete: stop the guide, reset, and show the guide list again. */
+    function returnToGuidePicker() {
+        const device = selectedDevice || 'C100-SB';
+        closeWiringCheck();
+        hideSessionOverlaysAndTutorialChrome();
+        resetForGuide(device);
+        activeGuideId = null;
+        renderScreen();
+        openGuidePage();
+    }
+
+    // --- PDF GUIDES (list written by tools/guide-pdf/build-c100-guides.mjs into guides/guides.js) ---
+    const pdfPage = document.getElementById('pdf-page');
+    const pdfList = document.getElementById('pdf-list');
+    let pdfToastTimer = null;
+
+    function getPdfGuides() {
+        return Array.isArray(window.C100_GUIDES) ? window.C100_GUIDES : [];
+    }
+
+    function pdfUrl(file) {
+        return new URL('guides/' + encodeURIComponent(file), window.location.href).href;
+    }
+
+    function showPdfToast(msg) {
+        const t = document.getElementById('pdf-toast');
+        if (!t) return;
+        t.textContent = msg;
+        t.classList.add('show');
+        clearTimeout(pdfToastTimer);
+        pdfToastTimer = setTimeout(() => t.classList.remove('show'), 2200);
+    }
+
+    async function copyPdfLink(url) {
+        try {
+            await navigator.clipboard.writeText(url);
+            return true;
+        } catch (e) {
+            const area = document.createElement('textarea');
+            area.value = url;
+            area.style.position = 'fixed';
+            area.style.opacity = '0';
+            document.body.appendChild(area);
+            area.select();
+            let ok = false;
+            try { ok = document.execCommand('copy'); } catch (err) { ok = false; }
+            area.remove();
+            return ok;
+        }
+    }
+
+    /** Share the PDF file itself where the phone allows it; otherwise share or copy the link. */
+    async function sharePdf(g) {
+        const url = pdfUrl(g.file);
+        const title = 'BinMaster ' + g.title;
+        if (typeof navigator.canShare === 'function' && /^https?:$/.test(location.protocol)) {
+            try {
+                const res = await fetch(url);
+                if (res.ok) {
+                    const file = new File([await res.blob()], g.file, { type: 'application/pdf' });
+                    if (navigator.canShare({ files: [file] })) {
+                        await navigator.share({ files: [file], title });
+                        return;
+                    }
+                }
+            } catch (e) {
+                if (e && e.name === 'AbortError') return;
+            }
+        }
+        if (navigator.share) {
+            try { await navigator.share({ title, url }); return; } catch (e) { if (e && e.name === 'AbortError') return; }
+        }
+        showPdfToast((await copyPdfLink(url)) ? 'Link copied' : 'Could not share. Use Open instead.');
+    }
+
+    function renderPdfList(first) {
+        if (!pdfList) return;
+        const guides = getPdfGuides();
+        if (!guides.length) {
+            pdfList.innerHTML = '<p class="troubleshoot-page__intro">No PDF guides in this copy. Rebuild them with tools/guide-pdf/build-c100-guides.mjs.</p>';
+            return;
+        }
+        let secs = [...new Set(guides.map((g) => g.sec))];
+        if (first === 'trouble') secs = secs.sort((a) => (a === 'Troubleshooting' ? -1 : 1));
+        pdfList.innerHTML = secs.map((sec) => '<h2 class="pdf-sec">' + escapeHtmlForRecap(sec) + '</h2>' +
+            guides.map((g, i) => (g.sec !== sec ? '' :
+                '<div class="pdf-row">' +
+                '<div class="pdf-row__text"><span class="pdf-row__title">' + escapeHtmlForRecap(g.title) + '</span>' +
+                '<span class="pdf-row__meta">' + g.pages + (g.pages === 1 ? ' page' : ' pages') + '</span></div>' +
+                '<div class="pdf-row__actions">' +
+                '<a class="pdf-act pdf-act--main" href="' + escapeHtmlForRecap(pdfUrl(g.file)) + '" target="_blank" rel="noopener">Open</a>' +
+                '<button type="button" class="pdf-act" data-pdf-share="' + i + '">Share</button>' +
+                '<button type="button" class="pdf-act" data-pdf-copy="' + i + '">Copy link</button>' +
+                '</div></div>')).join('')).join('');
+    }
+
+    function openPdfPage(first) {
+        if (!pdfPage) return;
+        renderPdfList(first);
+        pdfPage.classList.add('is-open');
+        pdfPage.setAttribute('aria-hidden', 'false');
+        pdfPage.scrollTop = 0;
+    }
+
+    function closePdfPage() {
+        if (!pdfPage) return;
+        pdfPage.classList.remove('is-open');
+        pdfPage.setAttribute('aria-hidden', 'true');
+    }
+
+    /** PDF that matches the guide just finished. */
+    function pdfForActiveGuide() {
+        const id = activeGuideId === 'quick-start' ? (selectedDevice === 'C100-R' ? 'quick-start-r' : 'quick-start-sb')
+            : activeGuideId === 'add-c50' ? 'add-c50'
+            : activeGuideId === 'assign-outputs' ? 'change-ports' : null;
+        return getPdfGuides().find((g) => g.id === id) || null;
+    }
+
+    document.querySelectorAll('[data-pdf-open]').forEach((btn) => {
+        btn.addEventListener('click', () => openPdfPage(btn.getAttribute('data-pdf-open')));
+    });
+    const pdfBack = document.getElementById('pdf-back');
+    if (pdfBack) pdfBack.addEventListener('click', closePdfPage);
+    if (pdfList) {
+        pdfList.addEventListener('click', async (e) => {
+            const share = e.target.closest && e.target.closest('[data-pdf-share]');
+            const copy = e.target.closest && e.target.closest('[data-pdf-copy]');
+            const guides = getPdfGuides();
+            if (share) sharePdf(guides[Number(share.getAttribute('data-pdf-share'))]);
+            if (copy) {
+                const g = guides[Number(copy.getAttribute('data-pdf-copy'))];
+                showPdfToast((await copyPdfLink(pdfUrl(g.file))) ? 'Link copied' : 'Could not copy. Use Open instead.');
+            }
+        });
+    }
+    const tutorialGetPdf = document.getElementById('tutorial-get-pdf');
+    if (tutorialGetPdf) {
+        tutorialGetPdf.addEventListener('click', () => {
+            const g = pdfForActiveGuide();
+            if (g) window.open(pdfUrl(g.file), '_blank', 'noopener');
+            else openPdfPage('setup');
+        });
+    }
+    document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && pdfPage && pdfPage.classList.contains('is-open')) closePdfPage();
+    });
+
+    if (guideBack) guideBack.addEventListener('click', () => { closeGuidePage(); resetSessionToHome(); });
+    if (guideList) {
+        guideList.addEventListener('click', (e) => {
+            const btn = e.target.closest ? e.target.closest('[data-guide]') : null;
+            if (!btn) return;
+            e.preventDefault();
+            startGuide(btn.getAttribute('data-guide'));
+        });
     }
 
     function maybeAutoAdvanceTutorial() {
@@ -4810,6 +8262,14 @@
         }
 
         if (step.action === 'any') {
+            return true;
+        }
+
+        /* Troubleshooting choices (Vessel Shape, Hopper Present) have no fixed target,
+           so let the user move the highlight before pressing ✓. */
+        if (troubleshootingActive && step.action === 'select' &&
+            step.targetIndex === undefined && !step.targetLabel &&
+            (direction === 'up' || direction === 'down' || direction === 'left' || direction === 'right')) {
             return true;
         }
 
@@ -4948,12 +8408,18 @@
     }
 
     if (tutorialExitButton) {
-        tutorialExitButton.addEventListener('click', () => resetSessionToHome());
+        tutorialExitButton.addEventListener('click', () => {
+            if (troubleshootingActive) {
+                stopTroubleshootingWalkthrough();
+                return;
+            }
+            returnToGuidePicker();
+        });
     }
 
     const tutorialCompleteDismissBtn = document.getElementById('tutorial-complete-dismiss');
     if (tutorialCompleteDismissBtn) {
-        tutorialCompleteDismissBtn.addEventListener('click', () => resetSessionToHome());
+        tutorialCompleteDismissBtn.addEventListener('click', () => returnToGuidePicker());
     }
     const tutorialOpenRecapBtn = document.getElementById('tutorial-open-recap');
     if (tutorialOpenRecapBtn) {
@@ -4961,7 +8427,7 @@
     }
     const tutorialRecapCompleteBtn = document.getElementById('tutorial-recap-complete');
     if (tutorialRecapCompleteBtn) {
-        tutorialRecapCompleteBtn.addEventListener('click', () => resetSessionToHome());
+        tutorialRecapCompleteBtn.addEventListener('click', () => returnToGuidePicker());
     }
 
     updateTechSupportCornerTitle();
@@ -4981,6 +8447,7 @@
     // --- NAVIGATION HANDLERS ---
     function navigate(direction) {
         ensureTutorialSensorsOnMeasureView();
+        refreshMainMenuUtilitiesSecretDeadline();
 
         const menu = menuData[currentState];
         const actionContext = tutorialActive ? { step: getTutorialStep(), prevState: currentState, prevIndex: selectedIndex } : null;
@@ -4999,6 +8466,129 @@
             selectedIndex = 0;
             renderScreen();
             return;
+        }
+
+        /* Utilities (MenuUtilities.c): per-screen keys before generic nav/info handling. */
+        if (currentState === 'UTILITY_420_TEST') {
+            /* MenuTest420.c: bump output; guide text lists ◀▶▲▼ — map ▲▼ same as ▶◀. */
+            if (direction === 'left' || direction === 'right' || direction === 'up' || direction === 'down') {
+                if (direction === 'right' || direction === 'up') adjustUtility420('right');
+                else adjustUtility420('left');
+                renderScreen();
+                updateTutorialUI();
+                return;
+            }
+        }
+        if (currentState === 'UTILITY_RETRACT' && enabledSensors.length && utilityRetractPhase === 0) {
+            if (direction === 'up' || direction === 'down') {
+                const list = getUtilityRetractAddrList();
+                if (list.length) {
+                    /* MenuRetract.c STATE_ADDRESS_SELECTION: KEY_UP → next higher enabled addr, KEY_DOWN → lower. */
+                    if (direction === 'up') {
+                        utilityRetractAddrIdx = Math.min(list.length - 1, utilityRetractAddrIdx + 1);
+                    } else {
+                        utilityRetractAddrIdx = Math.max(0, utilityRetractAddrIdx - 1);
+                    }
+                }
+                renderScreen();
+                updateTutorialUI();
+                return;
+            }
+        }
+        /* MenuSmartBobQuery.c STATE_ADDRESS_SELECTION: KEY_UP increments addr (capped), KEY_DOWN decrements (floored). */
+        if (currentState === 'UTILITY_SMARTBOB_QUERY' && isSb485ProtocolA() && utilitySbQueryPhase === 0) {
+            if (direction === 'up') {
+                if (utilitySbQueryAddr < NUM_SENSORS_SUPPORTED) utilitySbQueryAddr++;
+                renderScreen();
+                updateTutorialUI();
+                return;
+            }
+            if (direction === 'down') {
+                if (utilitySbQueryAddr > 1) utilitySbQueryAddr--;
+                renderScreen();
+                updateTutorialUI();
+                return;
+            }
+        }
+        if (currentState === 'UTILITY_C50_QUERY' && utilityC50Phase === 0) {
+            if (direction === 'up' || direction === 'down') {
+                /* MenuC50Query.c: KEY_UP increments console 1..NUM_C50_SUPPORTED, KEY_DOWN decrements (no wrap). */
+                if (direction === 'up') {
+                    if (utilityC50Addr < C50_SIM_NUM_CONSOLES) utilityC50Addr++;
+                } else {
+                    if (utilityC50Addr > 1) utilityC50Addr--;
+                }
+                renderScreen();
+                updateTutorialUI();
+                return;
+            }
+        }
+        if (currentState === 'UTILITY_SMARTBOB_MAX_DROP' && isSb485ProtocolA() && utilityMaxDropPhase === 2) {
+            /* MenuSmartBobMaxDrop.c STATE_EDIT_MAX_DROP: ▲▼ digit, ◀▶ cursor (Editor.c). */
+            if (direction === 'left') maxDropCursorLeft();
+            else if (direction === 'right') maxDropCursorRight();
+            else if (direction === 'up') maxDropDigitUp();
+            else if (direction === 'down') maxDropDigitDown();
+            renderScreen();
+            updateTutorialUI();
+            return;
+        }
+        if (currentState === 'UTILITY_SMARTBOB_MAX_DROP' && isSb485ProtocolA() && utilityMaxDropPhase === 0) {
+            if (direction === 'up' || direction === 'down') {
+                /* MenuSmartBobMaxDrop.c STATE_ADDRESS_SELECTION: same as SmartBob Query. */
+                if (direction === 'up') {
+                    if (utilityMaxDropAddr < NUM_SENSORS_SUPPORTED) utilityMaxDropAddr++;
+                } else {
+                    if (utilityMaxDropAddr > 1) utilityMaxDropAddr--;
+                }
+                renderScreen();
+                updateTutorialUI();
+                return;
+            }
+        }
+
+        /* MenuMain.c: triple-X (back) within 1 s, then Right → Utilities (not shown on LCD). */
+        if (currentState === 'MAIN_MENU') {
+            if (direction === 'back') {
+                if (!mainMenuAltKeypadActive) {
+                    const now = performance.now();
+                    if (mainMenuSecretDeadlineMs != null && now > mainMenuSecretDeadlineMs) {
+                        mainMenuCancelBurst = 0;
+                    }
+                    mainMenuCancelBurst++;
+                    mainMenuSecretDeadlineMs = now + 1000;
+                    if (mainMenuCancelBurst >= 3) {
+                        mainMenuAltKeypadActive = true;
+                        mainMenuCancelBurst = 0;
+                    }
+                }
+                renderScreen();
+                updateTutorialUI();
+                return;
+            }
+            if (direction === 'right') {
+                if (mainMenuAltKeypadActive) {
+                    mainMenuAltKeypadActive = false;
+                    mainMenuSecretDeadlineMs = null;
+                    mainMenuCancelBurst = 0;
+                    stateIndexMap['MAIN_MENU'] = selectedIndex;
+                    history = ['MAIN_MENU'];
+                    currentState = 'UTILITIES_MENU';
+                    selectedIndex = 0;
+                    previousViewportOffset = -1;
+                    renderScreen();
+                    updateTutorialUI();
+                    return;
+                }
+                renderScreen();
+                updateTutorialUI();
+                return;
+            }
+            if (direction === 'left') {
+                renderScreen();
+                updateTutorialUI();
+                return;
+            }
         }
 
         // Handle back from Auto Add/Remove screens (type: info - not in nav/select block)
@@ -5058,6 +8648,20 @@
                     renderScreen();
                 }
                 return; // Ignore all other navigation
+            }
+
+            /* MenuUtilities.c: Left/Right page the 3-line list (jump by 3). */
+            if (currentState === 'UTILITIES_MENU' && (direction === 'left' || direction === 'right')) {
+                previousSelectedIndex = selectedIndex;
+                lastListNavDirection = direction === 'right' ? 'down' : 'up';
+                if (direction === 'right') {
+                    selectedIndex = Math.min(items.length - 1, selectedIndex + 3);
+                } else {
+                    selectedIndex = Math.max(0, selectedIndex - 3);
+                }
+                renderScreen();
+                updateTutorialUI();
+                return;
             }
 
             if (direction === 'up') {
@@ -5128,7 +8732,7 @@
                                 stateIndexMap['SETUP_IO_ASSIGNMENT'] = selectedIndex;
                                 history.push('SETUP_IO_ASSIGNMENT');
                                 currentState = 'SETUP_EXPAN_IO_ASSIGNMENT';
-                                const ports = ['Unassigned'].concat(c50SimPorts);
+                                const ports = expanIoPortChoices();
                                 const cur = expanIoBySensor[expanIoAssignSensor];
                                 selectedIndex = cur ? ports.indexOf(cur) : 0;
                                 if (selectedIndex < 0) selectedIndex = 0;
@@ -5158,7 +8762,8 @@
                         } 
                     } else {
                         // For menus with checked as a function, persist via dedicated state (don't overwrite .checked).
-                        if (currentState !== 'SETUP_ACCESS_CODE' && currentState !== 'SETUP_LANGUAGE') {
+                        if (currentState !== 'SETUP_ACCESS_CODE' && currentState !== 'SETUP_LANGUAGE' &&
+                            typeof menu.checked !== 'function') {
                             menu.checked = selectedIndex;
                         }
                         let selectedValue = items[selectedIndex];
@@ -5255,6 +8860,8 @@
                         if (nextState) {
                             if (nextState === 'SETUP_IO_ASSIGNMENT' && currentState === 'SETUP_EXPAN_IO_ASSIGNMENT') {
                                 stateIndexMap['SETUP_EXPAN_IO_ASSIGNMENT'] = selectedIndex;
+                                /* Entering the port list pushed I/O Assignment; drop it so ✕ there returns to Setup. */
+                                if (history[history.length - 1] === 'SETUP_IO_ASSIGNMENT') history.pop();
                                 currentState = 'SETUP_IO_ASSIGNMENT';
                                 const mIo = menuData['SETUP_IO_ASSIGNMENT'];
                                 const arrIo = typeof mIo.items === 'function' ? mIo.items() : mIo.items;
@@ -5394,6 +9001,8 @@
                             loadVesselConfigIntoWorkingState(selectedItem);
                             nextState = weightCalculationsEnabled ? 'CONFIG_VESSEL_SHAPE' : 'CONFIG_VESSEL_HEIGHT_SIMPLE';
                         }
+                    } else if (currentState === 'UTILITIES_MENU') {
+                        nextState = utilityScreenIdForLabel(selectedItem);
                     }
                     if (!nextState) {
                         // Handle function-based nextStateMap entries
@@ -5428,6 +9037,9 @@
                             history.push(currentState);
                         }
                         currentState = nextState;
+                        if (typeof nextState === 'string' && nextState.startsWith('UTILITY_')) {
+                            initUtilitySubmenus();
+                        }
                         // Restore selectedIndex for the new state, or default to 0
                         if (nextState === 'SETUP_ACCESS_CODE') {
                             // Initialize based on accessCodeEnabled (Off = 1, On/Set = 0)
@@ -5700,6 +9312,53 @@
                 }
              }
              if (direction === 'back') {
+                if (currentState === 'UTILITY_SMARTBOB_QUERY' && isSb485ProtocolA() && utilitySbQueryPhase === 1) {
+                    utilitySbQueryPhase = 0;
+                    renderScreen();
+                    updateTutorialUI();
+                    return;
+                }
+                if (currentState === 'UTILITY_C50_QUERY' && utilityC50Phase === 1) {
+                    utilityC50Phase = 0;
+                    renderScreen();
+                    updateTutorialUI();
+                    return;
+                }
+                if (currentState === 'UTILITY_SMARTBOB_MAX_DROP' && isSb485ProtocolA()) {
+                    if (utilityMaxDropPhase === 1 || utilityMaxDropPhase === 2 || utilityMaxDropPhase === 3) {
+                        clearUtilityMaxDropTimer();
+                        utilityMaxDropPhase = 0;
+                        renderScreen();
+                        updateTutorialUI();
+                        return;
+                    }
+                    if (utilityMaxDropPhase === 5) {
+                        clearUtilityMaxDropTimer();
+                        const k = utilityMaxDropErrKind;
+                        if (k === 'comm_get' || k === 'old_fw') {
+                            utilityMaxDropPhase = 0;
+                            utilityMaxDropErrKind = null;
+                        } else {
+                            utilityMaxDropPhase = 0;
+                            utilityMaxDropErrKind = null;
+                            currentState = 'UTILITIES_MENU';
+                            selectedIndex = stateIndexMap['UTILITIES_MENU'] != null ? stateIndexMap['UTILITIES_MENU'] : 0;
+                        }
+                        renderScreen();
+                        updateTutorialUI();
+                        return;
+                    }
+                    if (utilityMaxDropPhase === 4) {
+                        clearUtilityMaxDropTimer();
+                        utilityMaxDropPhase = 0;
+                        utilityMaxDropErrKind = null;
+                        currentState = 'UTILITIES_MENU';
+                        selectedIndex = stateIndexMap['UTILITIES_MENU'] != null ? stateIndexMap['UTILITIES_MENU'] : 0;
+                        renderScreen();
+                        updateTutorialUI();
+                        return;
+                    }
+                }
                 // Pressing back returns to the previous menu
                 if (currentState === 'SETUP_AUTO_ADD_REMOVE') {
                      // Stop scanning
@@ -5777,6 +9436,11 @@
                     // Trigger measurement for the current sensor
                     performMeasurement(currentDetailSensor);
                     return; // Don't navigate away, just update the screen
+                } else if (menu.type === 'info' && currentState.startsWith('UTILITY_')) {
+                    handleUtilityInfoSelect(currentState);
+                    renderScreen();
+                    updateTutorialUI();
+                    return;
                 } else {
                     // For other info/detail screens, select returns to previous menu
                     stateIndexMap[currentState] = selectedIndex;
@@ -5788,6 +9452,10 @@
 
         // General Back command (X button)
         if (direction === 'back' && menu.type !== 'input' && menu.type !== 'info' && menu.type !== 'detail') {
+            if (currentState === 'UTILITIES_MENU') {
+                resetConsoleAfterUtilitiesExit();
+                return;
+            }
             // Handle Auto Add/Remove warning - go back to Setup
             if (currentState === 'SETUP_AUTO_ADD_REMOVE_WARNING') {
                 currentState = 'SETUP';
