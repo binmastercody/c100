@@ -24,6 +24,9 @@
             --c100-purple-surface: #faf5ff;
             --c100-purple-border: #c4b5fd;
             --c100-ts-gradient: linear-gradient(145deg, var(--c100-purple-start), var(--c100-purple-end));
+            /* Set from fitGuideScale() only when a large display can fit the bigger guide. */
+            --guide-scale: 1;
+            --guide-tip-reserve: 0px;
         }
 
         body {
@@ -125,11 +128,16 @@
             transform: translateX(-50%);
             background: rgba(102, 126, 234, 0.98);
             color: #ffffff;
-            padding: 14px 16px;
-            border-radius: 12px;
+            padding: calc(14px * var(--guide-scale, 1)) calc(16px * var(--guide-scale, 1));
+            border-radius: calc(12px * var(--guide-scale, 1));
             box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
             z-index: 10000;
-            width: min(360px, calc(100% - 32px));
+            width: min(calc(360px * var(--guide-scale, 1)), calc(100% - 32px));
+            /* One height for every step, so the card's top edge never moves as the text changes. */
+            min-height: calc(160px * var(--guide-scale, 1));
+            box-sizing: border-box;
+            display: flex;
+            flex-direction: column;
             transition: opacity 0.2s ease;
             pointer-events: none; /* Never block clicks (e.g. device selection) */
         }
@@ -140,23 +148,24 @@
         }
 
         .tutorial-tooltip h3 {
-            margin: 0 0 6px;
-            font-size: 15px;
+            margin: 0 0 calc(6px * var(--guide-scale, 1));
+            font-size: calc(15px * var(--guide-scale, 1));
         }
 
         .tutorial-tooltip p {
-            margin: 0 0 10px;
-            font-size: 13px;
+            margin: 0 0 calc(10px * var(--guide-scale, 1));
+            font-size: calc(13px * var(--guide-scale, 1));
             line-height: 1.5;
         }
 
         .tutorial-tooltip .tutorial-step {
-            font-size: 12px;
+            font-size: calc(12px * var(--guide-scale, 1));
             opacity: 0.85;
-            margin-bottom: 6px;
+            margin-bottom: calc(6px * var(--guide-scale, 1));
         }
 
         .tutorial-tooltip .tutorial-actions {
+            margin-top: auto;
             display: flex;
             justify-content: flex-end;
         }
@@ -165,16 +174,16 @@
             background: rgba(255, 255, 255, 0.2);
             border: none;
             color: #ffffff;
-            padding: 6px 12px;
+            padding: calc(6px * var(--guide-scale, 1)) calc(12px * var(--guide-scale, 1));
             border-radius: 999px;
             cursor: pointer;
-            font-size: 12px;
+            font-size: calc(12px * var(--guide-scale, 1));
             pointer-events: auto; /* Remain clickable despite parent's pointer-events: none */
         }
 
         .tutorial-pointer {
             position: fixed;
-            font-size: 32px;
+            font-size: calc(32px * var(--guide-scale, 1));
             color: #3b82f6;
             z-index: 10002;
             pointer-events: none;
@@ -187,14 +196,14 @@
 
         .tutorial-pointer-circle {
             position: fixed;
-            width: 56px;
-            height: 56px;
+            width: calc(56px * var(--guide-scale, 1));
+            height: calc(56px * var(--guide-scale, 1));
             border-radius: 50%;
-            border: 3px solid #d82a27;
+            border: calc(3px * var(--guide-scale, 1)) solid #d82a27;
             background: rgba(216, 42, 39, 0.15);
             z-index: 10001;
             pointer-events: none;
-            box-shadow: 0 0 0 2px rgba(216, 42, 39, 0.3);
+            box-shadow: 0 0 0 calc(2px * var(--guide-scale, 1)) rgba(216, 42, 39, 0.3);
         }
 
         .tutorial-pointer-circle.tutorial-hidden {
@@ -202,10 +211,19 @@
         }
 
         .tutorial-highlight {
-            outline: 3px solid #3b82f6;
-            outline-offset: 2px;
-            border-radius: 6px;
-            box-shadow: 0 0 0 4px rgba(59, 130, 246, 0.25);
+            outline: calc(3px * var(--guide-scale, 1)) solid #3b82f6;
+            outline-offset: calc(2px * var(--guide-scale, 1));
+            border-radius: calc(6px * var(--guide-scale, 1));
+            box-shadow: 0 0 0 calc(4px * var(--guide-scale, 1)) rgba(59, 130, 246, 0.25);
+        }
+
+        /* Desktop: always keep room for the step card under the console, shown or not,
+           so the console never re-centers (jumps) when the card hides between steps. */
+        @media (min-width: 541px) {
+            body:has(.emulator-console-viewport:not(.hidden)) {
+                box-sizing: border-box;
+                padding-bottom: var(--guide-tip-reserve, 0px);
+            }
         }
 
         .device-type-selection {
@@ -1575,6 +1593,8 @@
                 bottom: max(12px, env(safe-area-inset-bottom));
                 width: min(360px, calc(100% - 20px));
                 padding: 12px 14px;
+                /* Fits inside the space reserved under the console on phones. */
+                min-height: clamp(106px, 22vh, 160px);
             }
             .tutorial-pointer {
                 font-size: clamp(26px, 7.5vw, 32px);
@@ -2124,9 +2144,16 @@
             z-index: 10032;
         }
 
-        .guide-page.is-open {
+        /* Every full-page card (guides, troubleshooting, wiring, PDFs) sits in the middle of the screen;
+           margin:auto keeps it centered when it fits and lets it scroll from the top when it does not. */
+        .troubleshoot-page.is-open {
             display: flex;
-            align-items: center;
+            flex-direction: column;
+        }
+
+        .troubleshoot-page.is-open > .troubleshoot-page__inner {
+            margin-top: auto;
+            margin-bottom: auto;
         }
 
         /* PDF guides */
@@ -2238,63 +2265,81 @@
         }
 
         /* Troubleshooting lessons end with a short acknowledgement, not the full setup celebration. */
+        /* Troubleshooting finish: a clear card where the step box sits (no full celebration screen). */
         .lesson-toast {
             position: fixed;
             left: 50%;
-            bottom: 28px;
+            bottom: max(20px, env(safe-area-inset-bottom));
             z-index: 10070;
             display: flex;
             align-items: center;
-            gap: 10px;
-            max-width: min(430px, calc(100vw - 32px));
-            padding: 11px 16px 11px 12px;
-            border-radius: 14px;
-            background: #312e81;
-            color: #ffffff;
-            box-shadow: 0 12px 32px rgba(49, 46, 129, 0.35);
-            font: 500 13px/1.35 'DM Sans', Arial, sans-serif;
+            gap: 14px;
+            width: min(440px, calc(100vw - 28px));
+            box-sizing: border-box;
+            padding: 16px 16px 16px 18px;
+            border-radius: 18px;
+            background: #ffffff;
+            color: #14532d;
+            border: 2px solid #22c55e;
+            box-shadow: 0 18px 44px rgba(20, 83, 45, 0.35);
+            font: 500 15px/1.4 'DM Sans', Arial, sans-serif;
             opacity: 0;
             pointer-events: none;
-            transform: translate(-50%, 14px);
+            transform: translate(-50%, 18px) scale(0.98);
             transition: opacity 0.22s ease, transform 0.22s ease;
         }
 
         .lesson-toast.show {
             opacity: 1;
-            transform: translate(-50%, 0);
+            pointer-events: auto;
+            transform: translate(-50%, 0) scale(1);
         }
 
         .lesson-toast__check {
             flex: 0 0 auto;
-            width: 24px;
-            height: 24px;
+            width: 46px;
+            height: 46px;
             border-radius: 50%;
             display: grid;
             place-items: center;
-            background: var(--c100-ts-gradient);
-            font: 700 13px 'DM Sans', Arial, sans-serif;
+            background: #16a34a;
+            color: #ffffff;
+            font: 700 24px 'DM Sans', Arial, sans-serif;
         }
 
         .lesson-toast__text {
             display: flex;
             flex-direction: column;
             min-width: 0;
+            flex: 1;
         }
 
         .lesson-toast__title {
+            font-family: 'Outfit', 'DM Sans', Arial, sans-serif;
+            font-size: 20px;
             font-weight: 700;
+            color: #15803d;
         }
 
         .lesson-toast__line {
-            font-size: 12px;
-            font-weight: 500;
-            opacity: 0.85;
+            font-size: 14.5px;
+            color: #374151;
+            margin-top: 2px;
         }
 
-        @media (max-width: 540px) {
-            .lesson-toast {
-                bottom: 16px;
-            }
+        .lesson-toast__ok {
+            flex: 0 0 auto;
+            border: none;
+            border-radius: 12px;
+            padding: 10px 16px;
+            background: #16a34a;
+            color: #ffffff;
+            font: 700 14px 'DM Sans', Arial, sans-serif;
+            cursor: pointer;
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .lesson-toast { transition: none; }
         }
 
         .guide-page .troubleshoot-issues {
@@ -2544,6 +2589,168 @@
             color: #a7f3d0;
         }
 
+        /* C-50: plug-in cards standing in their slots, side-entry port blocks, board print. */
+        .wz-card .wz-face--top { background: #2f6f4f; border: calc(1 * var(--u)) solid #14532d; }
+        .wz-card .wz-face--front,
+        .wz-card .wz-face--back { background: #1f5a3e; }
+        .wz-card .wz-face--left,
+        .wz-card .wz-face--right { background: linear-gradient(90deg, #276749, #2f855a); border: calc(1 * var(--u)) solid #14532d; }
+
+        .wz-blk--side .wz-face--left { background: linear-gradient(90deg, #167a4f, #1f9562); border: calc(1.2 * var(--u)) solid #14532d; }
+
+        .wz-shole {
+            position: absolute;
+            border-radius: calc(2 * var(--u));
+            background: #031a10;
+            box-shadow: inset calc(2 * var(--u)) 0 0 #9ca3af;
+        }
+
+        .wz-portno {
+            position: absolute;
+            left: calc(2 * var(--u));
+            top: calc(1 * var(--u));
+            font: 700 calc(9 * var(--u)) / 1 'DM Sans', Arial, sans-serif;
+            color: #ecfdf5;
+        }
+
+        .wz-pairline {
+            position: absolute;
+            left: calc(2 * var(--u));
+            right: calc(2 * var(--u));
+            height: calc(1.5 * var(--u));
+            background: #0f4d32;
+        }
+
+        .wz-board-tag {
+            fill: #a7f3d0;
+            font-size: 10px;
+            font-weight: 700;
+            letter-spacing: 0.06em;
+            text-anchor: start !important;
+        }
+
+        .wz-board-tag--mid {
+            text-anchor: middle !important;
+            letter-spacing: 0.02em;
+        }
+
+        .wz-slotno {
+            fill: #fde68a;
+            font-size: 15px;
+            font-weight: 700;
+        }
+
+        /* C-50 plugs (black, like the real ones), filler plates, bottom cover. */
+        .wz-plug .wz-face--top { background: linear-gradient(90deg, #2b2f36, #1b1e23); border: calc(1.2 * var(--u)) solid #0b0d10; border-radius: calc(2 * var(--u)); }
+        .wz-plug .wz-face--front,
+        .wz-plug .wz-face--back,
+        .wz-plug .wz-face--left { background: #15171b; }
+        .wz-plug .wz-face--right { background: linear-gradient(90deg, #1b1e23, #2b2f36); border: calc(1 * var(--u)) solid #0b0d10; }
+        .wz-plug .wz-pairline { background: #4b5563; }
+
+        /* Close-up of one C-50 plug, beside the full C-50 (does not tilt or zoom). */
+        .wz-inset {
+            position: absolute;
+            left: 10px;
+            bottom: 30px;
+            width: min(40%, 270px);
+            padding: 6px 6px 2px;
+            box-sizing: border-box;
+            border-radius: 14px;
+            background: rgba(255, 255, 255, 0.96);
+            border: 2px solid #c4b5fd;
+            box-shadow: 0 10px 24px rgba(49, 46, 129, 0.25);
+            pointer-events: none;
+            z-index: 3;
+        }
+
+        .wz-inset[hidden] { display: none; }
+        .wz-inset__svg { display: block; width: 100%; height: auto; overflow: visible; }
+        .wz-inset__svg text { font-family: 'DM Sans', Arial, sans-serif; text-anchor: middle; }
+        .wz-inset__title { fill: #312e81; font-size: 13px; font-weight: 700; }
+        .wz-inset__pin { fill: #f9fafb; font-size: 12px; font-weight: 700; }
+        .wz-inset__note { fill: #5b21b6; font-size: 11.5px; font-weight: 700; }
+        .wz-inset__hint { fill: #6b7280; font-size: 11px; }
+
+        @media (max-width: 600px) {
+            .wz-inset { width: 50%; left: 6px; bottom: 26px; }
+        }
+
+        /* 3D wire ends rising into the plug's top holes. */
+        .wz-w3dset {
+            position: absolute;
+            inset: 0;
+            transform-style: preserve-3d;
+            pointer-events: none;
+        }
+
+        .wz-w3d .wz-face { border: calc(0.6 * var(--u)) solid #0f172a; }
+        .wz-w3d--plus .wz-face { background: #2563eb; }
+        .wz-w3d--minus .wz-face { background: #f8fafc; }
+        .wz-w3d--dry .wz-face { background: #f97316; }
+        .wz-w3dset--wrong .wz-face { box-shadow: 0 0 0 calc(1.5 * var(--u)) #dc2626; }
+
+        .wz-tophole {
+            position: absolute;
+            border-radius: calc(1.5 * var(--u));
+            background: #000000;
+            box-shadow: inset 0 0 0 calc(1 * var(--u)) #6b7280;
+        }
+
+        .wz-filler .wz-face--top { background: #e8ebe6; border: calc(1 * var(--u)) solid #c7cbc4; }
+        .wz-filler .wz-face--front,
+        .wz-filler .wz-face--back,
+        .wz-filler .wz-face--left,
+        .wz-filler .wz-face--right { background: #c7cbc4; }
+
+        .wz-cover .wz-face--top { background: #d9dcd6; border: calc(1.5 * var(--u)) solid #9ca3af; border-radius: calc(6 * var(--u)); overflow: hidden; }
+        .wz-cover .wz-face--front,
+        .wz-cover .wz-face--back,
+        .wz-cover .wz-face--left,
+        .wz-cover .wz-face--right { background: #b9bdb6; }
+
+        .wz-label-dark { fill: #111827; font-size: 9px; font-weight: 700; }
+        .wz-label-dark--big { font-size: 16px; }
+        .wz-cover-logo { fill: #dc2626; font-size: 26px; font-weight: 800; font-style: italic; letter-spacing: -0.02em; }
+        .wz-cover-sub { fill: #f3f4f6; font-size: 10px; font-style: italic; }
+        .wz-cover-note { fill: #fca5a5; font-size: 9.5px; font-weight: 700; }
+        .wz-cover-legend { fill: #f3f4f6; font-size: 8.5px; font-weight: 700; }
+
+        /* SmartBob board small parts: address switch bank and jumpers. */
+        .wz-part .wz-face--top { background: #e5e7eb; border: calc(1 * var(--u)) solid #4b5563; border-radius: calc(2 * var(--u)); }
+        .wz-part .wz-face--front,
+        .wz-part .wz-face--back,
+        .wz-part .wz-face--left,
+        .wz-part .wz-face--right { background: #9ca3af; }
+
+        .wz-dip {
+            position: absolute;
+            top: 18%;
+            width: calc(5 * var(--u));
+            height: 64%;
+            border-radius: calc(1 * var(--u));
+            background: #111827;
+        }
+
+        .wz-dip.on { background: linear-gradient(#ffffff 0 45%, #111827 45%); }
+
+        .wz-jumper {
+            position: absolute;
+            left: 8%;
+            width: 55%;
+            top: 15%;
+            bottom: 15%;
+            border-radius: calc(2 * var(--u));
+            background: #2563eb;
+        }
+
+        .wz-board-tag--tiny { font-size: 8px; letter-spacing: 0; }
+
+        .wz-board-tag--big {
+            font-size: 13px;
+            fill: #ffffff;
+        }
+
         /* Raised device boxes at the bottom. */
         .wz-dev .wz-face--top {
             border: calc(2.5 * var(--u)) solid #a78bfa;
@@ -2790,10 +2997,11 @@
 
         .wz-pulse {
             fill: none;
-            stroke: rgba(255, 255, 255, 0.9);
-            stroke-width: 2;
+            stroke: #fde047;
+            stroke-width: 4;
             stroke-linecap: round;
-            stroke-dasharray: 3 15;
+            stroke-dasharray: 2 20;
+            filter: drop-shadow(0 0 3px #facc15);
             opacity: 0;
         }
 
@@ -2801,9 +3009,14 @@
             stroke-width: 3;
         }
 
-        .wz-cable.is-focus .wz-pulse {
-            opacity: 1;
+        /* Data flowing through every correctly wired cable on screen; brighter on the one the step is about. */
+        .wz-cable.is-shown:not(.wz-cable--wrong) .wz-pulse {
+            opacity: 0.75;
             animation: wz-flow 1.1s linear infinite;
+        }
+
+        .wz-cable.is-focus:not(.wz-cable--wrong) .wz-pulse {
+            opacity: 1;
         }
 
         #wz-bad .wz-pulse,
@@ -2993,8 +3206,9 @@
             .wz-plane { transition: none; }
             .is-focus > .wz-ring3d,
             .wz-cable--wrong .wz-wire-halo,
-            .wz-cable--wrong .wz-jacket-halo,
-            .wz-cable.is-focus .wz-pulse { animation: none; }
+            .wz-cable--wrong .wz-jacket-halo { animation: none; }
+            /* Keep the data flow (the point of the view), just slower. */
+            .wz-cable.is-shown .wz-pulse { animation-duration: 3s; }
         }
 
         .troubleshoot-issue__chev {
@@ -3215,7 +3429,7 @@
         <div class="troubleshoot-issues" id="troubleshoot-issues"></div>
         <button type="button" class="pdf-open-btn" data-pdf-open="trouble">
             <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg>
-            PDF guides: open, share or save
+            PDF guides: copy a link
         </button>
     </div>
 </div>
@@ -3233,7 +3447,7 @@
         <div class="troubleshoot-issues" id="guide-list"></div>
         <button type="button" class="pdf-open-btn" data-pdf-open="setup">
             <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg>
-            PDF guides: open, share or save
+            PDF guides: copy a link
         </button>
     </div>
 </div>
@@ -3245,7 +3459,7 @@
             <button type="button" class="troubleshoot-back" id="pdf-back" aria-label="Close PDF guides">&#8592;</button>
             <div class="troubleshoot-page__headtext">
                 <h1 id="pdf-title">PDF Guides</h1>
-                <p class="troubleshoot-page__model">Short, phone-sized. One page per step.</p>
+                <p class="troubleshoot-page__model">Short, phone-sized PDFs. Copy a link to send it.</p>
             </div>
         </div>
         <div id="pdf-list"></div>
@@ -3258,6 +3472,7 @@
         <strong class="lesson-toast__title" id="lesson-toast-title"></strong>
         <span class="lesson-toast__line" id="lesson-toast-line"></span>
     </span>
+    <button type="button" class="lesson-toast__ok" id="lesson-toast-ok">OK</button>
 </div>
 
 <!-- 3D wiring check: Break (SB-485) and C-50 (EX-485) -->
@@ -3275,8 +3490,9 @@
             <div class="wz-stage__tools">
                 <button type="button" class="wz-tool" id="wz-view-3d" aria-pressed="true">3D</button>
                 <button type="button" class="wz-tool" id="wz-view-flat" aria-pressed="false">Flat</button>
+                <button type="button" class="wz-tool hidden" id="wz-view-reset" title="Back to the normal view">Reset</button>
             </div>
-            <div class="wz-stage__hint">Drag to turn</div>
+            <div class="wz-stage__hint">Drag to turn · right-drag or arrows to move · scroll or pinch to zoom</div>
             <div class="wz-verdict" id="wz-verdict" role="status" hidden></div>
         </div>
         <div class="wz-legend" id="wz-legend" aria-hidden="true">
@@ -3423,7 +3639,7 @@
             </div>
         </div>
         <div class="tutorial-complete__actions" id="tutorial-complete-actions">
-            <button type="button" class="tutorial-complete__recap-btn" id="tutorial-get-pdf">Get the PDF</button>
+            <button type="button" class="tutorial-complete__recap-btn" id="tutorial-get-pdf">Copy PDF link</button>
             <button type="button" class="tutorial-complete__recap-btn" id="tutorial-open-recap">View training recap</button>
             <button type="button" class="tutorial-complete__dismiss" id="tutorial-complete-dismiss">Complete</button>
         </div>
@@ -4003,6 +4219,9 @@
     const C50_SIM_NUM_CONSOLES = 5;
 
     let c50SetupEnabled = false;
+    /** True while the screen shows "Auto assigning..." after a successful scan (MenuC50Setup.c STATE_AUTO_ASSIGN). */
+    let c50AutoAssigning = false;
+    let c50AutoAssignTimer = null;
     let c50Scanning = false;
     let c50ScanInterval = null;
     let c50ScanStep = 0;
@@ -4046,6 +4265,9 @@
         expanIoBySensor = {};
         expanIoAssignSensor = null;
         stopC50Scan();
+        if (c50AutoAssignTimer) clearTimeout(c50AutoAssignTimer);
+        c50AutoAssignTimer = null;
+        c50AutoAssigning = false;
     }
 
     function startC50Scan() {
@@ -4067,20 +4289,53 @@
         }, 280);
     }
 
+    /** One C-50 at address 1 with a 4-20 mA card in all six slots: 24 ports, as in the photo and 3D view. */
+    function c50FoundPorts() {
+        const ports = [];
+        [0, 1, 2, 3, 4, 5].forEach((slot) => { for (let p = 0; p < 4; p++) ports.push('1 : ' + slot + ' : ' + p); });
+        return ports;
+    }
+
+    /**
+     * MENU_C50_SETUP_AutoAssign: keep assignments to ports that still exist, then give every
+     * enabled sensor without one the next free port, in sensor-list order. Extra sensors stay Unassigned.
+     */
+    function c50AutoAssign() {
+        Object.keys(expanIoBySensor).forEach((s) => {
+            if (enabledSensors.indexOf(s) < 0 || c50SimPorts.indexOf(expanIoBySensor[s]) < 0) delete expanIoBySensor[s];
+        });
+        [...enabledSensors].sort().forEach((s) => {
+            if (expanIoBySensor[s]) return;
+            const taken = new Set(Object.values(expanIoBySensor));
+            const next = c50SimPorts.find((p) => !taken.has(p));
+            if (next) expanIoBySensor[s] = next;
+        });
+    }
+
     function completeC50Scan() {
         c50Scanning = false;
         if (c50ScanFound > 0) {
             c50SetupEnabled = true;
             c50SimEnabledCount = c50ScanFound;
-            c50SimPorts = [];
-            for (let p = 0; p < 4; p++) {
-                c50SimPorts.push('1 : 0 : ' + p);
-            }
-            currentState = 'SETUP';
-            const setupItems = typeof menuData['SETUP'].items === 'function' ? menuData['SETUP'].items() : menuData['SETUP'].items;
-            selectedIndex = setupItems.indexOf('I/O Assignment');
-            if (selectedIndex < 0) selectedIndex = 0;
-            history = ['MAIN_MENU'];
+            c50SimPorts = c50FoundPorts();
+            /* Firmware: show "Found 1." then "Auto assigning..." for about a second, then open I/O Assignment. */
+            c50AutoAssigning = true;
+            renderScreen();
+            if (c50AutoAssignTimer) clearTimeout(c50AutoAssignTimer);
+            c50AutoAssignTimer = setTimeout(() => {
+                c50AutoAssignTimer = null;
+                c50AutoAssigning = false;
+                if (currentState !== 'SETUP_C50_SCANNING') return;
+                c50AutoAssign();
+                currentState = 'SETUP_IO_ASSIGNMENT';
+                history = ['MAIN_MENU', 'SETUP'];
+                const setupItems = typeof menuData['SETUP'].items === 'function' ? menuData['SETUP'].items() : menuData['SETUP'].items;
+                stateIndexMap['SETUP'] = Math.max(0, setupItems.indexOf('I/O Assignment'));
+                selectedIndex = 0;
+                renderScreen();
+                if (typeof updateTutorialUI === 'function') updateTutorialUI();
+            }, 1100);
+            return;
         } else {
             c50SetupEnabled = false;
             c50SimEnabledCount = 0;
@@ -4595,10 +4850,16 @@
                 }
                 return [...enabledSensors].sort();
             },
+            /* MenuExpanIoAssignmentList.c: with a C-50, each row is "001  1 : 0 : 0" (or Unassigned). */
+            label: function setupIoAssignmentLabel(item) {
+                if (!isC50ExpansionMode() || item === 'No sensors enabled') return item;
+                return item + '  ' + (expanIoBySensor[item] || 'Unassigned');
+            },
             checked: function() {
                 const items = typeof menuData['SETUP_IO_ASSIGNMENT'].items === 'function'
                     ? menuData['SETUP_IO_ASSIGNMENT'].items()
                     : menuData['SETUP_IO_ASSIGNMENT'].items;
+                if (isC50ExpansionMode()) return [];
                 if (!items.length || items[0] === 'No sensors enabled') return [];
                 if (!ioAssignmentSelectedSensor || !items.includes(ioAssignmentSelectedSensor)) {
                     return [0];
@@ -4715,6 +4976,9 @@
         'SETUP_C50_SCANNING': {
             type: 'info',
             items: function () {
+                if (c50AutoAssigning) {
+                    return ['C-50 SETUP', 'Found ' + c50ScanFound + '.', 'Auto assigning...'];
+                }
                 return [
                     'C-50 SETUP',
                     'Scanning ' + Math.min(c50ScanStep, C50_SIM_NUM_CONSOLES) + ' of ' + C50_SIM_NUM_CONSOLES + '...',
@@ -5983,7 +6247,9 @@
                 if (checkedIndices.includes(index)) {
                     isChecked = '\u2714 ';
                 }
-                return `<div class="menu-item ${isSelected}" data-menu-index="${index}" data-state="${currentState}">${isChecked}${uiDisplay(item)}</div>`;
+                /* Optional display-only label (the item value itself stays the id the code compares). */
+                const itemText = typeof menu.label === 'function' ? escapeHtmlForRecap(menu.label(item)) : uiDisplay(item);
+                return `<div class="menu-item ${isSelected}" data-menu-index="${index}" data-state="${currentState}">${isChecked}${itemText}</div>`;
             }).join('');
 
         } else if (menu.type === 'input') {
@@ -6069,13 +6335,74 @@
     const CONSOLE_DESIGN_WIDTH = 480;
     const SCALE_SIDE_PADDING = 16;
 
+    /* Big displays: scale the console and its step card together, but only when both actually fit. */
+    const GUIDE_SCALE_MAX = 1.5;
+    const GUIDE_SCALE_MIN_W = 1100;
+    const GUIDE_SCALE_MIN_H = 800;
+    const GUIDE_TIP_BASE_H = 180;
+    let guideBaseSize = null;
+    let guideBaseDevice = null;
+
+    function resetGuideScale() {
+        const scaled = document.getElementById('emulator-console-scaled');
+        const vp = document.getElementById('emulator-console-viewport');
+        if (scaled) scaled.style.zoom = '';
+        if (vp) {
+            vp.style.maxWidth = '';
+            vp.style.width = '';
+        }
+        const rootEl = document.documentElement;
+        if (rootEl) {
+            rootEl.style.setProperty('--guide-scale', '1');
+            /* Unscaled desktop: still reserve the step card's height (160 + 24 gap) when there is room. */
+            const roomy = window.innerWidth > 540 && window.innerHeight >= 620;
+            rootEl.style.setProperty('--guide-tip-reserve', roomy ? '184px' : '0px');
+        }
+    }
+
+    function fitGuideScaleDesktop(vw, vh) {
+        const scaled = document.getElementById('emulator-console-scaled');
+        const vp = document.getElementById('emulator-console-viewport');
+        const root = document.getElementById('console-root');
+        if (!scaled || !vp || !root) return;
+        if (vw < GUIDE_SCALE_MIN_W || vh < GUIDE_SCALE_MIN_H) {
+            resetGuideScale();
+            return;
+        }
+        /* Measure the unzoomed console once per device so the scale never depends on the current zoom. */
+        if (!guideBaseSize || guideBaseDevice !== selectedDevice) {
+            const prevZoom = scaled.style.zoom;
+            scaled.style.zoom = '';
+            guideBaseSize = { w: root.offsetWidth, h: root.offsetHeight };
+            guideBaseDevice = selectedDevice;
+            scaled.style.zoom = prevZoom;
+        }
+        const baseW = guideBaseSize.w || 530;
+        const baseH = guideBaseSize.h || 349;
+        const sWidth = (vw - 48) / baseW;
+        const sHeight = (vh - 72) / (baseH + GUIDE_TIP_BASE_H);
+        let s = Math.min(sWidth, sHeight, GUIDE_SCALE_MAX);
+        if (!isFinite(s) || s < 1.08) {
+            resetGuideScale();
+            return;
+        }
+        scaled.style.zoom = String(s);
+        vp.style.maxWidth = 'none';
+        vp.style.width = Math.round(baseW * s) + 'px';
+        const rootEl = document.documentElement;
+        rootEl.style.setProperty('--guide-scale', String(s));
+        rootEl.style.setProperty('--guide-tip-reserve', Math.round(GUIDE_TIP_BASE_H * s + 24) + 'px');
+    }
+
     function fitConsoleScale() {
         const vp = document.getElementById('emulator-console-viewport');
         const scaled = document.getElementById('emulator-console-scaled');
         const root = document.getElementById('console-root');
         if (!vp || !scaled || !root) return;
         if (root.classList.contains('hidden')) {
-            scaled.style.zoom = '';
+            guideBaseSize = null;
+            guideBaseDevice = null;
+            resetGuideScale();
             scaled.style.removeProperty('transform');
             scaled.style.removeProperty('transform-origin');
             scaled.style.width = '';
@@ -6085,31 +6412,30 @@
         }
         const vw = window.innerWidth;
         if (vw > MOBILE_SCALE_MAX_WIDTH) {
-            scaled.style.zoom = '';
-            scaled.style.removeProperty('transform');
-            scaled.style.removeProperty('transform-origin');
-            scaled.style.width = '';
-            vp.style.height = '';
-            vp.style.width = '';
+            fitGuideScaleDesktop(vw, window.innerHeight);
+            if (tutorialActive) updateTutorialUI();
             return;
         }
         const portrait = typeof window.matchMedia === 'function' && window.matchMedia('(orientation: portrait)').matches;
         if (portrait) {
-            scaled.style.zoom = '';
+            resetGuideScale();
             scaled.style.removeProperty('transform');
             scaled.style.removeProperty('transform-origin');
             scaled.style.width = '';
             vp.style.width = '';
             vp.style.height = '';
+            if (tutorialActive) updateTutorialUI();
             return;
         }
         const s = Math.min(1, (vw - SCALE_SIDE_PADDING) / CONSOLE_DESIGN_WIDTH);
+        resetGuideScale();
         scaled.style.zoom = String(s);
         scaled.style.removeProperty('transform');
         scaled.style.removeProperty('transform-origin');
         scaled.style.width = '';
         vp.style.width = '';
         vp.style.height = '';
+        if (tutorialActive) updateTutorialUI();
     }
 
     // --- TUTORIAL SYSTEM ---
@@ -6173,31 +6499,31 @@
         { state: 'MEASURE_VIEW_PROD', title: 'All done', message: 'Press ✕ to finish.', action: 'back', target: '#screen' }
     ];
 
-    /** C-50 Setup → scan. Shared by Add a C-50 and the C-50 Not Found troubleshooting rescan. */
+    /** C-50 Setup → scan → "Auto assigning..." → I/O Assignment. Shared by Add a C-50 and the C-50 Not Found rescan. */
     const C50_SCAN_STEPS = [
-        { goal: 'Turn on the C-50', state: 'MAIN_MENU', title: 'Open Setup', message: 'Press ▼ to highlight Setup, then press ✓.', action: 'select', targetLabel: 'Setup' },
-        { state: 'SETUP', title: 'C-50 Setup', message: 'Press ▼ until C-50 Setup is highlighted, then press ✓.', action: 'select', targetLabel: 'C-50 Setup' },
-        { state: 'SETUP_C50_SETUP', title: 'Turn it on', message: 'Press ✓ on Enabled. The C-100 looks for C-50s.', action: 'select', targetLabel: 'Enabled' },
-        { state: 'SETUP_C50_SCANNING', title: 'Searching…', message: 'The C-100 checks C-50 addresses 1 to 5. Wait for it to finish.', action: 'wait', target: '#screen', hideCircle: true, advanceWhen: () => currentState === 'SETUP' && c50SetupEnabled }
+        { goal: 'Turn on the C-50', state: 'MAIN_MENU', title: 'Open Setup', message: 'Press ▼ to Setup, then ✓.', action: 'select', targetLabel: 'Setup' },
+        { state: 'SETUP', title: 'C-50 Setup', message: 'Press ▼ to C-50 Setup, then ✓.', action: 'select', targetLabel: 'C-50 Setup' },
+        { state: 'SETUP_C50_SETUP', title: 'Turn it on', message: 'Press ✓ on Enabled.', action: 'select', targetLabel: 'Enabled' },
+        { state: 'SETUP_C50_SCANNING', title: 'Searching…', message: 'The C-100 finds the C-50, then gives each sensor a port. Just wait.', action: 'wait', target: '#screen', hideCircle: true, advanceWhen: () => currentState === 'SETUP_IO_ASSIGNMENT' && c50SetupEnabled }
     ];
 
-    /** Add a C-50: wiring check (3D page), C-50 Setup scan, then give two sensors an output. */
+    /**
+     * Add a C-50: wiring check (3D pages), C-50 Setup scan. The C-100 auto-assigns ports in sensor-list
+     * order (001 → 1:0:0, 004 → 1:0:1, 009 → 1:0:2), then the guide shows how to change one.
+     */
     const ADD_C50_STEPS = C50_SCAN_STEPS.concat([
-        { goal: 'Assign outputs', state: 'SETUP', title: 'C-50 found', message: 'It found 1 C-50 and jumped to I/O Assignment. Press ✓.', action: 'select', targetLabel: 'I/O Assignment' },
-        { state: 'SETUP_IO_ASSIGNMENT', title: 'Pick a sensor', message: 'Each sensor can send its level out one C-50 port. Press ✓ on sensor 001.', action: 'select', targetLabel: '001' },
-        { state: 'SETUP_EXPAN_IO_ASSIGNMENT', title: 'Pick a port', message: 'Each row is a C-50 port. 1 : 0 : 0 means C-50 address 1, slot 0, port 0. Press ▼ to it, then ✓.', action: 'select', targetLabel: '1 : 0 : 0' },
-        { state: 'SETUP_IO_ASSIGNMENT', title: 'Next sensor', message: 'Sensor 001 now goes out port 0. Press ▼ to sensor 004, then ✓.', action: 'select', targetLabel: '004' },
-        { state: 'SETUP_EXPAN_IO_ASSIGNMENT', title: 'Pick a port', message: 'Port 0 is taken, so it is gone from the list. Press ▼ to 1 : 0 : 1 (port 1), then ✓.', action: 'select', targetLabel: '1 : 0 : 1' },
-        { state: 'SETUP_IO_ASSIGNMENT', title: 'Ports set', message: 'Sensor 004 now goes out port 1. Press ✕ to finish.', action: 'back', target: '#screen' }
+        { goal: 'Check the ports', state: 'SETUP_IO_ASSIGNMENT', title: 'Ports given', message: 'Done for you: each sensor got the next free port. To change one, press ▼ to 004, then ✓.', action: 'select', targetLabel: '004' },
+        { state: 'SETUP_EXPAN_IO_ASSIGNMENT', title: 'Pick a port', message: 'The ✔ is its port now. Press ▼ to 1 : 0 : 3, then ✓.', action: 'select', targetLabel: '1 : 0 : 3' },
+        { state: 'SETUP_IO_ASSIGNMENT', title: 'Changed', message: 'Sensor 004 now uses port 3. Press ✕ to finish.', action: 'back', target: '#screen' }
     ]);
 
-    /** Change C-50 Outputs: the C-50 is already set up (001 → 1:0:0, 004 → 1:0:1); move 004. */
+    /** Change C-50 Ports: the C-50 is set up and auto-assigned (004 is on 1:0:1); move 004 to the free port 1:0:3. */
     const ASSIGN_OUTPUT_STEPS = [
-        { goal: 'Open I/O Assignment', state: 'MAIN_MENU', title: 'Open Setup', message: 'Press ▼ to highlight Setup, then press ✓.', action: 'select', targetLabel: 'Setup' },
-        { state: 'SETUP', title: 'I/O Assignment', message: 'Press ▼ until I/O Assignment is highlighted, then press ✓.', action: 'select', targetLabel: 'I/O Assignment' },
-        { goal: 'Move a sensor', state: 'SETUP_IO_ASSIGNMENT', title: 'Pick the sensor', message: 'Press ▼ to sensor 004, then ✓.', action: 'select', targetLabel: '004' },
-        { state: 'SETUP_EXPAN_IO_ASSIGNMENT', title: 'Pick the new port', message: 'The ✔ shows its port now: 1 : 0 : 1 (C-50 address 1, slot 0, port 1). Press ▼ to 1 : 0 : 2 (port 2), then ✓. Unassigned frees the port.', action: 'select', targetLabel: '1 : 0 : 2' },
-        { state: 'SETUP_IO_ASSIGNMENT', title: 'Moved', message: 'Sensor 004 now goes out port 2. Move the PLC wires to port 2 too. Press ✕ to finish.', action: 'back', target: '#screen' }
+        { goal: 'Open I/O Assignment', state: 'MAIN_MENU', title: 'Open Setup', message: 'Press ▼ to Setup, then ✓.', action: 'select', targetLabel: 'Setup' },
+        { state: 'SETUP', title: 'I/O Assignment', message: 'Press ▼ to I/O Assignment, then ✓.', action: 'select', targetLabel: 'I/O Assignment' },
+        { goal: 'Move a sensor', state: 'SETUP_IO_ASSIGNMENT', title: 'Pick the sensor', message: 'Each row shows a sensor and its port. Press ▼ to 004, then ✓.', action: 'select', targetLabel: '004' },
+        { state: 'SETUP_EXPAN_IO_ASSIGNMENT', title: 'Pick the new port', message: 'The ✔ is its port now. Press ▼ to 1 : 0 : 3, then ✓.', action: 'select', targetLabel: '1 : 0 : 3' },
+        { state: 'SETUP_IO_ASSIGNMENT', title: 'Moved', message: 'Move the PLC wires to port 3 too. Press ✕ to finish.', action: 'back', target: '#screen' }
     ];
 
     /**
@@ -6223,7 +6549,7 @@
             wiring: ['c50', 'c50ports'],
             prep: () => { ensureGuideSensors(); },
             doneTitle: 'C-50 Added',
-            doneLine: 'Sensor 001 goes out C-50 port 0. Sensor 004 goes out port 1.'
+            doneLine: 'The C-100 gave each sensor a port. Sensor 004 moved to port 3.'
         },
         {
             id: 'assign-outputs',
@@ -6233,7 +6559,7 @@
             start: 'MAIN_MENU',
             prep: () => { ensureGuideSensors(); ensureGuideC50Ready(); },
             doneTitle: 'Port Changed',
-            doneLine: 'Sensor 004 now goes out C-50 port 2.'
+            doneLine: 'Sensor 004 now uses C-50 port 3.'
         }
     ];
 
@@ -6254,9 +6580,10 @@
     function ensureGuideC50Ready() {
         c50SetupEnabled = true;
         c50SimEnabledCount = 1;
-        c50SimPorts = ['1 : 0 : 0', '1 : 0 : 1', '1 : 0 : 2', '1 : 0 : 3'];
-        expanIoBySensor = { '001': '1 : 0 : 0', '004': '1 : 0 : 1' };
+        c50SimPorts = c50FoundPorts();
+        expanIoBySensor = {};
         expanIoAssignSensor = null;
+        c50AutoAssign(); // as the C-100 does after the scan: 001 → 1:0:0, 004 → 1:0:1, 009 → 1:0:2
     }
 
     function guideById(id) {
@@ -6291,6 +6618,13 @@
             hint: 'Sensors stop talking. Check the SB-485 wiring and termination in 3D.',
             kind: 'wiring',
             scene: 'break'
+        },
+        {
+            id: 'smartbob-not-found',
+            label: 'SmartBob Not Found',
+            hint: 'Auto Add/Remove misses a sensor. Check the SmartBob board in 3D.',
+            kind: 'wiring',
+            scene: 'smartbob'
         },
         {
             id: 'c50-not-found',
@@ -6344,11 +6678,25 @@
 
     /** C-50 Not Found: after the wiring check, rescan on the console. */
     const C50_RESCAN_STEPS = C50_SCAN_STEPS.concat([
-        { goal: 'Check outputs', state: 'SETUP', title: 'C-50 found', message: 'The C-100 sees the C-50 again. Press Done to finish the lesson.', action: 'wait', hideCircle: true }
+        { goal: 'Check the ports', state: 'SETUP_IO_ASSIGNMENT', title: 'C-50 found', message: 'Found. Each sensor kept or got a port. Press Done.', action: 'wait', hideCircle: true }
+    ]);
+
+    /** After the SmartBob check: Auto Add/Remove finds the sensors again. */
+    const FIND_SENSORS_STEPS = tutorialSteps.slice(1, 4).concat([
+        { state: 'SETUP_AUTO_ADD_REMOVE', title: 'Sensors found', message: 'Every SmartBob that answered is listed. Press Done.', action: 'wait', hideCircle: true }
     ]);
 
     /** Console walkthroughs started from the troubleshooting list. */
     const TS_FLOWS = {
+        'find-sensors': {
+            steps: FIND_SENSORS_STEPS,
+            prep: () => { enabledSensors = []; },
+            doneTitle: 'Sensors Found',
+            doneLine: function findDoneLine() {
+                const n = enabledSensors.length;
+                return 'The C-100 found ' + n + ' SmartBob' + (n === 1 ? '' : 's') + '.';
+            }
+        },
         'silo-dimensions': {
             steps: SILO_DIMENSION_STEPS,
             prep: () => { ensureLessonSensors(); },
@@ -6362,13 +6710,14 @@
             steps: C50_RESCAN_STEPS,
             prep: () => { ensureLessonSensors(); disableC50Expansion(); },
             doneTitle: 'C-50 Found',
-            doneLine: 'The C-100 sees the C-50 again. Its outputs can be checked in I/O Assignment.'
+            doneLine: 'The C-100 sees the C-50 again, and each sensor has a port.'
         },
         'assign-outputs': {
             steps: ASSIGN_OUTPUT_STEPS,
-            prep: () => { ensureLessonSensors(['001', '004']); ensureGuideC50Ready(); },
+            /* Exactly three sensors so the auto-assign leaves 1 : 0 : 3 free for the lesson. */
+            prep: () => { enabledSensors = ['001', '004', '009']; ensureGuideC50Ready(); },
             doneTitle: 'Port Changed',
-            doneLine: 'Sensor 004 now goes out C-50 port 2.'
+            doneLine: 'Sensor 004 now uses C-50 port 3.'
         }
     };
 
@@ -6384,8 +6733,13 @@
         lineEl.textContent = line || '';
         toast.classList.add('show');
         if (lessonToastTimer) clearTimeout(lessonToastTimer);
-        lessonToastTimer = setTimeout(() => hideLessonToast(), 4200);
+        lessonToastTimer = null; // stays until OK, or until the next lesson starts
     }
+
+    (function initLessonToastOk() {
+        const ok = document.getElementById('lesson-toast-ok');
+        if (ok) ok.addEventListener('click', () => hideLessonToast());
+    })();
 
     function hideLessonToast() {
         const toast = document.getElementById('lesson-toast');
@@ -6514,11 +6868,12 @@
         const rect = target.getBoundingClientRect();
         const centerX = rect.left + rect.width / 2;
         const centerY = rect.top + rect.height / 2;
-        const pointerW = 40;
-        const pointerH = 36;
-        const gap = 12;
-        const margin = 12;
-        const overlapBuffer = 8;
+        const guideScale = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--guide-scale')) || 1;
+        const pointerW = 40 * guideScale;
+        const pointerH = 36 * guideScale;
+        const gap = 12 * guideScale;
+        const margin = 12 * guideScale;
+        const overlapBuffer = 8 * guideScale;
 
         // Match CSS clamp() sizing on phones — never assume a fixed 56px circle
         const circleHalf = (tutorialPointerCircle.offsetWidth && tutorialPointerCircle.offsetHeight)
@@ -6652,6 +7007,7 @@
         clearTimeout(layoutResizeDebounce);
         layoutResizeDebounce = setTimeout(() => {
             fitConsoleScale();
+            fitModalScale();
             if (typeof syncTroubleshootPanel === 'function') syncTroubleshootPanel();
             if (typeof tutorialActive !== 'undefined' && tutorialActive) {
                 updateTutorialUI();
@@ -7358,12 +7714,14 @@
         tsPage.setAttribute('aria-hidden', 'false');
         tsPage.scrollTop = 0;
         if (tsPageBack) tsPageBack.focus();
+        requestAnimationFrame(() => fitModalScale());
     }
 
     function closeTroubleshootPage() {
         if (!tsPage) return;
         tsPage.classList.remove('is-open');
         tsPage.setAttribute('aria-hidden', 'true');
+        fitModalScale();
     }
 
     /** Topics in this build are C-100-SB only. Hide the entry points during a Radar session. */
@@ -7509,6 +7867,7 @@
     function startTroubleshootFlow(flowId) {
         const flow = TS_FLOWS[flowId];
         if (!flow) return;
+        hideLessonToast();
         closeWiringCheck();
         closeGuidePage();
         hideSessionOverlaysAndTutorialChrome();
@@ -7633,7 +7992,7 @@
      * Terminal row from BinMaster's C-100 drawings (Smartbob-C-100-C-50, Smartbob-C100-RS485toUSB-BinVen):
      * CN3 4-20mA (+ −) · CN4 · CN6 EX-485 (+ − SH) · CN7 SB-485 (+ − SH) · CN8 24 VDC (⏚ − +).
      * Sensors (SmartBob RS485 + − SHD) land on SB-485. A gateway / RS-485 converter leaves from the same
-     * SB-485 screws. The C-50 IN lands on EX-485.
+     * SB-485 screws. C-100 EX-485 runs to the C-50's own EX-485 (+ − SH).
      */
     const WZ_PIN_PITCH = 34;
     const WZ_BLOCKS = [
@@ -7643,18 +8002,6 @@
         { id: 'sb', x0: 460, pins: ['+', '−', 'SH'], label: 'SB-485', cn: 'CN7' },
         { id: '24', x0: 610, pins: ['⏚', '−', '+'], label: '24 VDC', cn: 'CN8' }
     ];
-
-    /*
-     * C-50 (from BinMaster's C-50 PCB 353-0086 / I/O card 353-0087 and the Smartbob-C-100-C-50 template):
-     * main board EX-485 (+ − SH), power L N (internal transformer); each I/O port has IN plus OUT + / OUT −.
-     * Ports are drawn in I/O Assignment order (console : slot : port).
-     */
-    const WZ_C50_BLOCKS = [
-        { id: 'c50ex', x0: 90, y: 60, pins: ['+', '−', 'SH'], label: 'EX-485', cn: 'from C-100' },
-        { id: 'c50pwr', x0: 260, y: 60, pins: ['L', 'N'], label: 'POWER', cn: '' }
-    ].concat([0, 1, 2, 3].map((p) => ({
-        id: 'p' + p, x0: 90 + p * 160, y: 174, pitch: 30, pins: ['IN', 'IN', 'OUT+', 'OUT−'], label: 'Port ' + p, cn: '', small: true
-    })));
 
     /** Blocks of the board being drawn (C-100 or C-50). */
     let wzBlocks = WZ_BLOCKS;
@@ -7689,7 +8036,7 @@
             (o.bb ? ' data-bb="' + o.bb.join(' ') + '"' : '') +
             ' style="left:' + (o.x / 8) + '%;top:' + (o.y / 4.6) + '%;width:' + (o.w / 8) + '%;height:' + (o.d / 4.6) + '%;--h:' + o.h +
             (o.z0 ? ';--z0:' + o.z0 : '') + '">' + (o.flat || '') +
-            '<div class="wz-face wz-face--back"></div><div class="wz-face wz-face--left"></div><div class="wz-face wz-face--right"></div>' +
+            '<div class="wz-face wz-face--back"></div><div class="wz-face wz-face--left">' + (o.left || '') + '</div><div class="wz-face wz-face--right">' + (o.right || '') + '</div>' +
             '<div class="wz-face wz-face--front">' + (o.front || '') + '</div>' +
             (o.top === null ? '' : '<div class="wz-face wz-face--top">' + (o.top || '') + '</div>') + '</div>';
     }
@@ -7809,81 +8156,354 @@
         // Raised parts
         WZ_BLOCKS.forEach((b) => { s += wzBlock3d(b); });
         s += wzDevice3d('sensors', 40, 352, 230, 'SmartBob sensors', ['+', '−', 'SHD'], [115, 150, 185]);
-        s += wzDevice3d('c50', 280, 352, 180, 'C-50', ['+', '−', 'SH'], [340, 370, 400],
-            '<text class="wz-dev-tag" x="306" y="379">IN</text><text class="wz-dev-tag" x="434" y="379">PWR L N</text>');
+        /* The cable lands on the C-50's own EX-485 (+ − SH), per the C-50 board drawing. */
+        s += wzDevice3d('c50', 280, 352, 180, 'C-50 EX-485', ['+', '−', 'SH'], [340, 370, 400]);
         s += wzDevice3d('gw', 545, 352, 230, 'Gateway / RS-485 converter', ['485+', '485−', 'SH'], [625, 660, 695]);
         s += wzBadge('bad-mark', 445, 101, 46) + wzBadge('swap-mark', 595, 101, 46);
         return wzEnclosure3d(24, 14, 752, 240) + s;
     }
 
-    /** C-50 board: EX-485 + power on top, four I/O ports (IN, OUT+, OUT−) below. */
+    /*
+     * C-50 with its covers on, from the product photo, the C-50 main PCB drawing (353-0086-E) and the 2009
+     * "Supporting the Model C-50" spec. Top section: six card slots (0-5, left to right); each 4-20 mA card
+     * stands straight up and carries four plugs, ports 0-3 top to bottom, "Port" labels on the right edge.
+     * Each plug: screws on the left, wire holes on the right; pins top to bottom IN, IN, OUT −, OUT +
+     * (I/O PORT legend on the cover). Empty slots would have white filler plates. Bottom cover: Slot 0-5 labels and
+     * the I/O PORT legend; EX-485 and 24 VDC sit under it. Board scaled 0.59 from the photo, placed at (20, 10).
+     */
+    const WZ_C50_COL_X = [100, 150, 200, 250, 300, 348];   // slot column centres
+    const WZ_C50_CARDS = [0, 1, 2, 3, 4, 5];                // a 4-20 mA card in every slot (as in the photo: 6 slots, 24 ports)
+    const WZ_C50_ROW_Y = [54, 113, 172, 231];               // port 0-3 row centres
+    const WZ_C50_PLUG_W = 34, WZ_C50_PLUG_D = 44, WZ_C50_PIN_PITCH = 10;
+    const WZ_C50_PIN_NAMES = ['IN', 'IN', 'OUT −', 'OUT +'];
+    /* No horizontal blocks on the C-50 view (EX-485 / 24 VDC are under the cover). */
+    const WZ_C50_BLOCKS = [];
+
+    function wzC50PlugBox(slot, port) {
+        return { x: WZ_C50_COL_X[slot] - WZ_C50_PLUG_W / 2, y: WZ_C50_ROW_Y[port] - WZ_C50_PLUG_D / 2, w: WZ_C50_PLUG_W, d: WZ_C50_PLUG_D };
+    }
+
+    /** Centre y of a pin: 0-1 IN (start / stop contact), 2 OUT −, 3 OUT +. */
+    function wzC50PinY(slot, port, pin) {
+        return wzC50PlugBox(slot, port).y + 7 + pin * WZ_C50_PIN_PITCH;
+    }
+
+    /** A plug standing straight up on its card: screws left, wire holes right (top and right face). */
+    function wzC50Plug3d(slot, port) {
+        const b = wzC50PlugBox(slot, port);
+        const h = 20;
+        let top = '';
+        let right = '';
+        for (let i = 0; i < 4; i++) {
+            const cy = 7 + i * WZ_C50_PIN_PITCH;
+            top += '<span class="wz-screw" style="left:' + wzU(4) + ';top:' + wzU(cy - 4) + ';width:' + wzU(8) + ';height:' + wzU(8) + '"></span>';
+            top += '<span class="wz-tophole" style="left:' + wzU(b.w - 14) + ';top:' + wzU(cy - 3.5) + ';width:' + wzU(10) + ';height:' + wzU(7) + '"></span>';
+        }
+        top += '<span class="wz-pairline" style="top:' + wzU(7 + 1.5 * WZ_C50_PIN_PITCH) + '"></span>';
+        const flat = '<div class="wz-flat wz-shadow"></div>' +
+            '<div class="wz-flat wz-ring3d" style="left:' + wzU(-7) + ';right:' + wzU(-7) + ';top:' + wzU(-7) + ';bottom:' + wzU(-7) + '"></div>';
+        return wzBox({
+            cls: 'wz-blk wz-plug', id: slot === 0 ? 'wz-blk-p' + port : 'wz-blk-s' + slot + 'p' + port,
+            x: b.x, y: b.y, w: b.w, d: b.d, h: h, bb: [b.x - 12, b.y - 10, b.w + 60, b.d + 20], top: top, right: right, flat: flat
+        });
+    }
+
+    /** Conductor from a jacket end into a side hole at (px, py): rises, then turns in. */
+    function wzConductorTo(jx, jy, px, py, kind) {
+        const d = 'M' + jx + ' ' + jy + ' C' + jx + ' ' + py + ' ' + (px + 10) + ' ' + py + ' ' + px + ' ' + py;
+        return '<path class="wz-wire-halo" d="' + d + '"/>' +
+            '<path class="wz-wire wz-wire--' + kind + '" d="' + d + '"/>' +
+            '<path class="wz-pulse" d="' + d + '"/>';
+    }
+
+    /** One conductor running left to right into a side hole at (px, py) (SmartBob RS485). */
+    function wzConductorH(jx, jy, px, py, kind) {
+        const k = Math.max(10, (px - jx) / 2);
+        const d = 'M' + jx + ' ' + jy + ' C' + (jx + k) + ' ' + jy + ' ' + (px - k) + ' ' + py + ' ' + px + ' ' + py;
+        return '<path class="wz-wire-halo" d="' + d + '"/>' +
+            '<path class="wz-wire wz-wire--' + kind + '" d="' + d + '"/>' +
+            '<path class="wz-pulse" d="' + d + '"/>';
+    }
+
+    /**
+     * 3D wire ends for a cable into slot 0 / port 0: each conductor rises beside the plug and bends over into
+     * its hole on the plug's top face (the real wire entry is on top). Shown and hidden with the cable.
+     */
+    function wzC50WireEnds3d(id, pins, kinds, side, wrong) {
+        const b = wzC50PlugBox(0, 0);
+        const plugH = 20;
+        const holeX = b.x + b.w - 9;
+        const riseX = b.x + b.w + 3 + side;
+        let s = '<div class="wz-opt wz-w3dset' + (wrong ? ' wz-w3dset--wrong' : '') + '" id="wz-' + id + '-3d">';
+        pins.forEach((pin, i) => {
+            const py = wzC50PinY(0, 0, pin);
+            const cls = 'wz-w3d wz-w3d--' + kinds[i];
+            s += wzBox({ cls: cls, x: riseX, y: py - 2, w: 4, d: 4, h: plugH + 6 });
+            s += wzBox({ cls: cls, x: holeX - 2, y: py - 2, w: riseX + 4 - (holeX - 2), d: 4, h: 3, z0: plugH + 3 });
+            s += wzBox({ cls: cls, x: holeX - 2, y: py - 2, w: 4, d: 4, h: 6, z0: plugH - 2 });
+        });
+        return s + '</div>';
+    }
+
+    /** Cable into slot 0 / port 0: jacket along `route` to (jx, jy), conductors into the given pins. */
+    function wzC50Cable(id, route, jx, jy, pins, kinds, dy, wrong) {
+        let s = '<g class="wz-opt wz-cable' + (wrong ? ' wz-cable--wrong' : '') + '" id="wz-' + id + '">' + wzJacket(route.concat([[jx, jy]]));
+        const b = wzC50PlugBox(0, 0);
+        kinds.forEach((kind, i) => {
+            s += wzConductorTo(jx - 3 + i * 6, jy, b.x + b.w, wzC50PinY(0, 0, pins[i]) + (dy || 0), kind);
+        });
+        return s + '</g>';
+    }
+
+    /**
+     * Close-up of slot 0 / port 0, seen from the side: the four wire holes are in the plug's TOP,
+     * pins IN, IN, OUT −, OUT + (I/O PORT legend). Wires drop into the holes. Follows the step's cables.
+     */
+    function buildC50PlugInset(step) {
+        const shown = (id) => step.show.indexOf(id) >= 0;
+        const focus = (id) => step.focus.indexOf(id) >= 0;
+        const X = [62, 104, 146, 188];
+        let s = '<svg class="wz-inset__svg" viewBox="0 0 250 210" aria-label="Port 0 close up: wires go into the holes on top of the plug">';
+        s += '<text class="wz-inset__title" x="125" y="16">Port 0 close up</text>';
+        // wires coming down into the top holes (drawn first so the plug front covers their ends)
+        const wire = (id, x, kind, wrong, dx) => {
+            const d = 'M' + (x + dx) + ' 24 C' + (x + dx) + ' 52 ' + x + ' 56 ' + x + ' 88';
+            return '<g class="wz-cable is-shown' + (focus(id) ? ' is-focus' : '') + (wrong ? ' wz-cable--wrong' : '') + '">' +
+                '<path class="wz-wire-halo" d="' + d + '"/><path class="wz-wire wz-wire--' + kind + '" d="' + d + '"/><path class="wz-pulse" d="' + d + '"/></g>';
+        };
+        if (shown('dry')) s += wire('dry', X[0], 'dry', false, -6) + wire('dry', X[1], 'dry', false, -2);
+        if (shown('loop')) s += wire('loop', X[2], 'minus', false, 2) + wire('loop', X[3], 'plus', false, 6);
+        if (shown('pwrbad')) s += wire('pwrbad', X[2] - 9, 'minus', true, -14) + wire('pwrbad', X[3] - 9, 'plus', true, -14);
+        // plug: top face with screws (back) and holes (front), then the front face
+        s += '<path d="M34 72 L216 72 L228 90 L46 90 Z" fill="#2b2f36" stroke="#0b0d10" stroke-width="1.5"/>';
+        X.forEach((x) => {
+            s += '<circle cx="' + (x - 4) + '" cy="78" r="4.5" fill="#d1d5db" stroke="#4b5563"/>';
+            s += '<ellipse cx="' + (x + 2) + '" cy="87" rx="7" ry="3.2" fill="#000" stroke="#6b7280"/>';
+        });
+        s += '<rect x="46" y="90" width="182" height="52" rx="3" fill="#1b1e23" stroke="#0b0d10" stroke-width="1.5"/>';
+        s += '<line x1="125" y1="94" x2="125" y2="138" stroke="#4b5563" stroke-width="2"/>';
+        ['IN', 'IN', 'OUT −', 'OUT +'].forEach((n, i) => {
+            s += '<text class="wz-inset__pin" x="' + (X[i] + 6) + '" y="122">' + n + '</text>';
+        });
+        // what each pair is for
+        s += '<path d="M52 152 v6 h66 v-6" fill="none" stroke="#6d28d9" stroke-width="1.5"/>';
+        s += '<path d="M134 152 v6 h66 v-6" fill="none" stroke="#6d28d9" stroke-width="1.5"/>';
+        s += '<text class="wz-inset__note" x="85" y="174">start / stop</text><text class="wz-inset__note" x="167" y="174">4-20 mA out</text>';
+        s += '<text class="wz-inset__hint" x="125" y="198">Wires go in the holes on top</text>';
+        if (shown('pwrbad')) {
+            s += '<g transform="translate(206 36)"><circle r="11" fill="#dc2626" stroke="#fff" stroke-width="2.5"/><path d="M-5 -5 L5 5 M5 -5 L-5 5" stroke="#fff" stroke-width="3" stroke-linecap="round"/></g>';
+        }
+        return s + '</svg>';
+    }
+
     function buildC50PortsSvg() {
         wzBlocks = WZ_C50_BLOCKS;
-        let s = wzSvgOpen('C-50 terminals: four I/O ports with 4-20 mA output and dry contact input');
-        s += '<rect x="24" y="10" width="752" height="266" rx="8" fill="#e5e7eb" stroke="#9ca3af" stroke-width="3"/>';
-        s += '<rect x="46" y="20" width="708" height="244" rx="10" fill="#1f4d3a" stroke="#14532d" stroke-width="2"/>';
-        s += '<rect x="70" y="130" width="664" height="124" rx="8" fill="#245a44" stroke="#3f8f6b" stroke-dasharray="6 4"/>';
-        s += '<text class="wz-enc-label wz-enc-label--light" x="560" y="74">C-50</text><text class="wz-enc-sub wz-enc-sub--light" x="560" y="96">Address 1 · I/O card in slot 0</text>';
-        [127, 187, 400].forEach((gx) => {
-            s += '<ellipse cx="' + gx + '" cy="276" rx="17" ry="8" fill="#374151"/>';
+        let s = wzSvgOpen('C-50 with covers on: six card slots, four ports per card, bottom cover with slot labels');
+        // Top section: housing frame and the dark card area
+        s += '<rect x="20" y="10" width="472" height="289" rx="10" fill="#d9dcd6" stroke="#9ca3af" stroke-width="2"/>';
+        s += '<rect x="74" y="24" width="300" height="264" rx="4" fill="#111827"/>';
+        // Port labels on the right edge (red-bordered panel)
+        s += '<rect x="378" y="26" width="58" height="262" rx="4" fill="#1f2937" stroke="#b91c1c" stroke-width="1.5"/>';
+        WZ_C50_ROW_Y.forEach((y, p) => {
+            s += '<rect x="386" y="' + (y - 17) + '" width="42" height="34" rx="4" fill="#ffffff"/>';
+            s += '<text class="wz-label-dark" x="407" y="' + (y - 4) + '">Port</text><text class="wz-label-dark wz-label-dark--big" x="407" y="' + (y + 12) + '">' + p + '</text>';
         });
-        // Devices
-        const sw = '<path d="M86 392 H112 M112 392 L140 378 M146 392 H174" stroke="#312e81" stroke-width="3" stroke-linecap="round" fill="none"/>' +
-            '<circle cx="112" cy="392" r="3.5" fill="#312e81"/><circle cx="146" cy="392" r="3.5" fill="#312e81"/>' +
-            '<text class="wz-dev-tag" x="222" y="396">no voltage</text>';
-        // Cables
-        s += wzCable('dry', [[150, 352], [150, 326], [127, 326]], 127, 268, 'p0', 0, ['dry', 'dry']);
-        s += wzCable('loop', [[640, 352], [640, 306], [187, 306]], 187, 268, 'p0', -3, ['plus', 'minus'], [2, 3]);
-        s += wzCable('pwrbad', [[400, 352], [400, 330], [232, 330]], 232, 272, 'p0', 4, ['plus', 'minus'], [2, 3], true);
+        // Corner screws
+        [[38, 26], [474, 26], [38, 284], [474, 284]].forEach(([x, y]) => {
+            s += '<circle cx="' + x + '" cy="' + y + '" r="7" fill="#9ca3af" stroke="#6b7280" stroke-width="1.5"/>';
+        });
+        // Cables: out of the gap right of slot 0, down to the bottom edge, out to the devices on the right.
+        s += wzC50Cable('loop', [[560, 76], [548, 76], [548, 294], [124, 294]], 124, 92, [2, 3], ['minus', 'plus']);
+        s += wzC50Cable('dry', [[560, 196], [540, 196], [540, 286], [129, 286]], 129, 92, [0, 1], ['dry', 'dry']);
+        s += wzC50Cable('pwrbad', [[560, 316], [532, 316], [532, 286], [129, 286]], 129, 100, [2, 3], ['minus', 'plus'], 2, true);
+        s += '</svg>';
+        // Cards: plugs on populated slots, white filler plates on empty slots
+        WZ_C50_COL_X.forEach((x, slot) => {
+            if (WZ_C50_CARDS.indexOf(slot) >= 0) {
+                for (let p = 0; p < 4; p++) s += wzC50Plug3d(slot, p);
+            } else {
+                s += wzBox({ cls: 'wz-filler', x: x - 19, y: 30, w: 38, d: 254, h: 6, top: '' });
+            }
+        });
+        // Bottom cover (raised lid) with slot labels, logo text and the I/O PORT legend
+        let cover = '<svg class="wz-facesvg" viewBox="20 302 472 148" preserveAspectRatio="none" aria-hidden="true">';
+        cover += '<rect x="40" y="312" width="432" height="128" rx="4" fill="#1f2937" stroke="#b91c1c" stroke-width="1.5"/>';
+        WZ_C50_COL_X.forEach((x, slot) => {
+            cover += '<rect x="' + (x - 17) + '" y="318" width="34" height="30" rx="4" fill="#ffffff"/>';
+            cover += '<text class="wz-label-dark" x="' + x + '" y="330">Slot</text><text class="wz-label-dark wz-label-dark--big" x="' + x + '" y="345">' + slot + '</text>';
+        });
+        cover += '<text class="wz-cover-logo" x="200" y="388">BINMASTER</text>';
+        cover += '<text class="wz-cover-sub" x="200" y="406">SmartBob Expansion Console · Model C-50</text>';
+        cover += '<text class="wz-cover-note" x="200" y="428">EX-485 and 24 VDC are under this cover</text>';
+        cover += '<text class="wz-cover-legend" x="392" y="360">I/O PORT</text>';
+        WZ_C50_PIN_NAMES.forEach((n, i) => {
+            cover += '<rect x="384" y="' + (366 + i * 14) + '" width="14" height="11" rx="1" fill="#e5e7eb" stroke="#9ca3af"/>';
+            cover += '<text class="wz-cover-legend" x="404" y="' + (375 + i * 14) + '" style="text-anchor:start">' + n + '</text>';
+        });
+        cover += '</svg>';
+        s += wzBox({ cls: 'wz-cover', x: 20, y: 302, w: 472, d: 148, h: 10, top: cover, flat: '<div class="wz-flat wz-shadow"></div>' });
+        // Devices in a column on the right
+        const sw = '<path d="M606 196 H630 M630 196 L656 182 M662 196 H686" stroke="#312e81" stroke-width="3" stroke-linecap="round" fill="none"/>' +
+            '<circle cx="630" cy="196" r="3.5" fill="#312e81"/><circle cx="662" cy="196" r="3.5" fill="#312e81"/>' +
+            '<text class="wz-dev-tag" x="735" y="200">no voltage</text>';
+        s += wzDevice3d('plc', 560, 30, 225, 'PLC analog input', ['+', '−'], [625, 665], '<text class="wz-dev-tag" x="735" y="58">passive</text>');
+        s += wzDevice3d('switch', 560, 150, 225, 'Start / stop contact', [], [], sw);
+        s += wzDevice3d('supply', 560, 270, 225, '24 V loop supply', ['+', '−'], [625, 665], '', true);
+        s += wzBadge('supply-mark', 772, 278, 30);
+        return wzEnclosure3d(20, 10, 472, 440) + s;
+    }
+
+    /*
+     * SmartBob main board, traced from BinMaster's PCB drawing 353-0058 Rev B (portrait board, scaled 0.3936,
+     * placed at x 330). RS485 (+ − SHD) top-left, wires enter from the left edge; ON/NTR/OFF switch beside it;
+     * MODE 1/2 and PROTO A/B jumpers; RET-HI / RET-LOW / CYCLE and CABLE-FD buttons; TRANSMIT / BUSY / STATUS /
+     * POWER lights; BIN ADDRESS switches (S1, 8 positions); motor terminal J3, GROUND stud, POWER terminal J2.
+     */
+    const WZ_SB_X = (px) => 330 + (px - 45) * 0.3936;
+    const WZ_SB_Y = (py) => 10 + (py - 57) * 0.3936;
+
+    /** Side-entry terminal block (screws on top, wire holes in the left face). */
+    function wzSideBlock3d(o) {
+        const h = o.h || 18;
+        let top = '';
+        let left = '';
+        o.pinsY.forEach((py) => {
+            const cy = py - o.y;
+            top += '<span class="wz-screw" style="left:' + wzU(o.w / 2 - 5.5) + ';top:' + wzU(cy - 5.5) + ';width:' + wzU(11) + ';height:' + wzU(11) + '"></span>';
+            if (o.holes !== false) left += '<span class="wz-shole" style="top:' + wzU(cy - 5) + ';left:' + wzU(h / 2 - 5) + ';width:' + wzU(10) + ';height:' + wzU(10) + '"></span>';
+        });
+        const flat = '<div class="wz-flat wz-shadow"></div>' +
+            '<div class="wz-flat wz-ring3d" style="left:' + wzU(-8) + ';right:' + wzU(-8) + ';top:' + wzU(-8) + ';bottom:' + wzU(-8) + '"></div>';
+        return wzBox({ cls: 'wz-blk wz-blk--side', id: o.id, x: o.x, y: o.y, w: o.w, d: o.d, h: h,
+            bb: [o.x - 40, o.y - 12, o.w + 70, o.d + 24], top: top, left: left, flat: flat });
+    }
+
+    /** Small raised part (switch bank, jumper) that can carry the focus ring. */
+    function wzSmallPart3d(id, x, y, w, d, h, top) {
+        return wzBox({ cls: 'wz-part', id: id, x: x, y: y, w: w, d: d, h: h, bb: [x - 10, y - 10, w + 20, d + 20], top: top,
+            flat: '<div class="wz-flat wz-shadow"></div><div class="wz-flat wz-ring3d" style="inset:' + wzU(-8) + '"></div>' });
+    }
+
+    function buildSmartBobSvg() {
+        wzBlocks = WZ_BLOCKS;
+        const X = WZ_SB_X, Y = WZ_SB_Y;
+        const bx = X(45), by = Y(57), bw = X(915) - bx, bh = Y(1175) - by;
+        const rsPins = [210, 255, 295].map(Y);
+        const pwPins = [1030, 1075].map(Y);
+        let s = wzSvgOpen('SmartBob board: RS485 terminal, address switches, protocol jumper and power terminal');
+        s += '<rect x="' + bx + '" y="' + by + '" width="' + bw + '" height="' + bh + '" rx="6" fill="#1f4d3a" stroke="#14532d" stroke-width="3"/>';
+        // mounting screws
+        [[95, 95], [880, 95], [880, 615], [95, 1135]].forEach(([px, py]) => {
+            s += '<circle cx="' + X(px) + '" cy="' + Y(py) + '" r="8" fill="#9ca3af" stroke="#4b5563" stroke-width="1.5"/>';
+        });
+        // printed labels next to the parts
+        s += '<text class="wz-board-tag" x="' + X(118) + '" y="' + (rsPins[0] + 4) + '">+</text>';
+        s += '<text class="wz-board-tag" x="' + X(118) + '" y="' + (rsPins[1] + 4) + '">−</text>';
+        s += '<text class="wz-board-tag" x="' + X(118) + '" y="' + (rsPins[2] + 4) + '">SHD</text>';
+        s += '<text class="wz-board-tag wz-board-tag--big" x="' + X(70) + '" y="' + (Y(188) - 6) + '">RS485</text>';
+        // termination slide switch ON / NTR / OFF
+        s += '<rect x="' + X(178) + '" y="' + Y(220) + '" width="' + (X(210) - X(178)) + '" height="' + (Y(315) - Y(220)) + '" rx="2" fill="#e5e7eb" stroke="#4b5563"/>';
+        s += '<rect x="' + (X(178) + 2) + '" y="' + (Y(270)) + '" width="' + (X(210) - X(178) - 4) + '" height="' + (Y(312) - Y(270)) + '" fill="#111827"/>';
+        s += '<text class="wz-board-tag" x="' + X(214) + '" y="' + (Y(240) + 3) + '">ON</text><text class="wz-board-tag" x="' + X(214) + '" y="' + (Y(270) + 3) + '">NTR</text><text class="wz-board-tag" x="' + X(214) + '" y="' + (Y(300) + 3) + '">OFF</text>';
+        // buttons, lights, chips (flat)
+        [['RET-HI', 305], ['RET-LOW', 405], ['CYCLE', 500]].forEach(([n, px]) => {
+            s += '<rect x="' + (X(px) - 15) + '" y="' + Y(80) + '" width="30" height="24" rx="3" fill="#e5e7eb" stroke="#4b5563"/><circle cx="' + X(px) + '" cy="' + (Y(80) + 12) + '" r="7" fill="#111827"/>';
+            s += '<text class="wz-board-tag wz-board-tag--mid wz-board-tag--tiny" x="' + X(px) + '" y="' + (Y(80) - 3) + '">' + n + '</text>';
+        });
+        s += '<rect x="' + (X(447) - 15) + '" y="' + Y(663) + '" width="30" height="26" rx="3" fill="#e5e7eb" stroke="#4b5563"/><circle cx="' + X(447) + '" cy="' + (Y(663) + 13) + '" r="7" fill="#111827"/>';
+        s += '<text class="wz-board-tag wz-board-tag--mid" x="' + X(447) + '" y="' + (Y(745)) + '">CABLE-FD</text>';
+        [['TRANSMIT', 625, 130], ['BUSY', 710, 130], ['STATUS', 440, 460], ['POWER', 830, 1070]].forEach(([n, px, py]) => {
+            s += '<circle cx="' + X(px) + '" cy="' + Y(py) + '" r="7" fill="#b45309" stroke="#78350f"/>';
+            s += '<text class="wz-board-tag wz-board-tag--mid wz-board-tag--tiny" x="' + X(px) + '" y="' + (Y(py) + 18) + '">' + n + '</text>';
+        });
+        s += '<rect x="' + X(315) + '" y="' + Y(310) + '" width="' + (X(730) - X(315)) + '" height="' + (Y(410) - Y(310)) + '" rx="2" fill="#111827"/>';
+        s += '<rect x="' + X(545) + '" y="' + Y(685) + '" width="' + (X(690) - X(545)) + '" height="' + (Y(725) - Y(685)) + '" rx="2" fill="#111827"/>';
+        s += '<circle cx="' + X(515) + '" cy="' + Y(1020) + '" r="' + (120 * 0.3936) + '" fill="#2a5e48" stroke="#5fae88" stroke-width="1.5"/>';
+        s += '<rect x="' + X(85) + '" y="' + Y(825) + '" width="' + (X(215) - X(85)) + '" height="' + (Y(1000) - Y(825)) + '" fill="#e5e7eb" stroke="#4b5563"/>';
+        s += '<rect x="' + X(230) + '" y="' + Y(825) + '" width="' + (X(360) - X(230)) + '" height="' + (Y(1000) - Y(825)) + '" fill="#e5e7eb" stroke="#4b5563"/>';
+        s += '<circle cx="' + X(85) + '" cy="' + Y(515) + '" r="9" fill="#9ca3af" stroke="#4b5563" stroke-width="2"/><text class="wz-board-tag wz-board-tag--tiny" x="' + X(108) + '" y="' + (Y(505)) + '">GROUND</text>';
+        s += '<text class="wz-board-tag" x="' + X(180) + '" y="' + Y(690) + '">MOTOR</text>';
+        s += '<text class="wz-board-tag" x="' + X(830) + '" y="' + (Y(690) - 4) + '">ENCODER</text>';
+        s += '<text class="wz-board-tag wz-board-tag--big" x="' + X(128) + '" y="' + (Y(1060) + 4) + '">POWER</text>';
+        s += '<text class="wz-board-tag wz-board-tag--mid" x="' + X(770) + '" y="' + (Y(530) + 4) + '">BIN ADDRESS</text>';
+        s += '<text class="wz-board-tag wz-board-tag--mid" x="' + X(465) + '" y="' + (Y(160) - 2) + '">MODE 1 2</text>';
+        s += '<text class="wz-board-tag wz-board-tag--mid" x="' + X(465) + '" y="' + (Y(210) - 2) + '">PROTO A B</text>';
+        s += '<text class="wz-board-tag" x="' + X(600) + '" y="' + Y(1150) + '">SmartBob 353-0058</text>';
+        // Cable from the C-100 SB-485 to the SmartBob RS485 (enters from the left)
+        const jx = 296, jy = rsPins[1];
+        s += '<g class="wz-opt wz-cable" id="wz-sbcable">' + wzJacket([[262, 96], [280, 96], [280, jy], [jx, jy]]);
+        ['plus', 'minus', 'sh'].forEach((kind, i) => { s += wzConductorH(jx, jy - 8 + i * 8, bx + 2, rsPins[i], kind); });
+        s += '</g>';
         s += '</svg>';
         // Raised parts
-        WZ_C50_BLOCKS.forEach((b) => { s += wzBlock3d(b); });
-        s += wzDevice3d('switch', 40, 352, 230, 'Start / stop contact', [], [], sw);
-        s += wzDevice3d('supply', 300, 352, 200, '24 V loop supply', ['+', '−'], [380, 420], '', true);
-        s += wzDevice3d('plc', 560, 352, 215, 'PLC analog input', ['+', '−'], [620, 660],
-            '<text class="wz-dev-tag" x="727" y="380">passive</text>');
-        s += wzBadge('supply-mark', 492, 360, 36);
-        return wzEnclosure3d(24, 10, 752, 266) + s;
+        s += wzSideBlock3d({ id: 'wz-blk-sbrs', x: bx + 2, y: Y(188), w: X(110) - bx, d: Y(322) - Y(188), pinsY: rsPins });
+        s += wzSideBlock3d({ id: 'wz-blk-sbpwr', x: bx + 2, y: Y(1005), w: X(118) - bx, d: Y(1100) - Y(1005), pinsY: pwPins });
+        s += wzSideBlock3d({ id: 'wz-blk-sbmotor', x: X(100), y: Y(555), w: X(165) - X(100), d: Y(815) - Y(555), pinsY: [580, 625, 668, 710, 750, 793].map(Y), holes: false });
+        s += wzSideBlock3d({ id: 'wz-blk-sbenc', x: X(830), y: Y(695), w: X(910) - X(830), d: Y(820) - Y(695), pinsY: [712, 742, 772, 802].map(Y), holes: false, h: 14 });
+        let dip = '';
+        for (let i = 0; i < 8; i++) dip += '<span class="wz-dip' + (i === 0 ? ' on' : '') + '" style="left:' + wzU(3 + i * 8) + '"></span>';
+        s += wzSmallPart3d('wz-sbaddr', X(690), Y(455), X(855) - X(690), Y(495) - Y(455), 6, dip);
+        s += wzSmallPart3d('wz-sbproto', X(430), Y(214), X(500) - X(430), Y(236) - Y(214), 5, '<span class="wz-jumper"></span>');
+        s += wzSmallPart3d('wz-sbmode', X(430), Y(164), X(500) - X(430), Y(186) - Y(164), 5, '<span class="wz-jumper"></span>');
+        s += wzDevice3d('c100', 30, 50, 230, 'C-100 SB-485', ['+', '−', 'SH'], [95, 145, 195]);
+        return wzEnclosure3d(bx, by, bw, bh) + s;
     }
+
     const WIRING_SCENES = {
         break: {
             title: 'Break: Check the SB-485 Wiring',
             sub: 'C-100-SB · sensors and gateway share SB-485',
             steps: [
-                { title: 'Find SB-485', text: 'Open the C-100 and look at the bottom row of terminals. SB-485 (CN7) is the sensor terminal. It sits between EX-485 and 24 VDC.', show: [], focus: ['blk-sb'] },
-                { title: 'Sensor wires land in SB-485', text: 'The cable from the SmartBobs lands here: + to +, − to −, shield to SH. Give each wire a light tug. None should pull out.', show: ['in', 'dev-sensors'], focus: ['blk-sb', 'in'] },
-                { title: 'Gateway wires leave from SB-485', text: 'Using a gateway or RS-485 converter? Its cable leaves from the same SB-485 screws, doubled up with the sensor wires: 485+ with +, 485− with −. If that pair is loose or missing, the gateway shows Break.', show: ['in', 'out', 'dev-sensors', 'dev-gw'], focus: ['blk-sb', 'out'] },
-                { title: 'Termination: IN → OUT', text: 'SmartBobs only: when SB-485 goes to a gateway or RS-485 converter, set the C-100 termination from IN to OUT. On the console: Setup → SB-485 Termination → Out.', show: ['in', 'out', 'dev-sensors', 'dev-gw'], focus: ['blk-sb', 'out'] },
-                { title: 'Not in EX-485', text: 'EX-485 is only for C-50 consoles. Sensor or gateway wires on EX-485 never reach the sensors. Move them to SB-485.', show: ['bad', 'bad-mark', 'dev-sensors'], focus: ['blk-ex', 'bad'], wrong: 'Wrong: sensor wires on EX-485' },
-                { title: '+ and − not swapped', text: 'Check every stop on the line: each sensor, the C-100, the gateway. + must meet + and − must meet −. One swap anywhere silences the whole line.', show: ['swap', 'swap-mark', 'dev-sensors'], focus: ['blk-sb', 'swap'], wrong: 'Wrong: + and − swapped' },
-                { title: 'Wired right', text: 'Sensors land in SB-485. The gateway leaves from SB-485 with termination set from IN to OUT. EX-485 stays free for a C-50. Still Break? Open the article.', show: ['in', 'out', 'dev-sensors', 'dev-gw'], focus: ['in', 'out'], correct: true }
+                { title: 'Find SB-485', text: 'SB-485 is the sensor terminal, on the C-100 bottom row.', show: [], focus: ['blk-sb'] },
+                { title: 'Sensor wires land in SB-485', text: '+ to +, − to −, shield to SH. Tug each wire. None should pull out.', show: ['in', 'dev-sensors'], focus: ['blk-sb', 'in'] },
+                { title: 'Gateway wires leave from SB-485', text: 'Have a gateway or converter? Its wires go in the same SB-485 screws: 485+ with +, 485− with −.', show: ['in', 'out', 'dev-sensors', 'dev-gw'], focus: ['blk-sb', 'out'] },
+                { title: 'Termination: IN → OUT', text: 'With a gateway on SB-485, set termination to Out: Setup → SB-485 Termination → Out.', show: ['in', 'out', 'dev-sensors', 'dev-gw'], focus: ['blk-sb', 'out'] },
+                { title: 'Not in EX-485', text: 'EX-485 is only for a C-50. Move sensor wires to SB-485.', show: ['bad', 'bad-mark', 'dev-sensors'], focus: ['blk-ex', 'bad'], wrong: 'Wrong: sensor wires on EX-485' },
+                { title: '+ and − not swapped', text: 'At every device, + goes to + and − to −. One swap stops the whole line.', show: ['swap', 'swap-mark', 'dev-sensors'], focus: ['blk-sb', 'swap'], wrong: 'Wrong: + and − swapped' },
+                { title: 'Wired right', text: 'Sensors and gateway on SB-485, termination Out, EX-485 free. Still Break? Open the article.', show: ['in', 'out', 'dev-sensors', 'dev-gw'], focus: ['in', 'out'], correct: true }
             ],
-            finish: { troubleshoot: [{ label: 'Open the Break article ↗', url: TS_COMM_ERROR_URL }, { label: 'Done', close: true }] }
+            finish: { troubleshoot: [{ label: 'Check the SmartBob end', scene: 'smartbob' }, { label: 'Open the Break article ↗', url: TS_COMM_ERROR_URL }, { label: 'Done', close: true }] }
         },
         c50: {
             title: 'C-50: Check the EX-485 Wiring',
             sub: 'The C-50 talks to the C-100 on EX-485',
             steps: [
-                { title: 'Find EX-485', text: 'On the C-100 bottom row, EX-485 (CN6) is the C-50 terminal. It sits just left of SB-485.', show: [], focus: ['blk-ex'] },
-                { title: 'Run the cable to the C-50', text: 'Land a shielded cable in EX-485 and run it to the C-50 IN terminal: + to +, − to −, shield to SH.', show: ['c50', 'dev-c50'], focus: ['blk-ex', 'c50'] },
-                { title: 'Sensors stay on SB-485', text: 'The C-50 and the sensors use different terminals. Only the C-50 goes on EX-485. Sensors stay on SB-485.', show: ['c50', 'dev-c50', 'in', 'dev-sensors'], focus: ['blk-sb', 'in'] },
-                { title: 'Power the C-50', text: 'The C-50 has its own power input (L, N). Make sure it is on before the C-100 scans for it.', show: ['c50', 'dev-c50'], focus: ['dev-c50'] }
+                { title: 'Find EX-485', text: 'EX-485 is the C-50 terminal on the C-100. It is next to SB-485.', show: [], focus: ['blk-ex'] },
+                { title: 'Run the cable', text: 'C-100 EX-485 to C-50 EX-485. + to +, − to −, shield to SH.', show: ['c50', 'dev-c50'], focus: ['blk-ex', 'c50'] },
+                { title: 'Sensors stay on SB-485', text: 'Only the C-50 goes on EX-485.', show: ['c50', 'dev-c50', 'in', 'dev-sensors'], focus: ['blk-sb', 'in'] },
+                { title: 'Power the C-50', text: 'The C-50 has its own power. Turn it on before you search for it.', show: ['c50', 'dev-c50'], focus: ['dev-c50'] }
             ],
             finish: {
                 troubleshoot: [{ label: 'Rescan on the console', flow: 'c50-rescan' }, { label: 'Done', close: true }]
             }
         },
+        smartbob: {
+            title: 'SmartBob: Check the Sensor End',
+            sub: 'C-100-SB · SmartBob board (353-0058)',
+            build: buildSmartBobSvg,
+            steps: [
+                { title: 'Find RS485', text: 'Open the SmartBob. RS485 is the terminal at the top left.', show: [], focus: ['blk-sbrs'] },
+                { title: 'Wire it', text: '+ to +, − to −, SHD to SH on the C-100 SB-485.', show: ['sbcable', 'dev-c100'], focus: ['blk-sbrs', 'sbcable'] },
+                { title: 'Give it a number', text: 'Each SmartBob needs its own number on BIN ADDRESS. Use the table in the manual.', show: [], focus: ['sbaddr'] },
+                { title: 'Match the protocol', text: 'The PROTO jumper (A or B) must match Setup → SB-485 Protocol on the C-100.', show: [], focus: ['sbproto'] },
+                { title: 'Power', text: 'Power goes on POWER at the bottom left. The POWER light comes on.', show: [], focus: ['blk-sbpwr'] }
+            ],
+            finish: {
+                troubleshoot: [{ label: 'Find sensors on the console', flow: 'find-sensors' }, { label: 'Done', close: true }]
+            }
+        },
         c50ports: {
             title: 'C-50: What Each Port Does',
             short: 'what each C-50 port does',
-            sub: 'One I/O port per sensor · 4-20 mA out + dry contact in',
+            sub: '6 card slots · 4 ports per card · 24 ports',
             build: buildC50PortsSvg,
+            inset: buildC50PlugInset,
             steps: [
-                { title: 'Meet the C-50 ports', text: 'Each port has two jobs. OUT + / OUT − send a 4-20 mA level signal. IN takes a dry contact for an external start / stop. On the console, 1 : 0 : 2 means C-50 address 1, slot 0, port 2.', show: [], focus: ['blk-p0'] },
-                { title: '4-20 mA output', text: 'Wire OUT + to the PLC input +, and OUT − to the PLC input −. The port sends the level of the sensor you pick for it in I/O Assignment.', show: ['loop', 'dev-plc'], focus: ['blk-p0', 'loop'] },
-                { title: 'Never put voltage on the 4-20 output', text: 'The C-50 output is a powered loop. It makes its own loop power. Never connect a 24 V loop supply or a powered PLC input to OUT + / OUT −. Outside voltage on these terminals can damage the C-50 board.', show: ['loop', 'dev-plc', 'pwrbad', 'dev-supply', 'supply-mark'], focus: ['pwrbad', 'dev-supply'], wrong: 'Wrong: outside voltage on the 4-20 output' },
-                { title: 'Dry contact: external start / stop', text: 'IN takes a dry contact: a switch or relay contact with no voltage of its own. Use it for an external start / stop. Never land 24 V or 120 V on IN.', show: ['dry', 'dev-switch'], focus: ['blk-p0', 'dry'] },
-                { title: 'Wired right', text: 'OUT + / OUT − go to an unpowered (passive) PLC input. No outside voltage. IN goes to a dry contact. Do the same for each port you use.', show: ['loop', 'dev-plc', 'dry', 'dev-switch'], focus: ['loop', 'dry'], correct: true }
+                { title: 'Meet the ports', text: 'Each card has 4 ports, top to bottom. Top two screws: start / stop contact. Bottom two: 4-20 mA out. 1 : 0 : 2 = C-50 1, slot 0, port 2.', show: [], focus: ['blk-p0'] },
+                { title: '4-20 mA output', text: 'Bottom two screws: + to PLC input +, − to PLC input −.', show: ['loop', 'dev-plc'], focus: ['blk-p0', 'loop'] },
+                { title: 'Never add voltage', text: 'The C-50 powers this loop itself. Outside voltage on OUT + / OUT − can damage the board. Use a passive PLC input.', show: ['loop', 'dev-plc', 'pwrbad', 'dev-supply', 'supply-mark'], focus: ['pwrbad', 'dev-supply'], wrong: 'Wrong: outside voltage on the 4-20 output' },
+                { title: 'Start / stop contact', text: 'Top two screws take a dry contact: a switch with no voltage on it. With a C-50, use these instead of the C-100 start input.', show: ['dry', 'dev-switch'], focus: ['blk-p0', 'dry'] },
+                { title: 'Wired right', text: '4-20 mA to a passive PLC input. Start / stop to a dry contact. Repeat for each port you use.', show: ['loop', 'dev-plc', 'dry', 'dev-switch'], focus: ['loop', 'dry'], correct: true }
             ],
             finish: {
                 troubleshoot: [{ label: 'Check I/O Assignment', flow: 'assign-outputs' }, { label: 'Done', close: true }]
@@ -7958,9 +8578,43 @@
                 zy = (230 - (y1 + y2) / 2) / 460 * 100;
             }
         }
-        wzPlane.style.setProperty('--zs', zs);
-        wzPlane.style.setProperty('--zx', zx + '%');
-        wzPlane.style.setProperty('--zy', zy + '%');
+        wzBase = { zs, zx, zy };
+        wzSetZoomVars();
+    }
+
+    /* Step framing (wzBase) times the viewer's own pinch / scroll zoom and pan (wzUser). */
+    let wzBase = { zs: 1, zx: 0, zy: 0 };
+    let wzUser = { z: 1, px: 0, py: 0 };
+    const WZ_ZOOM_MIN = 1, WZ_ZOOM_MAX = 4;
+
+    function wzSetZoomVars() {
+        if (!wzPlane) return;
+        const z = Math.max(WZ_ZOOM_MIN, Math.min(WZ_ZOOM_MAX, wzUser.z));
+        /* Keep panning inside the board: the further in, the further it may move. */
+        const lim = 50 * (1 - 1 / (wzBase.zs * z)) + 30;
+        wzUser.z = z;
+        wzUser.px = Math.max(-lim, Math.min(lim, wzUser.px));
+        wzUser.py = Math.max(-lim, Math.min(lim, wzUser.py));
+        wzPlane.style.setProperty('--zs', wzBase.zs * z);
+        wzPlane.style.setProperty('--zx', (wzBase.zx + wzUser.px) + '%');
+        wzPlane.style.setProperty('--zy', (wzBase.zy + wzUser.py) + '%');
+        const reset = document.getElementById('wz-view-reset');
+        if (reset) reset.classList.toggle('hidden', z === 1 && !wzUser.px && !wzUser.py);
+    }
+
+    function wzResetUserZoom() {
+        wzUser = { z: 1, px: 0, py: 0 };
+        wzSetZoomVars();
+    }
+
+    /** Move the board by a screen distance (px), in the plane's own % units at the current zoom. */
+    function wzPanBy(dxPx, dyPx) {
+        const w = (wzPlane && wzPlane.offsetWidth) || 800;
+        const h = w * 460 / 800;
+        const s = wzBase.zs * wzUser.z;
+        wzUser.px += dxPx / (w * s) * 100;
+        wzUser.py += dyPx / (h * s) * 100;
+        wzSetZoomVars();
     }
 
     function renderWiringStep() {
@@ -7973,6 +8627,8 @@
         step.show.forEach((id) => {
             const el = wzPlane.querySelector('#wz-' + id);
             if (el) el.classList.add('is-shown');
+            const w3d = wzPlane.querySelector('#wz-' + id + '-3d');
+            if (w3d) w3d.classList.add('is-shown');
         });
         step.focus.forEach((id) => {
             const el = wzPlane.querySelector('#wz-' + id);
@@ -7980,6 +8636,17 @@
         });
         wzPlane.classList.toggle('has-focus', step.focus.length > 0);
         wzApplyZoom(step);
+        let inset = document.getElementById('wz-inset');
+        if (!inset && wzStage) {
+            inset = document.createElement('div');
+            inset.id = 'wz-inset';
+            inset.className = 'wz-inset';
+            wzStage.appendChild(inset);
+        }
+        if (inset) {
+            inset.hidden = !scene.inset;
+            inset.innerHTML = scene.inset ? scene.inset(step) : '';
+        }
         /* Legend: only the wire kinds on screen in this step. */
         const kinds = {};
         wzPlane.querySelectorAll('.wz-cable.is-shown .wz-wire').forEach((w) => {
@@ -8034,6 +8701,10 @@
             startTroubleshootFlow(a.flow);
             return;
         }
+        if (a.scene) {
+            openWiringCheck(a.scene, { mode: wzOpts.mode || 'troubleshoot' });
+            return;
+        }
         if (a.next) {
             const done = wzOpts.onFinish;
             closeWiringCheck();
@@ -8043,10 +8714,49 @@
         closeWiringCheck();
     }
 
+    /* Same fit rule for every full-page guide modal: only grow when the whole card fits. */
+    const MODAL_SCALE_MAX = 1.5;
+    const MODAL_SCALE_MIN_W = 1100;
+    const MODAL_SCALE_MIN_H = 800;
+    const MODAL_PAGE_IDS = ['troubleshoot-page', 'guide-page', 'pdf-page', 'wiring-page'];
+    const modalBaseSizes = {};
+
+    function fitModalScale() {
+        const vw = window.innerWidth;
+        const vh = window.innerHeight;
+        MODAL_PAGE_IDS.forEach((id) => {
+            const page = document.getElementById(id);
+            const inner = page && page.querySelector('.troubleshoot-page__inner');
+            if (!inner) return;
+            if (!page.classList.contains('is-open') || vw < MODAL_SCALE_MIN_W || vh < MODAL_SCALE_MIN_H) {
+                inner.style.zoom = '';
+                delete modalBaseSizes[id];
+                return;
+            }
+            if (!modalBaseSizes[id]) {
+                const prevZoom = inner.style.zoom;
+                inner.style.zoom = '';
+                modalBaseSizes[id] = { w: inner.offsetWidth, h: inner.offsetHeight };
+                inner.style.zoom = prevZoom;
+            }
+            const base = modalBaseSizes[id];
+            const sWidth = (vw - 64) / (base.w || 560);
+            const sHeight = (vh - 64) / (base.h || 600);
+            let s = Math.min(sWidth, sHeight, MODAL_SCALE_MAX);
+            if (!isFinite(s) || s < 1.08) {
+                inner.style.zoom = '';
+                return;
+            }
+            inner.style.zoom = String(s);
+        });
+    }
+
     function openWiringCheck(sceneId, opts) {
         const scene = WIRING_SCENES[sceneId];
         if (!scene || !wiringPage || !wzPlane) return;
+        hideLessonToast();
         wzScene = sceneId;
+        wzUser = { z: 1, px: 0, py: 0 };
         wzIndex = 0;
         wzOpts = opts || {};
         wzPlane.innerHTML = (scene.build || buildWiringSvg)();
@@ -8058,6 +8768,7 @@
         wiringPage.scrollTop = 0;
         /* After the page is visible, so the phone zoom can measure the stage. */
         renderWiringStep();
+        requestAnimationFrame(() => fitModalScale());
     }
 
     function closeWiringCheck() {
@@ -8065,6 +8776,7 @@
         wiringPage.classList.remove('is-open');
         wiringPage.setAttribute('aria-hidden', 'true');
         wzScene = null;
+        fitModalScale();
     }
 
     (function initWiringControls() {
@@ -8086,26 +8798,83 @@
         if (b3) b3.addEventListener('click', () => { wzFlat = false; wzApplyRotation(); });
         if (bf) bf.addEventListener('click', () => { wzFlat = true; wzApplyRotation(); });
         window.addEventListener('resize', () => {
-            if (wiringPage && wiringPage.classList.contains('is-open')) renderWiringStep();
+            if (wiringPage && wiringPage.classList.contains('is-open')) {
+                renderWiringStep();
+                fitModalScale();
+            }
         });
+        const reset = document.getElementById('wz-view-reset');
+        if (reset) reset.addEventListener('click', () => wzResetUserZoom());
         if (!wzStage) return;
+        /*
+         * One finger / mouse drag turns the board. Two fingers pinch to zoom and move together to pan.
+         * Mouse: scroll wheel zooms, Shift + drag pans.
+         */
         let drag = null;
+        let pinch = null;
+        const pts = new Map();
+        const mid = () => { const a = [...pts.values()]; return { x: (a[0].x + a[1].x) / 2, y: (a[0].y + a[1].y) / 2 }; };
+        const dist = () => { const a = [...pts.values()]; return Math.hypot(a[0].x - a[1].x, a[0].y - a[1].y) || 1; };
         wzStage.addEventListener('pointerdown', (e) => {
             if (e.target.closest && e.target.closest('.wz-stage__tools')) return;
-            drag = { x: e.clientX, y: e.clientY, rx: wzRot.rx, rz: wzRot.rz };
-            wzFlat = false;
-            wzStage.classList.add('is-dragging');
+            pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
             if (wzStage.setPointerCapture) wzStage.setPointerCapture(e.pointerId);
+            if (pts.size === 2) {
+                drag = null;
+                pinch = { d: dist(), z: wzUser.z, m: mid() };
+                return;
+            }
+            if (pts.size > 2) return;
+            /* Right button or Shift: move the board around instead of turning it. */
+            const pan = e.shiftKey || e.button === 2;
+            drag = { x: e.clientX, y: e.clientY, rx: wzRot.rx, rz: wzRot.rz, pan: pan };
+            if (!pan) wzFlat = false;
+            wzStage.classList.add('is-dragging');
         });
         wzStage.addEventListener('pointermove', (e) => {
+            if (!pts.has(e.pointerId)) return;
+            pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
+            if (pinch && pts.size === 2) {
+                const m = mid();
+                wzUser.z = pinch.z * dist() / pinch.d;
+                wzPanBy(m.x - pinch.m.x, m.y - pinch.m.y);
+                pinch.m = m;
+                return;
+            }
             if (!drag) return;
+            if (drag.pan) {
+                wzPanBy(e.clientX - drag.x, e.clientY - drag.y);
+                drag.x = e.clientX;
+                drag.y = e.clientY;
+                return;
+            }
             wzRot.rz = Math.max(-40, Math.min(40, drag.rz + (e.clientX - drag.x) * 0.3));
             wzRot.rx = Math.max(0, Math.min(62, drag.rx - (e.clientY - drag.y) * 0.3));
             wzApplyRotation();
         });
-        const end = () => { drag = null; wzStage.classList.remove('is-dragging'); };
+        const end = (e) => {
+            pts.delete(e.pointerId);
+            if (pts.size < 2) pinch = null;
+            if (pts.size === 0) { drag = null; wzStage.classList.remove('is-dragging'); }
+        };
         wzStage.addEventListener('pointerup', end);
         wzStage.addEventListener('pointercancel', end);
+        wzStage.addEventListener('contextmenu', (e) => e.preventDefault());
+        document.addEventListener('keydown', (e) => {
+            if (!wiringPage || !wiringPage.classList.contains('is-open')) return;
+            const step = 30;
+            const moves = { ArrowLeft: [step, 0], ArrowRight: [-step, 0], ArrowUp: [0, step], ArrowDown: [0, -step] };
+            if (!moves[e.key]) return;
+            e.preventDefault();
+            wzPanBy(moves[e.key][0], moves[e.key][1]);
+        });
+        wzStage.addEventListener('wheel', (e) => {
+            if (!wiringPage || !wiringPage.classList.contains('is-open')) return;
+            e.preventDefault();
+            const step = e.deltaMode === 1 ? e.deltaY * 16 : e.deltaY;
+            wzUser.z *= Math.exp(-step * 0.0018);
+            wzSetZoomVars();
+        }, { passive: false });
         document.addEventListener('keydown', (e) => {
             if (e.key === 'Escape' && wiringPage && wiringPage.classList.contains('is-open')) {
                 const onClose = wzOpts.onClose;
@@ -8147,12 +8916,14 @@
         guidePage.classList.add('is-open');
         guidePage.setAttribute('aria-hidden', 'false');
         guidePage.scrollTop = 0;
+        requestAnimationFrame(() => fitModalScale());
     }
 
     function closeGuidePage() {
         if (!guidePage) return;
         guidePage.classList.remove('is-open');
         guidePage.setAttribute('aria-hidden', 'true');
+        fitModalScale();
     }
 
     /** Fresh emulator state for a guide, keeping the chosen model. */
@@ -8166,6 +8937,7 @@
     function startGuide(id) {
         const guide = guideById(id);
         if (!guide) return;
+        hideLessonToast();
         const device = selectedDevice || 'C100-SB';
         closeGuidePage();
         hideSessionOverlaysAndTutorialChrome();
@@ -8256,30 +9028,6 @@
         }
     }
 
-    /** Share the PDF file itself where the phone allows it; otherwise share or copy the link. */
-    async function sharePdf(g) {
-        const url = pdfUrl(g.file);
-        const title = 'BinMaster ' + g.title;
-        if (typeof navigator.canShare === 'function' && /^https?:$/.test(location.protocol)) {
-            try {
-                const res = await fetch(url);
-                if (res.ok) {
-                    const file = new File([await res.blob()], g.file, { type: 'application/pdf' });
-                    if (navigator.canShare({ files: [file] })) {
-                        await navigator.share({ files: [file], title });
-                        return;
-                    }
-                }
-            } catch (e) {
-                if (e && e.name === 'AbortError') return;
-            }
-        }
-        if (navigator.share) {
-            try { await navigator.share({ title, url }); return; } catch (e) { if (e && e.name === 'AbortError') return; }
-        }
-        showPdfToast((await copyPdfLink(url)) ? 'Link copied' : 'Could not share. Use Open instead.');
-    }
-
     function renderPdfList(first) {
         if (!pdfList) return;
         const guides = getPdfGuides();
@@ -8295,9 +9043,7 @@
                 '<div class="pdf-row__text"><span class="pdf-row__title">' + escapeHtmlForRecap(g.title) + '</span>' +
                 '<span class="pdf-row__meta">' + g.pages + (g.pages === 1 ? ' page' : ' pages') + '</span></div>' +
                 '<div class="pdf-row__actions">' +
-                '<a class="pdf-act pdf-act--main" href="' + escapeHtmlForRecap(pdfUrl(g.file)) + '" target="_blank" rel="noopener">Open</a>' +
-                '<button type="button" class="pdf-act" data-pdf-share="' + i + '">Share</button>' +
-                '<button type="button" class="pdf-act" data-pdf-copy="' + i + '">Copy link</button>' +
+                '<button type="button" class="pdf-act pdf-act--main" data-pdf-copy="' + i + '">Copy link</button>' +
                 '</div></div>')).join('')).join('');
     }
 
@@ -8307,12 +9053,14 @@
         pdfPage.classList.add('is-open');
         pdfPage.setAttribute('aria-hidden', 'false');
         pdfPage.scrollTop = 0;
+        requestAnimationFrame(() => fitModalScale());
     }
 
     function closePdfPage() {
         if (!pdfPage) return;
         pdfPage.classList.remove('is-open');
         pdfPage.setAttribute('aria-hidden', 'true');
+        fitModalScale();
     }
 
     /** PDF that matches the guide just finished. */
@@ -8330,10 +9078,8 @@
     if (pdfBack) pdfBack.addEventListener('click', closePdfPage);
     if (pdfList) {
         pdfList.addEventListener('click', async (e) => {
-            const share = e.target.closest && e.target.closest('[data-pdf-share]');
             const copy = e.target.closest && e.target.closest('[data-pdf-copy]');
             const guides = getPdfGuides();
-            if (share) sharePdf(guides[Number(share.getAttribute('data-pdf-share'))]);
             if (copy) {
                 const g = guides[Number(copy.getAttribute('data-pdf-copy'))];
                 showPdfToast((await copyPdfLink(pdfUrl(g.file))) ? 'Link copied' : 'Could not copy. Use Open instead.');
@@ -8344,8 +9090,8 @@
     if (tutorialGetPdf) {
         tutorialGetPdf.addEventListener('click', () => {
             const g = pdfForActiveGuide();
-            if (g) window.open(pdfUrl(g.file), '_blank', 'noopener');
-            else openPdfPage('setup');
+            if (!g) { openPdfPage('setup'); return; }
+            copyPdfLink(pdfUrl(g.file)).then((ok) => showPdfToast(ok ? 'PDF link copied' : 'Could not copy the link.'));
         });
     }
     document.addEventListener('keydown', (e) => {

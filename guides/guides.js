@@ -33,13 +33,20 @@ window.C100_GUIDES = [
   "sec": "Troubleshooting",
   "title": "Troubleshooting: every topic",
   "file": "C-100-SB-Troubleshooting.pdf",
-  "pages": 7
+  "pages": 8
  },
  {
   "id": "topic-break",
   "sec": "Troubleshooting",
   "title": "Break: sensors not talking",
   "file": "C-100-SB-Break-sensors-not-talking.pdf",
+  "pages": 1
+ },
+ {
+  "id": "topic-smartbob",
+  "sec": "Troubleshooting",
+  "title": "SmartBob not found",
+  "file": "C-100-SB-SmartBob-not-found.pdf",
   "pages": 1
  },
  {
