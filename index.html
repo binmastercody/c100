@@ -2973,6 +2973,11 @@
         .wz-wire--sh { stroke: #16a34a; stroke-dasharray: 7 5; }
         .wz-wire--bad { stroke: #ef4444; }
         .wz-wire--dry { stroke: #f97316; }
+        .wz-wire--pwrneg { stroke: #111827; }
+        .wz-wire-halo:has(+ .wz-wire--pwrneg) { stroke: #9ca3af; }
+        .wz-swatch--pwrpos { background: #dc2626; }
+        .wz-swatch--pwrneg { background: #111827; border-color: #9ca3af !important; }
+        .wz-wire--pwrpos { stroke: #dc2626; }
         .wz-jacket--bad { stroke: #fca5a5; }
 
         .wz-pin--small {
@@ -3555,6 +3560,8 @@
             <span data-kind="minus"><i class="wz-swatch wz-swatch--minus"></i>−</span>
             <span data-kind="sh"><i class="wz-swatch wz-swatch--sh"></i>Shield (SH)</span>
             <span data-kind="dry"><i class="wz-swatch wz-swatch--dry"></i>Dry contact</span>
+            <span data-kind="pwrpos"><i class="wz-swatch wz-swatch--pwrpos"></i>24 V +</span>
+            <span data-kind="pwrneg"><i class="wz-swatch wz-swatch--pwrneg"></i>24 V −</span>
         </div>
         <div class="wz-step" aria-live="polite">
             <div class="wz-step__count" id="wz-step-count"></div>
@@ -8404,6 +8411,7 @@
         s += wzC50Cable('dry', [[560, 196], [540, 196], [540, 286], [129, 286]], 129, 92, [0, 1], ['dry', 'dry']);
         s += wzC50Cable('pwrbad', [[560, 316], [532, 316], [532, 286], [129, 286]], 129, 100, [2, 3], ['minus', 'plus'], 7, true);
         s += wzCable('c50excable', [[0, 456], [166, 456]], 217, 456, 'c50ex', 0, ['plus', 'minus', 'sh']);
+        s += wzCable('c50pwrcable', [[560, 408], [520, 408], [520, 456], [440, 456]], 430, 456, 'c50pwr', 0, ['pwrneg', 'pwrpos'], [1, 2]);
         s += '</svg>';
         // Cards: plugs on populated slots, white filler plates on empty slots
         s += wzC50WireEnds3d('loop', [2, 3], ['minus', 'plus'], 0);
@@ -8426,6 +8434,7 @@
         s += wzDevice3d('plc', 560, 30, 225, 'PLC analog input', ['+', '−'], [625, 665], '<text class="wz-dev-tag" x="735" y="58">passive</text>');
         s += wzDevice3d('switch', 560, 150, 225, 'Start / stop contact', [], [], sw);
         s += wzDevice3d('supply', 560, 270, 225, '24 V loop supply', ['+', '−'], [625, 665], '', true);
+        s += wzDevice3d('24v', 560, 362, 225, '24 VDC power supply', ['−', '+'], [625, 665]);
         s += wzBadge('supply-mark', 772, 278, 30);
         return wzEnclosure3d(20, 10, 472, 440) + s;
     }
@@ -8548,7 +8557,20 @@
                 { title: 'Find EX-485', text: 'EX-485 is the C-50 terminal on the C-100. It is next to SB-485.', show: [], focus: ['blk-ex'] },
                 { title: 'Run the cable', text: 'C-100 EX-485 to C-50 EX-485. + to +, − to −, shield to SH.', show: ['c50', 'dev-c50'], focus: ['blk-ex', 'c50'] },
                 { title: 'Sensors stay on SB-485', text: 'Only the C-50 goes on EX-485.', show: ['c50', 'dev-c50', 'in', 'dev-sensors'], focus: ['blk-sb', 'in'] },
-                { title: 'Power the C-50', text: 'The C-50 has its own power. Turn it on before you search for it.', show: ['c50', 'dev-c50'], focus: ['dev-c50'] }
+                { title: 'Power the C-50', text: 'Connect it to power.', show: ['c50', 'dev-c50'], focus: ['dev-c50'] }
+            ],
+            finish: {
+                troubleshoot: [{ label: 'Next: the C-50 end', scene: 'c50end' }, { label: 'Rescan on the console', flow: 'c50-rescan' }, { label: 'Done', close: true }]
+            }
+        },
+        c50end: {
+            title: 'C-50: Check the C-50 End',
+            sub: 'Bottom cover off · EX-485 and 24 VDC',
+            build: buildC50PortsSvg,
+            lift: 7,
+            steps: [
+                { title: 'EX-485 lands here', text: 'Take the bottom cover off. C-100 EX-485 to C-50 EX-485: + to +, − to −, shield to SH.', show: ['c50excable'], focus: ['blk-c50ex', 'c50excable'] },
+                { title: 'Connect it to power', text: '24 VDC goes on the terminal at the bottom right: + to +, − to −.', show: ['c50excable', 'c50pwrcable', 'dev-24v'], focus: ['blk-c50pwr', 'c50pwrcable'] }
             ],
             finish: {
                 troubleshoot: [{ label: 'Rescan on the console', flow: 'c50-rescan' }, { label: 'Done', close: true }]
@@ -8734,7 +8756,7 @@
         /* Legend: only the wire kinds on screen in this step. */
         const kinds = {};
         wzPlane.querySelectorAll('.wz-cable.is-shown .wz-wire').forEach((w) => {
-            ['plus', 'minus', 'sh', 'dry'].forEach((k) => { if (w.classList.contains('wz-wire--' + k)) kinds[k] = true; });
+            ['plus', 'minus', 'sh', 'dry', 'pwrpos', 'pwrneg'].forEach((k) => { if (w.classList.contains('wz-wire--' + k)) kinds[k] = true; });
         });
         const legend = document.getElementById('wz-legend');
         if (legend) {
