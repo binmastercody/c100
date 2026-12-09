@@ -2665,12 +2665,54 @@
         }
 
         .wz-inset[hidden] { display: none; }
-        .wz-inset__svg { display: block; width: 100%; height: auto; overflow: visible; }
-        .wz-inset__svg text { font-family: 'DM Sans', Arial, sans-serif; text-anchor: middle; }
-        .wz-inset__title { fill: #312e81; font-size: 13px; font-weight: 700; }
-        .wz-inset__pin { fill: #f9fafb; font-size: 12px; font-weight: 700; }
-        .wz-inset__note { fill: #5b21b6; font-size: 11.5px; font-weight: 700; }
-        .wz-inset__hint { fill: #6b7280; font-size: 11px; }
+        .wz-inset__title { font: 700 12px 'DM Sans', Arial, sans-serif; color: #312e81; text-align: center; padding: 2px 0 0; }
+        .wz-mini-stage { position: relative; height: 0; padding-bottom: 60%; perspective: 900px; perspective-origin: 50% 30%; overflow: hidden; }
+        .wz-mini-plane {
+            position: absolute;
+            left: 2%;
+            top: 4%;
+            width: 96%;
+            aspect-ratio: 800 / 460;
+            transform: rotateX(18deg);
+            transform-style: preserve-3d;
+        }
+        .wz-mini-svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+        .wz-mini-svg text { font-family: 'DM Sans', Arial, sans-serif; }
+        .wz-mini-pinname { fill: #ffffff; font-size: 38px; font-weight: 700; text-anchor: end; }
+        .wz-mini-pair { fill: #fde68a; font-size: 30px; font-weight: 700; text-anchor: end; }
+        .wz-mini-wires {
+            position: absolute;
+            inset: 0;
+            transform: translateZ(calc(var(--wz-top) * var(--u)));
+            pointer-events: none;
+        }
+        .wz-mini-wires .wz-wire { stroke-width: 18; }
+        .wz-mini-wires .wz-wire-halo { stroke-width: 28; }
+        .wz-mini-wires .wz-cable--wrong .wz-wire-halo { stroke-width: 40; }
+        .wz-mini-wires .wz-wire--sh { stroke-dasharray: 26 16; }
+        .wz-mini-wires .wz-pulse { stroke-width: 12; stroke-dasharray: 4 46; }
+        .wz-mini-tag {
+            position: absolute;
+            right: 1%;
+            margin-top: calc(-46 * var(--u));
+            font: 700 calc(28 * var(--u)) / 1 'DM Sans', Arial, sans-serif;
+            color: #ecfdf5;
+            transform: translateZ(calc(40 * var(--u)));
+        }
+        .wz-ex-tag { right: auto; color: #312e81; font-size: calc(13 * var(--u)); margin-top: 0; transform: none; white-space: nowrap; }
+        .wz-vwire--wrong .wz-face { box-shadow: 0 0 0 calc(3 * var(--u)) #dc2626; }
+        .wz-packet {
+            position: absolute;
+            border-radius: 50%;
+            background: #fde047;
+            box-shadow: 0 0 calc(10 * var(--u)) #facc15;
+            animation: wz-packet-fall 1.2s linear infinite;
+        }
+        @keyframes wz-packet-fall {
+            from { transform: translateZ(calc(var(--zs) * var(--u))); opacity: 0; }
+            15% { opacity: 1; }
+            to { transform: translateZ(calc(var(--ze) * var(--u))); opacity: 1; }
+        }
 
         @media (max-width: 600px) {
             .wz-inset { width: 50%; left: 6px; bottom: 26px; }
@@ -2798,6 +2840,19 @@
             box-shadow: 0 0 0 calc(3 * var(--u)) #fbbf24, 0 0 calc(16 * var(--u)) rgba(251, 191, 36, 0.85);
         }
 
+        /* Terminal blocks: no ring on the board (it would sit over the wires going in); the raised top glows instead. */
+        .wz-blk.is-focus > .wz-ring3d { display: none; }
+
+        .wz-blk.is-focus > .wz-face--top {
+            box-shadow: 0 0 0 calc(4 * var(--u)) #fbbf24, 0 0 calc(22 * var(--u)) calc(4 * var(--u)) rgba(251, 191, 36, 0.9);
+            animation: wz-top-glow 1.4s ease-in-out infinite;
+        }
+
+        @keyframes wz-top-glow {
+            0%, 100% { filter: brightness(1.15); }
+            50% { filter: brightness(1); }
+        }
+
         @keyframes wz-ring3d-pulse {
             0%, 100% { opacity: 1; }
             50% { opacity: 0.35; }
@@ -2903,13 +2958,13 @@
         .wz-wire-halo {
             fill: none;
             stroke: #0f172a;
-            stroke-width: 7.5;
+            stroke-width: 9.5;
             stroke-linecap: round;
         }
 
         .wz-wire {
             fill: none;
-            stroke-width: 4.5;
+            stroke-width: 6;
             stroke-linecap: round;
         }
 
@@ -8177,7 +8232,11 @@
     const WZ_C50_PLUG_W = 34, WZ_C50_PLUG_D = 44, WZ_C50_PIN_PITCH = 10;
     const WZ_C50_PIN_NAMES = ['IN', 'IN', 'OUT −', 'OUT +'];
     /* No horizontal blocks on the C-50 view (EX-485 / 24 VDC are under the cover). */
-    const WZ_C50_BLOCKS = [];
+    /* Bottom strip with the cover off (PCB 353-0086-E): EX-485 and 24 VDC terminal blocks. */
+    const WZ_C50_BLOCKS = [
+        { id: 'c50ex', x0: 190, y: 368, pitch: 18, pins: ['+', '−', 'SH'], label: 'EX-485', cn: '' },
+        { id: 'c50pwr', x0: 378, y: 368, pitch: 18, pins: ['⏚', '−', '+'], label: '24 VDC', cn: '' }
+    ];
 
     function wzC50PlugBox(slot, port) {
         return { x: WZ_C50_COL_X[slot] - WZ_C50_PLUG_W / 2, y: WZ_C50_ROW_Y[port] - WZ_C50_PLUG_D / 2, w: WZ_C50_PLUG_W, d: WZ_C50_PLUG_D };
@@ -8226,74 +8285,87 @@
     }
 
     /**
-     * 3D wire ends for a cable into slot 0 / port 0: each conductor rises beside the plug and bends over into
-     * its hole on the plug's top face (the real wire entry is on top). Shown and hidden with the cable.
+     * 3D wire ends for a cable into slot 0 / port 0. The real wire entry is on the plug's TOP: each conductor
+     * comes up beside the plug, runs across the top face and drops into its hole. Shown and hidden with the cable.
      */
     function wzC50WireEnds3d(id, pins, kinds, side, wrong) {
         const b = wzC50PlugBox(0, 0);
         const plugH = 20;
-        const holeX = b.x + b.w - 9;
-        const riseX = b.x + b.w + 3 + side;
+        const holeX = b.x + b.w - 9;           // hole column on the right part of the top face
+        const riseX = b.x + b.w + 2 + side;    // just outside the plug
         let s = '<div class="wz-opt wz-w3dset' + (wrong ? ' wz-w3dset--wrong' : '') + '" id="wz-' + id + '-3d">';
         pins.forEach((pin, i) => {
             const py = wzC50PinY(0, 0, pin);
             const cls = 'wz-w3d wz-w3d--' + kinds[i];
-            s += wzBox({ cls: cls, x: riseX, y: py - 2, w: 4, d: 4, h: plugH + 6 });
-            s += wzBox({ cls: cls, x: holeX - 2, y: py - 2, w: riseX + 4 - (holeX - 2), d: 4, h: 3, z0: plugH + 3 });
-            s += wzBox({ cls: cls, x: holeX - 2, y: py - 2, w: 4, d: 4, h: 6, z0: plugH - 2 });
+            // up the side of the plug
+            s += wzBox({ cls: cls, x: riseX, y: py - 2.5, w: 5, d: 5, h: plugH + 8 });
+            // across the top
+            s += wzBox({ cls: cls, x: holeX - 2.5, y: py - 2.5, w: riseX + 5 - (holeX - 2.5), d: 5, h: 4, z0: plugH + 4 });
+            // down into the hole
+            s += wzBox({ cls: cls, x: holeX - 2.5, y: py - 2.5, w: 5, d: 5, h: 10, z0: plugH - 2 });
         });
         return s + '</div>';
     }
 
-    /** Cable into slot 0 / port 0: jacket along `route` to (jx, jy), conductors into the given pins. */
-    function wzC50Cable(id, route, jx, jy, pins, kinds, dy, wrong) {
+    /** Cable into slot 0 / port 0: jacket along `route` to (jx, jy); conductors run to the foot of each riser. */
+    function wzC50Cable(id, route, jx, jy, pins, kinds, side, wrong) {
         let s = '<g class="wz-opt wz-cable' + (wrong ? ' wz-cable--wrong' : '') + '" id="wz-' + id + '">' + wzJacket(route.concat([[jx, jy]]));
         const b = wzC50PlugBox(0, 0);
         kinds.forEach((kind, i) => {
-            s += wzConductorTo(jx - 3 + i * 6, jy, b.x + b.w, wzC50PinY(0, 0, pins[i]) + (dy || 0), kind);
+            s += wzConductorTo(jx - 3 + i * 6, jy, b.x + b.w + 4.5 + (side || 0), wzC50PinY(0, 0, pins[i]), kind);
         });
         return s + '</g>';
     }
 
     /**
-     * Close-up of slot 0 / port 0, seen from the side: the four wire holes are in the plug's TOP,
-     * pins IN, IN, OUT −, OUT + (I/O PORT legend). Wires drop into the holes. Follows the step's cables.
+     * Close-up of slot 0 / port 0, seen from the top like the real C-50 (and the first green C-50 view):
+     * a green board with the plug standing on it, pins top to bottom IN, IN, OUT −, OUT + (cover legend),
+     * screws on the left, wire holes on the right of the plug's top. Wires come in from the side and end
+     * in the holes (drawn at the plug's top height), with data flowing. Follows the step's cables.
      */
     function buildC50PlugInset(step) {
         const shown = (id) => step.show.indexOf(id) >= 0;
-        const focus = (id) => step.focus.indexOf(id) >= 0;
-        const X = [62, 104, 146, 188];
-        let s = '<svg class="wz-inset__svg" viewBox="0 0 250 210" aria-label="Port 0 close up: wires go into the holes on top of the plug">';
-        s += '<text class="wz-inset__title" x="125" y="16">Port 0 close up</text>';
-        // wires coming down into the top holes (drawn first so the plug front covers their ends)
-        const wire = (id, x, kind, wrong, dx) => {
-            const d = 'M' + (x + dx) + ' 24 C' + (x + dx) + ' 52 ' + x + ' 56 ' + x + ' 88';
-            return '<g class="wz-cable is-shown' + (focus(id) ? ' is-focus' : '') + (wrong ? ' wz-cable--wrong' : '') + '">' +
-                '<path class="wz-wire-halo" d="' + d + '"/><path class="wz-wire wz-wire--' + kind + '" d="' + d + '"/><path class="wz-pulse" d="' + d + '"/></g>';
-        };
-        if (shown('dry')) s += wire('dry', X[0], 'dry', false, -6) + wire('dry', X[1], 'dry', false, -2);
-        if (shown('loop')) s += wire('loop', X[2], 'minus', false, 2) + wire('loop', X[3], 'plus', false, 6);
-        if (shown('pwrbad')) s += wire('pwrbad', X[2] - 9, 'minus', true, -14) + wire('pwrbad', X[3] - 9, 'plus', true, -14);
-        // plug: top face with screws (back) and holes (front), then the front face
-        s += '<path d="M34 72 L216 72 L228 90 L46 90 Z" fill="#2b2f36" stroke="#0b0d10" stroke-width="1.5"/>';
-        X.forEach((x) => {
-            s += '<circle cx="' + (x - 4) + '" cy="78" r="4.5" fill="#d1d5db" stroke="#4b5563"/>';
-            s += '<ellipse cx="' + (x + 2) + '" cy="87" rx="7" ry="3.2" fill="#000" stroke="#6b7280"/>';
+        const ROWS = [88, 178, 268, 358];          // pin rows, top to bottom
+        const BX = 300, BY = 40, BW = 170, BD = 380, BH = 34;
+        const HX = BX + 128;                       // hole column (right part of the top)
+        const SX = BX + 46;                        // screw column (left part of the top)
+        let top = '';
+        ROWS.forEach((y) => {
+            const cy = y - BY;
+            top += '<span class="wz-screw" style="left:' + wzU(SX - BX - 26) + ';top:' + wzU(cy - 26) + ';width:' + wzU(52) + ';height:' + wzU(52) + '"></span>';
+            top += '<span class="wz-tophole" style="left:' + wzU(HX - BX - 26) + ';top:' + wzU(cy - 20) + ';width:' + wzU(52) + ';height:' + wzU(40) + '"></span>';
         });
-        s += '<rect x="46" y="90" width="182" height="52" rx="3" fill="#1b1e23" stroke="#0b0d10" stroke-width="1.5"/>';
-        s += '<line x1="125" y1="94" x2="125" y2="138" stroke="#4b5563" stroke-width="2"/>';
+        top += '<span class="wz-pairline" style="top:' + wzU((ROWS[1] + ROWS[2]) / 2 - BY) + ';height:' + wzU(5) + '"></span>';
+        // board print: pin names left of the plug, pair brackets further left
+        let board = '<svg class="wz-mini-svg" viewBox="0 0 800 460" preserveAspectRatio="none" aria-hidden="true">';
+        board += '<rect x="6" y="6" width="788" height="448" rx="18" fill="#1f4d3a" stroke="#14532d" stroke-width="6"/>';
         ['IN', 'IN', 'OUT −', 'OUT +'].forEach((n, i) => {
-            s += '<text class="wz-inset__pin" x="' + (X[i] + 6) + '" y="122">' + n + '</text>';
+            board += '<text class="wz-mini-pinname" x="284" y="' + (ROWS[i] + 14) + '">' + n + '</text>';
         });
-        // what each pair is for
-        s += '<path d="M52 152 v6 h66 v-6" fill="none" stroke="#6d28d9" stroke-width="1.5"/>';
-        s += '<path d="M134 152 v6 h66 v-6" fill="none" stroke="#6d28d9" stroke-width="1.5"/>';
-        s += '<text class="wz-inset__note" x="85" y="174">start / stop</text><text class="wz-inset__note" x="167" y="174">4-20 mA out</text>';
-        s += '<text class="wz-inset__hint" x="125" y="198">Wires go in the holes on top</text>';
-        if (shown('pwrbad')) {
-            s += '<g transform="translate(206 36)"><circle r="11" fill="#dc2626" stroke="#fff" stroke-width="2.5"/><path d="M-5 -5 L5 5 M5 -5 L-5 5" stroke="#fff" stroke-width="3" stroke-linecap="round"/></g>';
-        }
-        return s + '</svg>';
+        board += '<path d="M150 62 h-14 v142 h14" fill="none" stroke="#fde68a" stroke-width="6"/>';
+        board += '<path d="M150 242 h-14 v142 h14" fill="none" stroke="#fde68a" stroke-width="6"/>';
+        board += '<text class="wz-mini-pair" x="118" y="128">start /</text><text class="wz-mini-pair" x="118" y="166">stop</text>';
+        board += '<text class="wz-mini-pair" x="118" y="308">4-20</text><text class="wz-mini-pair" x="118" y="346">mA out</text>';
+        board += '</svg>';
+        // wires at the plug's top height: in from the right, ending in the holes
+        let wires = '<svg class="wz-mini-svg" viewBox="0 0 800 460" preserveAspectRatio="none" aria-hidden="true">';
+        const wire = (y, kind, wrong, yOff) => {
+            const d = 'M800 ' + (y + yOff) + ' C640 ' + (y + yOff) + ' ' + (HX + 90) + ' ' + y + ' ' + HX + ' ' + y;
+            return '<g class="wz-cable is-shown' + (wrong ? ' wz-cable--wrong' : '') + '"><path class="wz-wire-halo" d="' + d + '"/><path class="wz-wire wz-wire--' + kind + '" d="' + d + '"/><path class="wz-pulse" d="' + d + '"/></g>';
+        };
+        if (shown('dry')) wires += wire(ROWS[0], 'dry', false, 34) + wire(ROWS[1], 'dry', false, -34);
+        if (shown('loop')) wires += wire(ROWS[2], 'minus', false, 34) + wire(ROWS[3], 'plus', false, -34);
+        if (shown('pwrbad')) wires += wire(ROWS[2] + 14, 'minus', true, 70) + wire(ROWS[3] + 14, 'plus', true, 40);
+        wires += '</svg>';
+        let s = '<div class="wz-inset__title">Port 0 close up</div>';
+        s += '<div class="wz-mini-stage"><div class="wz-mini-plane">' + board;
+        s += wzBox({ cls: 'wz-blk wz-plug wz-mini-plug', x: BX, y: BY, w: BW, d: BD, h: BH, top: top, flat: '<div class="wz-flat wz-shadow"></div>' });
+        s += '<div class="wz-mini-wires" style="--wz-top:' + (BH + 2) + '">' + wires + '</div>';
+        if (shown('dry')) s += '<div class="wz-mini-tag" style="top:' + (ROWS[0] / 4.6) + '%">to contact</div>';
+        if (shown('loop')) s += '<div class="wz-mini-tag" style="top:' + (ROWS[2] / 4.6) + '%">to PLC</div>';
+        if (shown('pwrbad')) s += wzBadge('inset-bad', 700, 420, 60);
+        s += '</div></div>';
+        return s;
     }
 
     function buildC50PortsSvg() {
@@ -8312,12 +8384,31 @@
         [[38, 26], [474, 26], [38, 284], [474, 284]].forEach(([x, y]) => {
             s += '<circle cx="' + x + '" cy="' + y + '" r="7" fill="#9ca3af" stroke="#6b7280" stroke-width="1.5"/>';
         });
+        // Bottom strip, cover off: board with address switch, TERM jumper, RX/TX lights, RESET
+        s += '<rect x="20" y="302" width="472" height="148" rx="8" fill="#d9dcd6" stroke="#9ca3af" stroke-width="2"/>';
+        s += '<rect x="34" y="306" width="444" height="140" rx="5" fill="#1f4d3a" stroke="#14532d" stroke-width="2"/>';
+        WZ_C50_COL_X.forEach((x, slot) => { s += '<text class="wz-slotno" x="' + x + '" y="326">' + slot + '</text>'; });
+        s += '<text class="wz-board-tag" x="42" y="344">COVER OFF</text>';
+        s += '<rect x="72" y="380" width="34" height="26" rx="3" fill="#e5e7eb" stroke="#4b5563"/>';
+        [78, 87, 96].forEach((x) => { s += '<rect x="' + x + '" y="384" width="6" height="11" fill="#1d4ed8"/>'; });
+        s += '<text class="wz-board-tag wz-board-tag--mid" x="89" y="422">ADDRESS</text>';
+        s += '<rect x="150" y="380" width="16" height="34" rx="2" fill="#111827"/><rect x="152" y="383" width="12" height="13" rx="1" fill="#facc15"/>';
+        s += '<text class="wz-board-tag" x="170" y="390">IN</text><text class="wz-board-tag" x="170" y="410">OUT</text>';
+        s += '<text class="wz-board-tag wz-board-tag--mid" x="158" y="428">TERM</text>';
+        s += '<circle cx="300" cy="404" r="5" fill="#ef4444"/><circle cx="322" cy="404" r="5" fill="#ef4444"/>';
+        s += '<text class="wz-board-tag wz-board-tag--mid" x="311" y="424">RX  TX</text>';
+        s += '<circle cx="350" cy="392" r="9" fill="#111827" stroke="#9ca3af" stroke-width="2"/>';
+        s += '<text class="wz-board-tag wz-board-tag--mid" x="350" y="418">RESET</text>';
         // Cables: out of the gap right of slot 0, down to the bottom edge, out to the devices on the right.
         s += wzC50Cable('loop', [[560, 76], [548, 76], [548, 294], [124, 294]], 124, 92, [2, 3], ['minus', 'plus']);
         s += wzC50Cable('dry', [[560, 196], [540, 196], [540, 286], [129, 286]], 129, 92, [0, 1], ['dry', 'dry']);
-        s += wzC50Cable('pwrbad', [[560, 316], [532, 316], [532, 286], [129, 286]], 129, 100, [2, 3], ['minus', 'plus'], 2, true);
+        s += wzC50Cable('pwrbad', [[560, 316], [532, 316], [532, 286], [129, 286]], 129, 100, [2, 3], ['minus', 'plus'], 7, true);
+        s += wzCable('c50excable', [[0, 456], [166, 456]], 217, 456, 'c50ex', 0, ['plus', 'minus', 'sh']);
         s += '</svg>';
         // Cards: plugs on populated slots, white filler plates on empty slots
+        s += wzC50WireEnds3d('loop', [2, 3], ['minus', 'plus'], 0);
+        s += wzC50WireEnds3d('dry', [0, 1], ['dry', 'dry'], 0);
+        s += wzC50WireEnds3d('pwrbad', [2, 3], ['minus', 'plus'], 7, true);
         WZ_C50_COL_X.forEach((x, slot) => {
             if (WZ_C50_CARDS.indexOf(slot) >= 0) {
                 for (let p = 0; p < 4; p++) s += wzC50Plug3d(slot, p);
@@ -8325,23 +8416,9 @@
                 s += wzBox({ cls: 'wz-filler', x: x - 19, y: 30, w: 38, d: 254, h: 6, top: '' });
             }
         });
-        // Bottom cover (raised lid) with slot labels, logo text and the I/O PORT legend
-        let cover = '<svg class="wz-facesvg" viewBox="20 302 472 148" preserveAspectRatio="none" aria-hidden="true">';
-        cover += '<rect x="40" y="312" width="432" height="128" rx="4" fill="#1f2937" stroke="#b91c1c" stroke-width="1.5"/>';
-        WZ_C50_COL_X.forEach((x, slot) => {
-            cover += '<rect x="' + (x - 17) + '" y="318" width="34" height="30" rx="4" fill="#ffffff"/>';
-            cover += '<text class="wz-label-dark" x="' + x + '" y="330">Slot</text><text class="wz-label-dark wz-label-dark--big" x="' + x + '" y="345">' + slot + '</text>';
-        });
-        cover += '<text class="wz-cover-logo" x="200" y="388">BINMASTER</text>';
-        cover += '<text class="wz-cover-sub" x="200" y="406">SmartBob Expansion Console · Model C-50</text>';
-        cover += '<text class="wz-cover-note" x="200" y="428">EX-485 and 24 VDC are under this cover</text>';
-        cover += '<text class="wz-cover-legend" x="392" y="360">I/O PORT</text>';
-        WZ_C50_PIN_NAMES.forEach((n, i) => {
-            cover += '<rect x="384" y="' + (366 + i * 14) + '" width="14" height="11" rx="1" fill="#e5e7eb" stroke="#9ca3af"/>';
-            cover += '<text class="wz-cover-legend" x="404" y="' + (375 + i * 14) + '" style="text-anchor:start">' + n + '</text>';
-        });
-        cover += '</svg>';
-        s += wzBox({ cls: 'wz-cover', x: 20, y: 302, w: 472, d: 148, h: 10, top: cover, flat: '<div class="wz-flat wz-shadow"></div>' });
+        // Bottom strip blocks (cover off)
+        WZ_C50_BLOCKS.forEach((b) => { s += wzBlock3d(b); });
+        s += '<div class="wz-opt wz-mini-tag wz-ex-tag" id="wz-c50extag" data-bb="0 420 200 40" style="left:0;top:' + (436 / 4.6) + '%">from C-100 EX-485</div>';
         // Devices in a column on the right
         const sw = '<path d="M606 196 H630 M630 196 L656 182 M662 196 H686" stroke="#312e81" stroke-width="3" stroke-linecap="round" fill="none"/>' +
             '<circle cx="630" cy="196" r="3.5" fill="#312e81"/><circle cx="662" cy="196" r="3.5" fill="#312e81"/>' +
@@ -8498,7 +8575,9 @@
             sub: '6 card slots · 4 ports per card · 24 ports',
             build: buildC50PortsSvg,
             inset: buildC50PlugInset,
+            lift: 7,
             steps: [
+                { title: 'Under the bottom cover', text: 'Take the bottom cover off. The cable from the C-100 EX-485 lands on EX-485 here: + to +, − to −, shield to SH. Power is 24 VDC, bottom right.', show: ['c50excable'], focus: ['blk-c50ex', 'c50excable'], noInset: true },
                 { title: 'Meet the ports', text: 'Each card has 4 ports, top to bottom. Top two screws: start / stop contact. Bottom two: 4-20 mA out. 1 : 0 : 2 = C-50 1, slot 0, port 2.', show: [], focus: ['blk-p0'] },
                 { title: '4-20 mA output', text: 'Bottom two screws: + to PLC input +, − to PLC input −.', show: ['loop', 'dev-plc'], focus: ['blk-p0', 'loop'] },
                 { title: 'Never add voltage', text: 'The C-50 powers this loop itself. Outside voltage on OUT + / OUT − can damage the board. Use a passive PLC input.', show: ['loop', 'dev-plc', 'pwrbad', 'dev-supply', 'supply-mark'], focus: ['pwrbad', 'dev-supply'], wrong: 'Wrong: outside voltage on the 4-20 output' },
@@ -8578,7 +8657,9 @@
                 zy = (230 - (y1 + y2) / 2) / 460 * 100;
             }
         }
-        wzBase = { zs, zx, zy };
+        /* Some boards sit low in the stage; a scene can lift its drawing a little (% of plane height). */
+        const sceneLift = (WIRING_SCENES[wzScene] && WIRING_SCENES[wzScene].lift) || 0;
+        wzBase = { zs, zx, zy: zy - sceneLift };
         wzSetZoomVars();
     }
 
@@ -8644,8 +8725,11 @@
             wzStage.appendChild(inset);
         }
         if (inset) {
-            inset.hidden = !scene.inset;
-            inset.innerHTML = scene.inset ? scene.inset(step) : '';
+            const useInset = !!scene.inset && !step.noInset;
+            inset.hidden = !useInset;
+            inset.innerHTML = useInset ? scene.inset(step) : '';
+            const mini = inset.querySelector('.wz-mini-plane');
+            if (mini) mini.style.setProperty('--u', (mini.offsetWidth / 800) + 'px');
         }
         /* Legend: only the wire kinds on screen in this step. */
         const kinds = {};
