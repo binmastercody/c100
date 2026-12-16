@@ -10531,6 +10531,19 @@
         }
     });
 
+
+    // Direct links (used by the Cool Tools assistant on support.binmaster.com):
+    //   index.html#walk=<id>&device=C100-SB|C100-R   (a setup guide or troubleshooting topic id)
+    //   Guide ids are listed in walkthroughs.json.
+    function openWalkFromHash() {
+        const p = new URLSearchParams(location.hash.slice(1));
+        const id = p.get('walk');
+        if (!id || (!guideById(id) && !tsTopicById(id))) return;
+        selectDevice(p.get('device') === 'C100-R' ? 'C100-R' : 'C100-SB');
+        setTimeout(() => (guideById(id) ? startGuide(id) : selectTroubleshootTopic(id)), 60);
+    }
+    window.addEventListener('hashchange', openWalkFromHash);
+    if (document.readyState === 'complete') openWalkFromHash(); else window.addEventListener('load', openWalkFromHash);
 </script>
 
 </body>

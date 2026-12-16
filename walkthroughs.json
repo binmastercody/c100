@@ -1,0 +1,55 @@
+{
+  "guide": "C100 Display Setup Guide",
+  "link": "index.html#walk={id}&device={device}",
+  "devices": [
+    "C100-SB",
+    "C100-R"
+  ],
+  "walkthroughs": [
+    {
+      "id": "quick-start",
+      "title": "Quick Start",
+      "kind": "setup"
+    },
+    {
+      "id": "add-c50",
+      "title": "Add a C-50",
+      "kind": "setup"
+    },
+    {
+      "id": "assign-outputs",
+      "title": "Change C-50 Ports",
+      "kind": "setup"
+    },
+    {
+      "id": "break",
+      "title": "Break — Communications Error (3D wiring check)",
+      "kind": "troubleshooting"
+    },
+    {
+      "id": "smartbob-not-found",
+      "title": "SmartBob Not Found (3D wiring check)",
+      "kind": "troubleshooting"
+    },
+    {
+      "id": "c50-not-found",
+      "title": "C-50 Not Found (3D wiring check)",
+      "kind": "troubleshooting"
+    },
+    {
+      "id": "c50-output",
+      "title": "No 4-20 mA from the C-50 (3D wiring check)",
+      "kind": "troubleshooting"
+    },
+    {
+      "id": "wrong-output",
+      "title": "PLC Shows the Wrong Bin",
+      "kind": "troubleshooting"
+    },
+    {
+      "id": "silo-dimensions",
+      "title": "Silo Reading Incorrectly",
+      "kind": "troubleshooting"
+    }
+  ]
+}
