@@ -3495,8 +3495,6 @@
         #wzView .wz-legend[hidden] { display: none; }
 
         /* what to press */
-        .sh-ripple { position: fixed; z-index: 10020; width: 44px; height: 44px; margin: -22px 0 0 -22px; border-radius: 50%; background: rgba(192, 42, 42, .35); pointer-events: none; animation: sh-tap .45s ease-out forwards; }
-        @keyframes sh-tap { from { transform: scale(.3); } to { transform: scale(1.25); opacity: 0; } }
 
         /* ---------- the words ---------- */
         #shSide { position: relative; z-index: 4; background: var(--sh-bg); min-width: 0; min-height: 0; display: flex; flex-direction: column; }
@@ -3543,13 +3541,11 @@
         .sh-swipe { display: none; }
         @media (hover: none) { .sh-swipe { display: inline; } }
         #shCard { overflow: hidden; }
-        .sh-from-right { animation: sh-from-right .28s cubic-bezier(.2, .8, .3, 1); }
-        .sh-from-left { animation: sh-from-left .28s cubic-bezier(.2, .8, .3, 1); }
-        .sh-nudge-left { animation: sh-nudge .25s ease; --n: -16px; }
-        .sh-nudge-right { animation: sh-nudge .25s ease; --n: 16px; }
-        @keyframes sh-from-right { from { transform: translateX(70%); opacity: 0; } }
-        @keyframes sh-from-left { from { transform: translateX(-70%); opacity: 0; } }
-        @keyframes sh-nudge { 50% { transform: translateX(var(--n)); } }
+        /* while a card slides: pictures of the old card and the old display */
+        #shCardBody, body.shell #emulator-console-scaled { position: relative; }
+        .sh-ghost { position: absolute !important; margin: 0 !important; pointer-events: none; }
+        .sh-ghost-console { z-index: 5; box-shadow: none !important; }
+        .sh-sliding #shSlide, .sh-sliding .sh-ghost { will-change: transform, opacity; }
         body.shell.at-card #shell { touch-action: pan-y; overscroll-behavior-x: none; }
 
 
@@ -3622,7 +3618,7 @@
             .sh-scroll { padding-top: 10px; }
             #shCard { flex: none; height: 236px; }
             #shFree { flex: none; height: 150px; }
-            #shCardBody { padding: 2px 3px 0; }
+            #shCardBody { margin: 0 -20px; padding: 2px 20px 0; }
             #shStepTitle { font-size: 22px; margin-bottom: 4px; }
             #shStepText { font-size: 15px; line-height: 1.4; }
             #shStepText p { margin-bottom: 4px; }
@@ -3663,7 +3659,6 @@
             .sh-done #shExtras { grid-column: 1 / -1; }
             .sh-actions { min-height: 50px; padding-top: 6px; }
         }
-        @media (prefers-reduced-motion: reduce) { #shell .sh-from-right, #shell .sh-from-left, #shell .sh-nudge-left, #shell .sh-nudge-right { animation: none; } }
 
         /* tools/guide-pdf/build-c100-guides.mjs photographs the console or the 3D view alone */
         body.shot #shBar, body.shot #shSide { display: none !important; }
@@ -6231,8 +6226,8 @@
             }
         }
         
-        // Update the display
-        renderScreen();
+        // Update the display (a swipe runs straight through the scan and shows only the result)
+        if (!shAhead) renderScreen();
     }
     
     // Function to simulate checking if a sensor address exists
@@ -7201,6 +7196,7 @@
     }
 
     function positionTutorialPointer(target) {
+        if (document.body.classList.contains('shell')) return;   // the slideshow marks the key itself with a red ring
         if (!tutorialPointer || !tutorialPointerCircle || !target) return;
         const rect = target.getBoundingClientRect();
         const centerX = rect.left + rect.width / 2;
@@ -10782,12 +10778,79 @@
     /*
      * One home list ("What do you need?"), then every guide or troubleshooting topic is one slideshow:
      * its 3D wiring cards first (if any), then the console steps. Swipe left / Next / → goes forward and
-     * does that step's key press on the console; swipe right / Back / ← goes back and puts the console back
+     * does that step's key press on the console (run ahead, see shRunAhead); swipe right / Back / ← goes back and puts the console back
      * the way it was when that card was first shown. Pressing the console's own keys still works.
      */
-    var SH = { device: 'C100-SB', mode: 'home', deck: null, pos: 0, inTut: false, busy: false, run: 0, shots: [], shownTut: -1, finished: null, pdfFirst: 'setup' };
+    var SH = { device: 'C100-SB', mode: 'home', deck: null, pos: 0, inTut: false, run: 0, shots: [], shownTut: -1, finished: null, pdfFirst: 'setup' };
     const shEl = (id) => document.getElementById(id);
-    const shWait = (ms) => new Promise((done) => setTimeout(done, ms));
+
+    /*
+     * A swipe has to land on a finished card, but the console does its key presses and scans on timers.
+     * All timers go through here, so shRunAhead() can run them back to back on a pretend clock:
+     * nothing half-done is ever painted.
+     */
+    const shReal = {};
+    ['setTimeout', 'clearTimeout', 'setInterval', 'clearInterval', 'requestAnimationFrame', 'cancelAnimationFrame'].forEach((k) => { shReal[k] = window[k].bind(window); });
+    const shTimers = new Map();
+    let shTimerId = 1e9;
+    let shAhead = null;   // { now } while running ahead
+
+    function shArm(t) {
+        const fire = (time) => {
+            if (t.every === undefined) shTimers.delete(t.id); else { t.due = performance.now() + t.every; shArm(t); }
+            if (t.frame) t.fn(time); else t.fn(...t.args);
+        };
+        t.real = t.frame ? shReal.requestAnimationFrame(fire) : shReal.setTimeout(fire, Math.max(0, t.due - performance.now()));
+    }
+    function shDisarm(t) {
+        if (t.frame) shReal.cancelAnimationFrame(t.real); else shReal.clearTimeout(t.real);
+    }
+    function shAddTimer(fn, ms, args, more) {
+        const t = Object.assign({ id: ++shTimerId, fn: typeof fn === 'function' ? fn : () => {}, args, due: (shAhead ? shAhead.now : performance.now()) + Math.max(0, Number(ms) || 0) }, more);
+        shTimers.set(t.id, t);
+        if (!shAhead) shArm(t);
+        return t.id;
+    }
+    function shDropTimer(id, real) {
+        const t = shTimers.get(id);
+        if (!t) { real(id); return; }
+        shTimers.delete(id);
+        if (!shAhead) shDisarm(t);
+    }
+    window.setTimeout = (fn, ms, ...args) => shAddTimer(fn, ms, args);
+    window.setInterval = (fn, ms, ...args) => shAddTimer(fn, ms, args, { every: Math.max(4, Number(ms) || 0) });
+    window.requestAnimationFrame = (fn) => shAddTimer(fn, 16, [], { frame: true });
+    window.clearTimeout = window.clearInterval = (id) => shDropTimer(id, shReal.clearTimeout);
+    window.cancelAnimationFrame = (id) => shDropTimer(id, shReal.cancelAnimationFrame);
+
+    /** Let `ms` of pretend time go by. */
+    function shPass(ms) {
+        const until = shAhead.now + ms;
+        for (let guard = 0; guard < 3000; guard++) {
+            let next = null;
+            for (const t of shTimers.values()) if (t.due <= until && (!next || t.due < next.due)) next = t;
+            if (!next) break;
+            shAhead.now = Math.max(shAhead.now, next.due);
+            if (next.every === undefined) shTimers.delete(next.id); else next.due = shAhead.now + next.every;
+            try { if (next.frame) next.fn(shAhead.now); else next.fn(...next.args); } catch (err) { console.error('Slide timer failed', err); }
+        }
+        shAhead.now = until;
+    }
+
+    function shRunAhead(work) {
+        if (shAhead) { work(); return; }
+        for (const t of shTimers.values()) shDisarm(t);
+        shAhead = { now: performance.now() };
+        try {
+            work();
+        } finally {
+            const skew = performance.now() - shAhead.now;
+            const fit = shAhead.fit;
+            shAhead = null;
+            for (const t of shTimers.values()) { t.due += skew; shArm(t); }
+            if (fit) shFitConsole();
+        }
+    }
     const SH_CHEVRON = '<svg width="8" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1.5 1.5L7 7l-5.5 5.5"/></svg>';
     const SH_LEFT = '<svg width="10" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 2L2 8l6 6"/></svg>';
     const SH_GUIDE_LABELS = { 'quick-start': 'Quick start', 'one-vessel': 'Set up one vessel', 'bulk-density': 'Set the bulk density', 'add-c50': 'Add a C-50', 'assign-outputs': 'Change C-50 ports' };
@@ -10831,12 +10894,14 @@
         return T.kind === 'guide' ? T.guide.steps : T.flow.steps;
     }
 
-    /* Card number and count; console steps that skip themselves (e.g. Max Drop on a C-100-R) are not counted. */
+    /* Card number and count; scans, and steps that skip themselves (e.g. Max Drop on a C-100-R), are not counted. */
     function shVisibleBefore(steps, n) {
         let k = 0;
-        for (let i = 0; i < n && i < steps.length; i++) if (!steps[i].skipWhen || !steps[i].skipWhen()) k++;
+        for (let i = 0; i < n && i < steps.length; i++) if (!shWaits(steps[i]) && (!steps[i].skipWhen || !steps[i].skipWhen())) k++;
         return k;
     }
+    /** A scan that moves on by itself. Seen when you press the keys yourself; a swipe goes straight to the result. */
+    const shWaits = (step) => !!step && step.action === 'wait' && !!step.advanceWhen;
     function shTotal() {
         const d = SH.deck;
         const steps = shTutSteps();
@@ -10959,8 +11024,8 @@
     }
 
     function shGoHome() {
+        shFinishSlide();
         SH.run++;
-        SH.busy = false;
         SH.deck = null;
         SH.finished = null;
         SH.inTut = false;
@@ -11000,12 +11065,28 @@
     }
 
     function shShowWz(fresh) {
-        const e = SH.deck.wz[SH.pos];
         shSync();
+        shShowScene(fresh);
+        shRenderCard();
+    }
+
+    function shShowScene(fresh) {
+        const e = SH.deck.wz[SH.pos];
         if (fresh || wzScene !== e.scene) openWiringCheck(e.scene, { mode: 'shell' });
         wzIndex = e.i;
         renderWiringStep();
-        shRenderCard();
+    }
+
+    /* The 3D view takes a moment to redraw: let the card start gliding first. */
+    let shSceneDue = 0;
+    function shSceneSoon() {
+        if (shSceneDue) return;
+        shSceneDue = shReal.requestAnimationFrame(() => {
+            shSceneDue = shReal.requestAnimationFrame(() => {
+                shSceneDue = 0;
+                if (SH.deck && SH.mode === 'card' && !SH.inTut) shShowScene(false);
+            });
+        });
     }
 
     /** Leave the 3D cards and start the console part: a fresh console, then the steps. */
@@ -11047,7 +11128,7 @@
            guide before they change the screen). */
         const at = currentTutorialStep, run = SH.run;
         queueMicrotask(() => {
-            if (run === SH.run && SH.inTut && currentTutorialStep === at && !SH.shots[at]) SH.shots[at] = shSnap();
+            if (run === SH.run && SH.inTut && currentTutorialStep === at && (dir >= 0 || !SH.shots[at])) SH.shots[at] = shSnap();
         });
         SH.shownTut = currentTutorialStep;
         shRenderCard(dir);
@@ -11072,34 +11153,39 @@
         return `<p>${html(act)}</p>${why ? `<p class="why">${html(why)}</p>` : ''}`;
     }
 
-    function shRenderCard(direction) {
+    /** The 3D card at `pos`, and the console's first card: known without touching the picture. */
+    function shWzCard(pos) {
         const d = SH.deck;
-        if (!d || SH.mode !== 'card') return;
+        const e = d.wz[pos];
+        const st = WIRING_SCENES[e.scene].steps[e.i];
+        return { title: st.title, text: st.text, pic: '', at: pos, last: !d.tut && pos === d.wz.length - 1 && !d.doneTitle };
+    }
+    function shFirstTutCard() {
+        const step = shTutSteps()[0];
+        return { title: getTutorialStepTitle(step), text: step.message, pic: step.pic || '', at: SH.deck.wz.length, last: false };
+    }
+    function shCardNow() {
         const fin = SH.finished;
-        let title = '', text = '', pic = '';
-        if (fin) {
-            title = fin.title;
-            text = fin.line;
-            pic = 'done';
-        } else if (SH.inTut) {
-            const step = activeTutorialSteps[currentTutorialStep];
-            if (!step) return;
-            pic = step.pic || '';
-            title = getTutorialStepTitle(step);
-            text = step.message;
-        } else {
-            const e = d.wz[SH.pos];
-            const scene = WIRING_SCENES[e.scene];
-            const st = scene.steps[e.i];
-            title = st.title;
-            text = st.text;
-        }
+        if (fin) return { title: fin.title, text: fin.line, pic: 'done', at: shTotal(), last: true, fin };
+        if (!SH.inTut) return shWzCard(SH.pos);
+        const step = activeTutorialSteps[currentTutorialStep];
+        return step && { title: getTutorialStepTitle(step), text: step.message, pic: step.pic || '', at: shIndex(), last: shIsLast() && !SH.deck.doneTitle };
+    }
+
+    function shRenderCard(direction) {
+        if (!SH.deck || SH.mode !== 'card') return;
+        const card = shCardNow();
+        if (!card) return;
+        shPaintCard(card);
+        if (direction && !shAhead && !shSlide) shCardIn(direction);
+    }
+
+    function shPaintCard({ title, text, pic, at, last, fin }) {
+        const d = SH.deck;
         const total = shTotal();
-        const at = fin ? total : shIndex();
-        const last = fin || (shIsLast() && !d.doneTitle);
         shEl('shGuideTitle').textContent = d.title;
         const slide = shEl('shSlide');
-        slide.className = slide.className.replace(/\bsh-(done|pic)\b/g, '') + (fin ? ' sh-done' : pic ? ' sh-pic' : '');
+        slide.className = fin ? 'sh-done' : pic ? 'sh-pic' : '';
         shEl('shPic').innerHTML = shPic(pic);
         shEl('shStepTitle').textContent = title;
         shEl('shStepText').innerHTML = shStepTextHtml(text);
@@ -11115,7 +11201,6 @@
             + `<button type="button" class="sh-go" onclick="shNext()">${last ? 'Done' : (at ? 'Next' : 'Start')}</button>`;
         shEl('shDots').innerHTML = fin ? '' : `<b style="--p:${Math.round((at + 1) / total * 100)}%"></b>${at ? `${at + 1} of ${total}` : '<span class="sh-swipe">Swipe</span>'}`;
         shEl('shCardBody').scrollTop = 0;
-        if (direction) shSlideIn(direction);
     }
 
     function shExtra(i) {
@@ -11199,17 +11284,6 @@
     }
 
     // ---------- forward and back ----------
-    function shRipple(el) {
-        const r = el.getBoundingClientRect();
-        if (!r.width) return;
-        const dot = document.createElement('div');
-        dot.className = 'sh-ripple';
-        dot.style.left = (r.left + r.width / 2) + 'px';
-        dot.style.top = (r.top + r.height / 2) + 'px';
-        document.body.appendChild(dot);
-        setTimeout(() => dot.remove(), 450);
-    }
-
     /** The end: guides with something to show for it get one calm last card; wiring checks already end on "This is right". */
     function shFinish() {
         const d = SH.deck;
@@ -11229,121 +11303,201 @@
         return true;
     }
 
-    async function shNext() {
+    function shNext() {
         const d = SH.deck;
-        if (!d || SH.busy) return;
-        if (SH.finished) { shGoHome(); return; }
-        if (shIsLast()) {
-            if (SH.inTut) {
-                const step = activeTutorialSteps[currentTutorialStep];
-                if (step && step.action !== 'wait') { await shPressStep(); if (SH.deck === d && tutorialActive) shFinish(); return; }
-            }
-            shFinish();
-            return;
-        }
-        if (!SH.inTut) {
-            if (SH.pos < d.wz.length - 1) { SH.pos++; shShowWz(false); shSlideIn(1); return; }
-            shBeginTut();
-            shSlideIn(1);
-            return;
-        }
-        await shPressStep();
+        if (!d) return;
+        if (shBeginSlide(1, true)) { shEndSlide(true); return; }
+        if (SH.deck === d && (SH.finished || shIsLast())) shGoHome();   // Done
     }
 
-    /** Press the key(s) this card asks for until the guide moves on (waits out scans). */
-    async function shPressStep() {
+    function shBack() {
+        if (!SH.deck) return;
+        if (shBeginSlide(-1, true)) shEndSlide(true); else shNudge(1);
+    }
+
+    /** On the pretend clock: press the key(s) this card asks for until the next card, right through any scan. */
+    function shPressAhead() {
         const start = currentTutorialStep;
         const run = SH.run;
-        SH.busy = true;
-        const until = performance.now() + 9000;
-        try {
-            while (run === SH.run && tutorialActive && currentTutorialStep === start && performance.now() < until) {
-                let pause = 60;
-                try {
-                    const st = getTutorialStep();
-                    if (!st) break;
-                    if (st.action === 'wait' || st.action === 'auto') {
-                        if (st.action === 'wait' && !st.advanceWhen) break;
-                        pause = 120;
-                    } else {
-                        const el = getTutorialTargetElement(st);
-                        const key = el && el.getAttribute('data-key');
-                        if (key) { shRipple(el); navigate(key); pause = 110; }
-                    }
-                } catch (err) { console.error('Slide step failed', err); }
-                await shWait(pause);
+        for (let spent = 0; spent < 15000 && run === SH.run && tutorialActive;) {
+            const st = getTutorialStep();
+            if (!st || (currentTutorialStep !== start && !shWaits(st))) break;
+            let pause = 120;
+            if (st.action === 'wait' && !st.advanceWhen) break;
+            if (st.action !== 'wait' && st.action !== 'auto') {
+                const el = getTutorialTargetElement(st);
+                const key = el && el.getAttribute('data-key');
+                if (key) navigate(key);
+                pause = 110;
             }
-        } finally {
-            SH.busy = false;
+            shPass(pause);
+            spent += pause;
         }
+        shPass(200);
     }
 
-    async function shBack() {
-        const d = SH.deck;
-        if (!d || SH.busy) return;
-        if (!SH.inTut) {
-            if (SH.pos > 0) { SH.pos--; shShowWz(false); shSlideIn(-1); } else shNudge(1);
-            return;
-        }
-        let to = currentTutorialStep - 1;
-        if (SH.finished) {   // back from the last card: the step before it
-            SH.finished = null;
-            to = activeTutorialSteps.length - 1;
-        }
+    /** The card before this one, or -1. */
+    function shStepBefore() {
         const steps = activeTutorialSteps;
-        while (to >= 0 && ((steps[to].skipWhen && steps[to].skipWhen()) || (steps[to].action === 'wait' && steps[to].advanceWhen) || !SH.shots[to])) to--;
-        if (to < 0) {
-            if (d.wz.length) {
-                shResetConsole();
-                renderScreen();
-                SH.inTut = false;
-                SH.pos = d.wz.length - 1;
-                SH.mode = 'card';
-                shShowWz(true);
-                shSlideIn(-1);
-            } else {
-                shNudge(1);
-            }
-            return;
-        }
-        SH.busy = true;
-        try {
-            shRestore(SH.shots[to]);
-            tutorialActive = true;
-            SH.shownTut = activeTutorialSteps.length;
-            currentTutorialStep = to;
-            renderScreen();
-            showTutorialStep(to);
-        } catch (err) {
-            console.error('Slide back failed', err);
-        } finally {
-            SH.busy = false;
-        }
+        let to = SH.finished ? steps.length - 1 : currentTutorialStep - 1;
+        while (to >= 0 && ((steps[to].skipWhen && steps[to].skipWhen()) || shWaits(steps[to]) || !SH.shots[to])) to--;
+        return to;
     }
 
-    function shSlideIn(direction) {
-        const slide = shEl('shSlide');
-        slide.style.transform = '';
-        slide.classList.remove('sh-from-left', 'sh-from-right', 'sh-nudge-left', 'sh-nudge-right');
-        void slide.offsetWidth;
-        slide.classList.add(direction < 0 ? 'sh-from-left' : 'sh-from-right');
+    /** Put the console back to `shot` and show that step (or the last card, `fin`). */
+    function shPutBack(shot, step, fin) {
+        shRestore(shot);
+        SH.finished = fin || null;
+        tutorialActive = !fin;
+        currentTutorialStep = step;
+        SH.shownTut = step;
+        renderScreen();
+        updateTutorialUI();
+        shRenderCard();
+    }
+
+    // ---------- the slide: a picture of the old card leaves while the finished new one comes in ----------
+    /* The console holds still. Its display changes when you let go, as it does when you press a key. */
+    const SH_GAP = 24;
+    let shSlide = null;   // the slide under way
+
+    function shGhost(el, box, className) {
+        const g = el.cloneNode(true);
+        g.classList.add('sh-ghost', className);
+        g.inert = true;
+        g.setAttribute('aria-hidden', 'true');
+        g.style.left = el.offsetLeft + 'px';
+        g.style.top = (el.offsetTop - (box.scrollTop || 0)) + 'px';
+        g.style.width = el.offsetWidth + 'px';
+        g.place = () => box.appendChild(g);   // after the real one, so ids still find the real one
+        return g;
+    }
+
+    /** Get the next (1) or last (-1) card ready, just off the side. False when there is none. `sure` = a button, so no letting go early. */
+    function shBeginSlide(dir, sure) {
+        shFinishSlide();
+        const d = SH.deck;
+        if (!d || SH.mode !== 'card') return false;
+        const body = shEl('shCardBody');
+        const card = shEl('shSlide');
+        const foot = ['shDots', 'shBtns'].map(shEl);
+        const oldFoot = foot.map((el) => el.innerHTML);
+        const s = { dir, foot, p: 0, anims: [], card, w: body.clientWidth + SH_GAP, commit: null, undo: () => shRenderCard() };
+        s.oldCard = shGhost(card, body, 'sh-ghost-card');
+        if (!SH.inTut) {
+            const to = SH.pos + dir;
+            if (to < 0 || (to >= d.wz.length && !d.tut)) return false;
+            if (to < d.wz.length) {
+                shPaintCard(shWzCard(to));
+                s.commit = () => { SH.pos = to; shSceneSoon(); };
+            } else {
+                shPaintCard(shFirstTutCard());
+                s.commit = () => { shRunAhead(() => { shBeginTut(); shPass(100); }); shFadeIn('emulator-console-viewport'); };
+            }
+        } else {
+            const from = currentTutorialStep;
+            const step = activeTutorialSteps[from];
+            const fin = SH.finished;
+            if (!fin && shWaits(step) && !sure) return false;   // a scan is running and moves on by itself
+            const to = dir < 0 ? shStepBefore() : 0;
+            if (dir > 0 && (fin || (shIsLast() && !d.doneTitle))) return false;
+            if (to < 0) {
+                if (!d.wz.length) return false;
+                shPaintCard(shWzCard(d.wz.length - 1));
+                s.commit = () => {
+                    shResetConsole();
+                    renderScreen();
+                    SH.inTut = false;
+                    SH.finished = null;
+                    SH.pos = d.wz.length - 1;
+                    shShowWz(true);
+                    shFadeIn('wzView');
+                };
+            } else {
+                const was = shSnap();
+                s.oldConsole = shGhost(shEl('console-root'), shEl('emulator-console-scaled'), 'sh-ghost-console');
+                s.undo = () => shRunAhead(() => shPutBack(was, from, fin));
+                shRunAhead(() => { if (dir > 0) shPressAhead(); else shPutBack(SH.shots[to], to); });
+                if (SH.deck !== d) return false;
+                if (!SH.finished && currentTutorialStep === from && !fin) { s.undo(); return false; }
+                if (dir > 0 && !SH.finished) SH.shots[currentTutorialStep] = shSnap();
+                s.oldConsole.place();
+            }
+        }
+        s.oldCard.place();
+        s.newFoot = foot.map((el) => el.innerHTML);
+        foot.forEach((el, i) => { el.innerHTML = oldFoot[i]; });   // the count changes when you let go, not before
+        document.body.classList.add('sh-sliding');
+        shSlide = s;
+        shMoveSlide(0);
+        return true;
+    }
+
+    const shAt = (s, p) => [`translate3d(${-s.dir * p * s.w}px,0,0)`, `translate3d(${s.dir * (1 - p) * s.w}px,0,0)`];
+
+    function shMoveSlide(dx) {
+        const s = shSlide;
+        s.p = Math.min(1, Math.max(0, -dx * s.dir / s.w));
+        [s.oldCard.style.transform, s.card.style.transform] = shAt(s, s.p);
+    }
+
+    const shCalm = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const SH_EASE = 'cubic-bezier(.22, .7, .25, 1)';
+
+    /** Let go: glide on to the new card, or back to the old one. */
+    function shEndSlide(keep, speed) {
+        const s = shSlide;
+        s.keep = keep;
+        const left = keep ? 1 - s.p : s.p;
+        const ms = shCalm() ? 0 : Math.max(140, Math.min(300, speed > 0 ? left * s.w / speed * 1.6 : 300 * Math.sqrt(left)));
+        if (keep) {
+            s.foot.forEach((el, i) => { el.innerHTML = s.newFoot[i]; });
+            if (s.commit) s.commit();
+        }
+        const a = shAt(s, s.p);
+        const b = shAt(s, keep ? 1 : 0);
+        const glide = { duration: ms, easing: SH_EASE, fill: 'forwards' };
+        s.anims = [s.oldCard, s.card].map((el, i) => el.animate([{ transform: a[i] }, { transform: b[i] }], glide));
+        if (keep && s.oldConsole) s.anims.push(s.oldConsole.animate([{ opacity: 1 }, { opacity: 0 }], { duration: Math.min(ms, 160), easing: 'linear', fill: 'forwards' }));
+        s.anims[0].onfinish = () => { if (shSlide === s) shFinishSlide(); };
+    }
+
+    function shFinishSlide() {
+        const s = shSlide;
+        if (!s) return;
+        shSlide = null;
+        if (!s.keep) s.undo();
+        s.anims.forEach((a) => { a.onfinish = null; a.cancel(); });
+        s.oldCard.remove();
+        if (s.oldConsole) s.oldConsole.remove();
+        s.card.style.transform = '';
+        document.body.classList.remove('sh-sliding');
+    }
+
+    function shFadeIn(id) {
+        if (!shCalm()) shEl(id).animate([{ opacity: 0 }, { opacity: 1 }], { duration: 200, easing: 'ease-out' });
+    }
+
+    /* Pressing along on the console: only the words change sides. */
+    function shCardIn(direction) {
+        if (!shCalm()) shEl('shSlide').animate([{ transform: `translate3d(${direction < 0 ? -40 : 40}px,0,0)`, opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 220, easing: SH_EASE });
     }
 
     function shNudge(direction) {
-        const slide = shEl('shSlide');
-        slide.style.transform = '';
-        slide.classList.remove('sh-from-left', 'sh-from-right', 'sh-nudge-left', 'sh-nudge-right');
-        void slide.offsetWidth;
-        slide.classList.add(direction < 0 ? 'sh-nudge-left' : 'sh-nudge-right');
+        if (!shCalm()) shEl('shSlide').animate([{ transform: 'none' }, { transform: `translate3d(${direction * 16}px,0,0)` }, { transform: 'none' }], { duration: 250, easing: 'ease' });
     }
 
     /* Console size: fit the stage (bigger on PCs, smaller on short phones), with room for the pointer hand. */
+    let shFitted = '';
     function shFitConsole() {
+        if (shAhead) { shAhead.fit = true; return; }   // once, when the running ahead is done
         const vp = shEl('emulator-console-viewport');
         const scaled = shEl('emulator-console-scaled');
         const root = shEl('console-root');
         const stage = shEl('shStage');
         if (!vp || !scaled || !root || !stage || !stage.clientWidth) return;
+        const sizes = () => [window.innerWidth, stage.clientWidth, stage.clientHeight, root.offsetWidth, root.offsetHeight].join();
+        if (shFitted && shFitted === sizes()) return;   // most key presses change no sizes
         scaled.style.zoom = '';
         vp.style.width = '';
         const w = root.offsetWidth;
@@ -11356,44 +11510,73 @@
         scaled.style.zoom = String(s);
         vp.style.width = Math.round(w * s) + 'px';
         document.documentElement.style.setProperty('--guide-scale', String(Math.max(0.8, Math.min(s, 1.6))));
+        shFitted = sizes();
         if (tutorialActive) updateTutorialUI();
     }
 
     (function shBindSwipe() {
         const shell = shEl('shell');
-        const slide = shEl('shSlide');
+        const card = shEl('shSlide');
         let from = null;
+        const at = (e) => ({ x: e.changedTouches[0].clientX, t: e.timeStamp });
         shell.addEventListener('touchstart', (e) => {
+            if (e.touches.length > 1) { if (from && from.side) release(e, false); from = null; return; }
             const onStage = e.target.closest && e.target.closest('.wz-stage, #console-root');
-            from = SH.deck && SH.mode === 'card' && e.touches.length === 1 && !onStage
-                ? { x: e.touches[0].clientX, y: e.touches[0].clientY, at: performance.now(), side: false } : null;
-        }, { passive: true });
-        shell.addEventListener('touchmove', (e) => {
+            from = SH.deck && SH.mode === 'card' && !onStage ? { x: e.touches[0].clientX, y: e.touches[0].clientY, side: false, trail: [at(e)] } : null;
             if (!from) return;
-            const dx = e.touches[0].clientX - from.x;
+            /* Listen on the very thing under the finger: getting the next card ready can take it off
+               the page, and from then on its touches no longer reach #shell. */
+            const el = e.target;
+            const stop = (ev) => {
+                el.removeEventListener('touchmove', move);
+                el.removeEventListener('touchend', stop);
+                el.removeEventListener('touchcancel', stop);
+                release(ev, ev.type === 'touchend');
+            };
+            el.addEventListener('touchmove', move, { passive: false });
+            el.addEventListener('touchend', stop);
+            el.addEventListener('touchcancel', stop);
+        }, { passive: true });
+        function move(e) {
+            if (!from) return;
+            const x = e.touches[0].clientX;
+            const dx = x - from.x;
             const dy = e.touches[0].clientY - from.y;
             if (!from.side) {
                 if (Math.abs(dy) > 10 && Math.abs(dy) > Math.abs(dx)) { from = null; return; }
-                if (Math.abs(dx) < 10) return;
+                if (Math.abs(dx) < 8) return;
                 from.side = true;
+                from.x = x;   // start from here, so the card does not jump to the finger
+                from.dx = 0;
+                from.dir = dx < 0 ? 1 : -1;
+                from.ready = shBeginSlide(from.dir);
+                if (e.cancelable) e.preventDefault();
+                return;
             }
             if (e.cancelable) e.preventDefault();
-            slide.classList.remove('sh-from-left', 'sh-from-right', 'sh-nudge-left', 'sh-nudge-right');
-            slide.style.transform = `translateX(${dx}px)`;
-        }, { passive: false });
-        const end = (e) => {
+            from.trail.push(at(e));
+            if (from.trail.length > 6) from.trail.shift();
+            from.dx = dx;
+            if (from.ready && shSlide) shMoveSlide(dx);
+            else card.style.transform = `translate3d(${dx * .25}px,0,0)`;   // no more cards this way
+        }
+        function release(e, ok) {
             const f = from;
             from = null;
             if (!f || !f.side) return;
-            const dx = e.changedTouches[0].clientX - f.x;
-            const quick = Math.abs(dx) / Math.max(1, performance.now() - f.at) > 0.4;
-            slide.style.transform = '';
-            if (e.type === 'touchend' && (Math.abs(dx) > 60 || (quick && Math.abs(dx) > 24))) {
-                if (dx < 0) shNext(); else shBack();
+            if (!f.ready || !shSlide) {
+                const pull = card.style.transform;
+                card.style.transform = '';
+                if (pull && !shCalm()) card.animate([{ transform: pull }, { transform: 'none' }], { duration: 220, easing: 'ease-out' });
+                return;
             }
-        };
-        shell.addEventListener('touchend', end);
-        shell.addEventListener('touchcancel', end);
+            const a = f.trail[0];
+            const b = at(e);
+            const speed = -f.dir * (b.x - a.x) / Math.max(1, b.t - a.t);   // px per ms, toward the new card
+            shEndSlide(ok && speed > -.2 && (speed > .25 || shSlide.p > .2), Math.abs(speed));
+        }
+        /* A key pressed on the console mid-slide: finish the slide first. */
+        shEl('console-root').addEventListener('pointerdown', shFinishSlide, true);
         /* ← → move through the cards (the console keys stay on ▲ ▼ Enter Esc). On a 3D card the console keys do nothing. */
         window.addEventListener('keydown', (e) => {
             if (!document.body.classList.contains('shell') || !SH.deck || SH.mode !== 'card') return;
@@ -11404,6 +11587,7 @@
                 if (e.key === 'ArrowRight') shNext(); else shBack();
                 return;
             }
+            shFinishSlide();
             if (!SH.inTut && ['Enter', 'Escape', 'Backspace', 'ArrowUp', 'ArrowDown'].includes(e.key)) {
                 e.stopImmediatePropagation();
                 if (e.key === 'Enter') { e.preventDefault(); shNext(); }
