@@ -12,6 +12,16 @@
       "kind": "setup"
     },
     {
+      "id": "one-vessel",
+      "title": "Set Up One Vessel",
+      "kind": "setup"
+    },
+    {
+      "id": "bulk-density",
+      "title": "Set the Bulk Density",
+      "kind": "setup"
+    },
+    {
       "id": "add-c50",
       "title": "Add a C-50",
       "kind": "setup"
@@ -44,6 +54,11 @@
     {
       "id": "wrong-output",
       "title": "PLC Shows the Wrong Bin",
+      "kind": "troubleshooting"
+    },
+    {
+      "id": "weight-off",
+      "title": "Weight Is Too Heavy or Too Light",
       "kind": "troubleshooting"
     },
     {

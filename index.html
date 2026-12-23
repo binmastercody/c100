@@ -10,7 +10,7 @@
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-    <title>BinMaster C-100 Guide</title>
+    <title>BinMaster C-100 Setup Guide</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700&family=Outfit:wght@500;600;700&display=swap" rel="stylesheet">
@@ -3447,9 +3447,310 @@
         .tech-support-modal__close:hover {
             background: var(--c100-purple-surface);
         }
+
+        /* =====================================================================
+           GUIDE SHELL. Same look as the SmartBob troubleshooter and the CNCR guide:
+           BinMaster bar on top, the C-100 (or the 3D wiring view) on the left, one
+           short card on the right; phones: the unit on top, the card below.
+           body classes: shell + at-home | at-pdf | at-card | at-free  (+ shot for PDF pictures)
+           The 3D view shows whenever #wiring-page is open (it stays hidden; only its stage is used).
+           ===================================================================== */
+        :root {
+            --sh-bg: #f5f5f5; --sh-ink: #3d3d3d; --sh-head: #212529; --sh-soft: #666; --sh-line: #e0e0e0;
+            --sh-fill: #ebebeb; --sh-card: #fff; --sh-red: #c02a2a; --sh-red-dark: #9e2020;
+            --sh-font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+        }
+        html:has(body.shell) { height: 100%; }
+        body.shell {
+            margin: 0 !important; padding: 0 !important; height: 100% !important; min-height: 0 !important;
+            display: block !important; overflow: hidden !important; touch-action: manipulation;
+            background: var(--sh-bg) !important; color: var(--sh-ink);
+            font: 17px/1.45 var(--sh-font); -webkit-font-smoothing: antialiased; -webkit-tap-highlight-color: transparent;
+        }
+        /* the old screens are replaced by the shell */
+        body.shell .main-content, body.shell #guide-page, body.shell #troubleshoot-page, body.shell #ts-panel,
+        body.shell .troubleshoot-launch, body.shell .tech-support-corner, body.shell #tech-support-modal,
+        body.shell #tutorial-tooltip, body.shell #wiring-page, body.shell #pdf-page,
+        body.shell #tutorial-complete-overlay, body.shell #tutorial-recap-page { display: none !important; }
+
+        #shell { position: fixed; inset: 0; display: grid; grid-template-columns: minmax(0, 1fr) 400px; grid-template-rows: auto minmax(0, 1fr); }
+        #shBar { grid-column: 1 / -1; position: relative; z-index: 5; display: flex; align-items: center; background: var(--sh-red); padding: env(safe-area-inset-top) 16px 0; box-shadow: 0 2px 8px rgba(0, 0, 0, .18); }
+        #shBar img { display: block; height: 28px; width: auto; margin: 12px 0; }
+        #shView { min-width: 0; min-height: 0; padding: 16px 0 16px 16px; }
+        #shStage { position: relative; height: 100%; display: flex; align-items: center; justify-content: center; border-radius: 10px; background: linear-gradient(#fff, #e6e6e6); overflow: hidden; }
+        .at-home #shStage, .at-pdf #shStage { background: none; }
+
+        /* what the stage shows */
+        #shArt { display: none; max-width: min(420px, 80%); max-height: 82%; object-fit: contain; filter: drop-shadow(0 14px 16px rgba(0, 0, 0, .2)); }
+        .at-home #shArt, .at-pdf #shArt { display: block; }
+        body.shell #emulator-console-viewport { display: none; max-width: none !important; margin: 0 !important; }
+        body.shell.at-card #emulator-console-viewport, body.shell.at-free #emulator-console-viewport, body.shell.shot #emulator-console-viewport { display: block; }
+        #wzView { display: none; position: absolute; inset: 0; flex-direction: column; }
+        body.shell:has(#wiring-page.is-open) #wzView { display: flex; }
+        body.shell:has(#wiring-page.is-open) #emulator-console-viewport,
+        body.shell:has(#wiring-page.is-open) #shArt { display: none; }
+        #wzView .wz-stage { flex: 1; height: auto; margin: 0; border-radius: 10px; container-type: size; }
+        #wzView .wz-plane { width: min(84cqw, 150cqh); }
+        #wzView .wz-legend { margin: 0; padding: 8px 12px 2px; }
+        #wzView .wz-legend[hidden] { display: none; }
+
+        /* what to press */
+        .sh-ripple { position: fixed; z-index: 10020; width: 44px; height: 44px; margin: -22px 0 0 -22px; border-radius: 50%; background: rgba(192, 42, 42, .35); pointer-events: none; animation: sh-tap .45s ease-out forwards; }
+        @keyframes sh-tap { from { transform: scale(.3); } to { transform: scale(1.25); opacity: 0; } }
+
+        /* ---------- the words ---------- */
+        #shSide { position: relative; z-index: 4; background: var(--sh-bg); min-width: 0; min-height: 0; display: flex; flex-direction: column; }
+        #shSide button { font: inherit; color: inherit; background: none; border: 0; padding: 0; margin: 0; cursor: pointer; }
+        .sh-pane { flex: 1; min-height: 0; flex-direction: column; display: none; padding: 28px 40px 28px 32px; }
+        .at-home #shHome, .at-pdf #shPdf, .at-card #shCard, .at-free #shFree { display: flex; }
+        #shHome { overflow: auto; }
+        #shHome > div { margin: auto 0; }
+        .sh-big { font: 600 34px/1.1 var(--sh-font); letter-spacing: -.02em; margin: 0 0 20px; color: var(--sh-head); text-wrap: balance; }
+        .sh-seg { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 2px; background: var(--sh-fill); border-radius: 8px; padding: 3px; margin-bottom: 20px; }
+        #shSide .sh-seg button { height: 34px; border-radius: 6px; font-size: 15px; font-weight: 500; white-space: nowrap; transition: background .2s; }
+        #shSide .sh-seg button.on { background: var(--sh-red); color: #fff; font-weight: 600; box-shadow: 0 1px 3px rgba(0, 0, 0, .16); }
+        .sh-cap { margin: 0 0 6px 4px; font-size: 13px; font-weight: 600; color: var(--sh-soft); }
+        .sh-list { background: var(--sh-card); border-radius: 8px; box-shadow: 0 1px 3px rgba(0, 0, 0, .08); margin-bottom: 16px; overflow: hidden; }
+        #shSide .sh-row { display: flex; align-items: center; width: 100%; min-height: 48px; padding: 0 16px; text-align: left; position: relative; font-size: 16px; }
+        .sh-row + .sh-row::before { content: ""; position: absolute; left: 16px; right: 0; top: 0; height: 1px; background: var(--sh-line); }
+        .sh-row > span { flex: 1; min-width: 0; }
+        #shSide .sh-row:hover { background: #fafafa; }
+        #shSide .sh-row:active { background: var(--sh-fill); }
+        .sh-row > svg { color: var(--sh-red); flex: none; }
+        .sh-fine { font-size: 13px; color: var(--sh-soft); margin: 4px 4px 0; }
+
+        #shSide .sh-back { display: flex; align-items: center; gap: 6px; min-height: 36px; padding: 0 6px; margin-left: -6px; font-size: 16px; align-self: flex-start; text-align: left; color: var(--sh-red); }
+        #shSide .sh-back:hover { text-decoration: underline; text-underline-offset: 3px; }
+        .sh-scroll { flex: 1; min-height: 0; overflow: auto; margin: 0 -3px; padding: 24px 3px 16px; }
+
+        /* one step, one card */
+        #shCardBody { padding-top: clamp(16px, 9vh, 88px); overflow-x: hidden; }
+        #shStepTitle { font: 600 32px/1.12 var(--sh-font); letter-spacing: -.02em; margin: 0 0 14px; color: var(--sh-head); text-wrap: balance; }
+        #shStepText p { margin: 0 0 12px; }
+        #shStepText .why { color: var(--sh-soft); }
+        #shExtras:empty { display: none; }
+        #shExtras { margin-top: 8px; }
+        .sh-actions { display: flex; align-items: center; gap: 12px; min-height: 56px; padding-top: 12px; }
+        #shDots { flex: 1; display: flex; align-items: center; gap: 8px; color: var(--sh-soft); font-size: 14px; min-width: 0; }
+        #shDots b { flex: none; width: 96px; height: 4px; border-radius: 2px; background: #d6d6d6; overflow: hidden; }
+        #shDots b::after { content: ""; display: block; height: 100%; width: var(--p); border-radius: 2px; background: var(--sh-red); transition: width .3s; }
+        #shBtns { display: flex; align-items: center; gap: 8px; }
+        #shSide .sh-prev { width: 44px; height: 44px; display: grid; place-items: center; border-radius: 8px; background: var(--sh-fill); color: var(--sh-ink); }
+        #shSide .sh-prev:disabled { visibility: hidden; }
+        #shSide .sh-go { background: var(--sh-red); color: #fff; border-radius: 8px; height: 44px; padding: 0 24px; font-weight: 600; font-size: 17px; white-space: nowrap; }
+        #shSide .sh-go:hover { background: var(--sh-red-dark); }
+        #shSide .sh-go:active { background: #861a1a; }
+        .sh-swipe { display: none; }
+        @media (hover: none) { .sh-swipe { display: inline; } }
+        #shCard { overflow: hidden; }
+        .sh-from-right { animation: sh-from-right .28s cubic-bezier(.2, .8, .3, 1); }
+        .sh-from-left { animation: sh-from-left .28s cubic-bezier(.2, .8, .3, 1); }
+        .sh-nudge-left { animation: sh-nudge .25s ease; --n: -16px; }
+        .sh-nudge-right { animation: sh-nudge .25s ease; --n: 16px; }
+        @keyframes sh-from-right { from { transform: translateX(70%); opacity: 0; } }
+        @keyframes sh-from-left { from { transform: translateX(-70%); opacity: 0; } }
+        @keyframes sh-nudge { 50% { transform: translateX(var(--n)); } }
+        body.shell.at-card #shell { touch-action: pan-y; overscroll-behavior-x: none; }
+
+
+        /* the words: what to do in black, why in grey; keys look like the console's keys */
+        #shStepText b { font-weight: 600; color: var(--sh-head); }
+        #shStepText kbd { display: inline-flex; align-items: center; justify-content: center; min-width: 26px; height: 26px; margin: 0 1px; border-radius: 6px; background: #2b2b2b; color: #fff; font: 13px/1 var(--sh-font); vertical-align: -.35em; }
+        #shStepText .why kbd { background: #8a8a8a; min-width: 22px; height: 22px; font-size: 11px; }
+        .sh-key { white-space: nowrap; }
+        #shPic:empty { display: none; }
+        #shPic svg { display: block; overflow: visible; }
+        .sh-pic #shPic { margin: 28px 0 8px; }
+        .sh-pic #shPic svg { zoom: 1.55; }
+        .sh-done { display: flex; flex-direction: column; }
+        .sh-done #shPic { order: -1; margin-bottom: 20px; }
+
+        /* one mark: a red ring on the next key */
+        body.shell .tutorial-pointer, body.shell .tutorial-pointer-circle { display: none !important; }
+        body.shell .key.tutorial-highlight { outline: 4px solid #e5383b; outline-offset: 3px; border-radius: 12px; box-shadow: none; animation: sh-ring 1.4s ease-in-out infinite; }
+        @keyframes sh-ring { 50% { outline-color: rgba(229, 56, 59, .35); } }
+        body.shell .console-container { box-shadow: 0 14px 34px rgba(0, 0, 0, .22); }
+
+        /* the 3D view in the same quiet greys */
+        body.shell .wz-stage { background: none; }
+        body.shell #wzView * { font-family: var(--sh-font) !important; }
+        body.shell .wz-stage__hint { color: var(--sh-soft); font-size: 13px; font-weight: 400; left: 14px; bottom: 12px; }
+        body.shell .wz-stage__tools { background: none; padding: 0; box-shadow: none; }
+        body.shell #wz-view-3d, body.shell #wz-view-flat { display: none; }
+        body.shell #wz-view-reset:not(.hidden) { display: grid; place-items: center; width: 36px; height: 36px; padding: 0; border-radius: 50%; background: rgba(255, 255, 255, .9); color: var(--sh-ink); box-shadow: 0 1px 4px rgba(0, 0, 0, .16); }
+        body.shell .wz-verdict { right: auto; width: max-content; max-width: calc(100% - 24px); border-radius: 6px; background: #dc3545; box-shadow: 0 1px 6px rgba(0, 0, 0, .22); font: 600 14px/1.2 var(--sh-font); }
+        body.shell .wz-verdict--ok { background: rgba(255, 255, 255, .95); color: var(--sh-ink); }
+        body.shell .wz-verdict--ok .wz-verdict__icon { background: #28a745; color: #fff; }
+        body.shell .wz-legend { color: var(--sh-soft); font-size: 13px; font-weight: 400; }
+        body.shell .wz-enc-label, body.shell .wz-dev-title { fill: var(--sh-head); }
+        body.shell .wz-enc-label--light { fill: #fff; }
+        body.shell .wz-dev:not(.wz-dev--bad) .wz-face--top { border-color: #c9c9c9; }
+        body.shell .wz-dev:not(.wz-dev--bad) .wz-face--front { background: linear-gradient(#ececec, #cfcfcf); border-color: #c9c9c9; }
+        body.shell .wz-dev:not(.wz-dev--bad) .wz-face--left, body.shell .wz-dev:not(.wz-dev--bad) .wz-face--right { background: #c4c4c4; }
+        body.shell .wz-dev:not(.wz-dev--bad) .wz-face--back { background: #b8b8b8; }
+        body.shell .wz-enc-shadow { background: rgba(0, 0, 0, .14); box-shadow: 0 calc(26 * var(--u)) calc(36 * var(--u)) rgba(0, 0, 0, .22); }
+        body.shell .wz-box.is-focus > .wz-face--top { box-shadow: 0 0 0 calc(4 * var(--u)) #e5383b, 0 0 calc(18 * var(--u)) calc(2 * var(--u)) rgba(229, 56, 59, .55); }
+        body.shell .wz-ring3d { border-color: #e5383b; }
+        body.shell .wz-inset { border: 0; border-radius: 10px; box-shadow: 0 6px 20px rgba(0, 0, 0, .2); }
+        body.shell .wz-inset__title { color: var(--sh-head); }
+        body.shell .pdf-toast { border-radius: 8px; background: var(--sh-head); font: 600 14px var(--sh-font); }
+
+        /* PDF guides, in the shell's list style */
+        #shPdf #pdf-list .pdf-sec { margin: 18px 0 6px 4px; padding: 0; border: 0; font-size: 13px; letter-spacing: 0; text-transform: none; color: var(--sh-soft); }
+        #shPdf #pdf-list .pdf-row { background: var(--sh-card); padding: 10px 12px 10px 16px; border: 0; border-bottom: 1px solid var(--sh-line); }
+        #shPdf #pdf-list .pdf-row__title { color: var(--sh-head); font-weight: 500; }
+        #shPdf #pdf-list .pdf-act--main { background: var(--sh-red); border-radius: 8px; }
+
+        #shSide :focus:not(:focus-visible) { outline: none; }
+        #shSide :focus-visible { outline: 3px solid rgba(192, 42, 42, .4); outline-offset: 2px; }
+
+        /* ---------- phones: the unit on top, the words below ---------- */
+        @media (max-width: 820px) {
+            #shell { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr) auto; }
+            .at-home #shell { grid-template-rows: auto 24dvh minmax(0, 1fr); }
+            .at-pdf #shell { grid-template-rows: auto 0 minmax(0, 1fr); }
+            .at-pdf #shView { display: none; }
+            .at-pdf #shSide { grid-row: 3; }
+            #shBar img { height: 24px; margin: 9px 0; }
+            .at-card #shBar img, .at-free #shBar img { height: 18px; margin: 6px 0; }
+            #shView { padding: 8px 8px 0; }
+            #shHome { padding: 8px 20px max(20px, env(safe-area-inset-bottom)); }
+            #shHome > div { margin: 0; }
+            .sh-big { font-size: 28px; margin-bottom: 14px; }
+            .sh-seg { margin-bottom: 14px; }
+            .sh-pane { padding: 6px 20px max(12px, env(safe-area-inset-bottom)); }
+            .sh-scroll { padding-top: 10px; }
+            #shCard { flex: none; height: 236px; }
+            #shFree { flex: none; height: 150px; }
+            #shCardBody { padding: 2px 3px 0; }
+            #shStepTitle { font-size: 22px; margin-bottom: 4px; }
+            #shStepText { font-size: 15px; line-height: 1.4; }
+            #shStepText p { margin-bottom: 4px; }
+            #shSide #shExtras .sh-row { min-height: 40px; }
+            #shExtras { margin-top: 0; }
+            #shExtras .sh-list { margin-bottom: 1px; }
+            #shStepText kbd { min-width: 23px; height: 23px; font-size: 12px; }
+            .sh-actions { min-height: 50px; padding-top: 6px; }
+            #shDots b { width: 56px; }
+        }
+        /* ---------- phone held sideways ---------- */
+        @media (max-width: 950px) and (max-height: 480px) and (orientation: landscape) {
+            #shell, .at-home #shell, .at-pdf #shell { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); }
+            .at-pdf #shView { display: block; }
+            .at-pdf #shSide { grid-row: auto; }
+            #shBar img, .at-card #shBar img { height: 18px; margin: 6px 0; }
+            #shView { padding: 8px 0 8px max(8px, env(safe-area-inset-left)); }
+            #shCard, #shFree { flex: 1; height: auto; }
+            #shCardBody { padding-top: 4px; }
+        }
+        /* phones, either way up: the drawing sits beside the words */
+        @media (max-width: 820px), (max-width: 950px) and (max-height: 480px) {
+            #shStepTitle { font-size: 22px; margin-bottom: 4px; }
+            #shStepText { font-size: 15px; line-height: 1.4; }
+            #shStepText p { margin-bottom: 4px; }
+            #shStepText kbd { min-width: 23px; height: 23px; font-size: 12px; }
+            #shSide #shExtras .sh-row { min-height: 40px; }
+            #shExtras { margin-top: 0; }
+            #shExtras .sh-list { margin-bottom: 1px; }
+            #shSlide.sh-pic { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 14px; align-items: start; }
+            .sh-pic #shWords { display: contents; }
+            .sh-pic #shStepTitle, .sh-pic #shExtras { grid-column: 1 / -1; }
+            .sh-pic #shPic { margin: 0; }
+            .sh-pic #shPic svg { zoom: 1; width: auto; height: auto; max-height: 100px; max-width: 146px; }
+            #shSlide.sh-done { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 14px; align-items: center; }
+            .sh-done #shPic { order: 0; grid-row: 1; margin: 0; }
+            .sh-done #shPic svg { width: 44px; height: 44px; }
+            .sh-done #shExtras { grid-column: 1 / -1; }
+            .sh-actions { min-height: 50px; padding-top: 6px; }
+        }
+        @media (prefers-reduced-motion: reduce) { #shell .sh-from-right, #shell .sh-from-left, #shell .sh-nudge-left, #shell .sh-nudge-right { animation: none; } }
+
+        /* tools/guide-pdf/build-c100-guides.mjs photographs the console or the 3D view alone */
+        body.shot #shBar, body.shot #shSide { display: none !important; }
+        body.shot #shell { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); }
+        body.shot #shStage { background: #fff; }
+        body.shot #wzView .wz-stage { flex: none; height: 420px; }
     </style>
 </head>
-<body>
+<body class="shell at-home">
+<div id="shell">
+    <header id="shBar"><img src="assets/branding/binmaster-white.png" alt="BinMaster" width="256" height="60"></header>
+    <main id="shView">
+        <div id="shStage">
+            <img id="shArt" src="assets/c100-console-photo.webp" alt="BinMaster C-100 console" draggable="false">
+<div id="emulator-console-viewport" class="emulator-console-viewport hidden">
+    <div id="emulator-console-scaled" class="emulator-console-scaled">
+<!-- Interactive tutorial emulator (live screen + keys). Completion screen uses separate markup below. -->
+<div id="console-root" class="console-container hidden">
+    <div class="screw-bottom-left"></div>
+    <div class="screw-bottom-right"></div>
+    <div class="display-area">
+        <div class="screen-and-brand">
+            <div id="screen" class="screen"></div>
+            <div class="brand">
+                <div class="binmaster">
+                    <span class="bin">BIN</span><span class="master">MASTER</span><span class="registered">®</span>
+                </div>
+                <div class="smartbob"><span class="smartbob-long">SmartBob Console</span><span class="smartbob-short">C-100</span></div>
+                <div class="model">Model C-100</div>
+            </div>
+        </div>
+        <div class="keypad">
+            <button class="key up" data-key="up" onclick="navigate('up')">&#9650;</button>
+            <button class="key left" data-key="left" onclick="navigate('left')">&#9664;</button>
+            <button class="key right" data-key="right" onclick="navigate('right')">&#9654;</button>
+            <button class="key down" data-key="down" onclick="navigate('down')">&#9660;</button>
+            <button class="key x-mark" data-key="back" onclick="navigate('back')">&#10005;</button>
+            <button class="key check-mark" data-key="select" onclick="navigate('select')">&#10003;</button>
+        </div>
+    </div>
+</div>
+    </div>
+</div>
+            <div id="wzView">
+        <div class="wz-stage" id="wz-stage" aria-label="3D view of the C-100 terminals. Drag to turn it.">
+            <div class="wz-plane" id="wz-plane"></div>
+            <div class="wz-stage__tools">
+                <button type="button" class="wz-tool" id="wz-view-3d" aria-pressed="true">3D</button>
+                <button type="button" class="wz-tool" id="wz-view-flat" aria-pressed="false">Flat</button>
+                <button type="button" class="wz-tool hidden" id="wz-view-reset" aria-label="Reset the view"><svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9a5.2 5.2 0 1 0 1.6-3.7M5.2 2.6v3h3"/></svg></button>
+            </div>
+            <div class="wz-stage__hint">Drag to turn</div>
+            <div class="wz-verdict" id="wz-verdict" role="status" hidden></div>
+        </div>
+        <div class="wz-legend" id="wz-legend" aria-hidden="true">
+            <span data-kind="plus"><i class="wz-swatch wz-swatch--plus"></i>+</span>
+            <span data-kind="minus"><i class="wz-swatch wz-swatch--minus"></i>−</span>
+            <span data-kind="sh"><i class="wz-swatch wz-swatch--sh"></i>Shield (SH)</span>
+            <span data-kind="dry"><i class="wz-swatch wz-swatch--dry"></i>Dry contact</span>
+            <span data-kind="pwrpos"><i class="wz-swatch wz-swatch--pwrpos"></i>24 V +</span>
+            <span data-kind="pwrneg"><i class="wz-swatch wz-swatch--pwrneg"></i>24 V −</span>
+        </div>
+            </div>
+        </div>
+    </main>
+    <aside id="shSide">
+        <div class="sh-pane" id="shHome"><div>
+            <h1 class="sh-big">What do you need?</h1>
+            <div class="sh-seg" id="shModels" role="group" aria-label="C-100 model"></div>
+            <div id="shLists"></div>
+            <p class="sh-fine" id="shModelNote"></p>
+        </div></div>
+        <div class="sh-pane" id="shPdf">
+            <button type="button" class="sh-back" onclick="shGoHome()"><svg width="10" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 2L2 8l6 6"/></svg>Home</button>
+            <div class="sh-scroll"><h1 class="sh-big">PDF guides</h1><p class="sh-fine">Short, phone-sized. Copy a link to send it.</p><div id="pdf-list"></div></div>
+        </div>
+        <div class="sh-pane" id="shCard" role="region" aria-live="polite">
+            <button type="button" class="sh-back" onclick="shGoHome()"><svg width="10" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 2L2 8l6 6"/></svg><span id="shGuideTitle"></span></button>
+            <div class="sh-scroll" id="shCardBody"><div id="shSlide"><div id="shWords"><h2 id="shStepTitle"></h2><div id="shStepText"></div></div><div id="shPic"></div><div id="shExtras"></div></div></div>
+            <div class="sh-actions"><div id="shDots"></div><div id="shBtns"></div></div>
+        </div>
+        <div class="sh-pane" id="shFree">
+            <button type="button" class="sh-back" onclick="shGoHome()"><svg width="10" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 2L2 8l6 6"/></svg>Home</button>
+            <div class="sh-scroll"><h2 class="sh-big">Look around</h2><p>Press any key on the console.</p></div>
+        </div>
+    </aside>
+</div>
 
 <button type="button" class="tech-support-corner" id="tech-support-open" title="Agent: use the emulator without the guided walkthrough">Agent?</button>
 
@@ -3522,7 +3823,6 @@
                 <p class="troubleshoot-page__model">Short, phone-sized PDFs. Copy a link to send it.</p>
             </div>
         </div>
-        <div id="pdf-list"></div>
     </div>
 </div>
 <div id="pdf-toast" class="pdf-toast" role="status" aria-live="polite"></div>
@@ -3544,24 +3844,6 @@
                 <h1 id="wiring-title">Wiring Check</h1>
                 <p class="troubleshoot-page__model" id="wiring-sub">C-100 bottom terminal row</p>
             </div>
-        </div>
-        <div class="wz-stage" id="wz-stage" aria-label="3D view of the C-100 terminals. Drag to turn it.">
-            <div class="wz-plane" id="wz-plane"></div>
-            <div class="wz-stage__tools">
-                <button type="button" class="wz-tool" id="wz-view-3d" aria-pressed="true">3D</button>
-                <button type="button" class="wz-tool" id="wz-view-flat" aria-pressed="false">Flat</button>
-                <button type="button" class="wz-tool hidden" id="wz-view-reset" title="Back to the normal view">Reset</button>
-            </div>
-            <div class="wz-stage__hint">Drag to turn · right-drag or arrows to move · scroll or pinch to zoom</div>
-            <div class="wz-verdict" id="wz-verdict" role="status" hidden></div>
-        </div>
-        <div class="wz-legend" id="wz-legend" aria-hidden="true">
-            <span data-kind="plus"><i class="wz-swatch wz-swatch--plus"></i>+</span>
-            <span data-kind="minus"><i class="wz-swatch wz-swatch--minus"></i>−</span>
-            <span data-kind="sh"><i class="wz-swatch wz-swatch--sh"></i>Shield (SH)</span>
-            <span data-kind="dry"><i class="wz-swatch wz-swatch--dry"></i>Dry contact</span>
-            <span data-kind="pwrpos"><i class="wz-swatch wz-swatch--pwrpos"></i>24 V +</span>
-            <span data-kind="pwrneg"><i class="wz-swatch wz-swatch--pwrneg"></i>24 V −</span>
         </div>
         <div class="wz-step" aria-live="polite">
             <div class="wz-step__count" id="wz-step-count"></div>
@@ -3601,35 +3883,6 @@
     </div>
 </div>
 
-<div id="emulator-console-viewport" class="emulator-console-viewport hidden">
-    <div id="emulator-console-scaled" class="emulator-console-scaled">
-<!-- Interactive tutorial emulator (live screen + keys). Completion screen uses separate markup below. -->
-<div id="console-root" class="console-container hidden">
-    <div class="screw-bottom-left"></div>
-    <div class="screw-bottom-right"></div>
-    <div class="display-area">
-        <div class="screen-and-brand">
-            <div id="screen" class="screen"></div>
-            <div class="brand">
-                <div class="binmaster">
-                    <span class="bin">BIN</span><span class="master">MASTER</span><span class="registered">®</span>
-                </div>
-                <div class="smartbob"><span class="smartbob-long">SmartBob Console</span><span class="smartbob-short">C-100</span></div>
-                <div class="model">Model C-100</div>
-            </div>
-        </div>
-        <div class="keypad">
-            <button class="key up" data-key="up" onclick="navigate('up')">&#9650;</button>
-            <button class="key left" data-key="left" onclick="navigate('left')">&#9664;</button>
-            <button class="key right" data-key="right" onclick="navigate('right')">&#9654;</button>
-            <button class="key down" data-key="down" onclick="navigate('down')">&#9660;</button>
-            <button class="key x-mark" data-key="back" onclick="navigate('back')">&#10005;</button>
-            <button class="key check-mark" data-key="select" onclick="navigate('select')">&#10003;</button>
-        </div>
-    </div>
-</div>
-    </div>
-</div>
 
 <div id="tutorial-tooltip" class="tutorial-tooltip tutorial-hidden" role="dialog" aria-live="polite">
     <div class="tutorial-step" id="tutorial-step-count"></div>
@@ -4438,7 +4691,7 @@
             });
         });
 
-        if (!freePlayMode && !tutorialActive) {
+        if (!freePlayMode && !tutorialActive && !document.body.classList.contains('shell')) {
             openGuidePage();
         }
     }
@@ -5130,7 +5383,7 @@
         'CONFIG_HOPPER_HEIGHT': { type: 'input', label: 'HOPPER HEIGHT', unit: 'in feet:', value: '06.00', next: 'CONFIG_OUTLET_RADIUS' },
         'CONFIG_OUTLET_RADIUS': { type: 'input', label: 'OUTLET RADIUS', unit: 'in feet:', value: '01.00', next: 'CONFIG_SENSOR_OFFSET' },
         'CONFIG_SENSOR_OFFSET': { type: 'input', label: 'SENSOR OFFSET', unit: 'in feet:', value: '+00.00', next: 'CONFIG_PRODUCT_DENSITY' },
-        'CONFIG_PRODUCT_DENSITY': { type: 'input', label: 'PRODUCT DENSITY', unit: 'in lb/cu ft:', value: '020.00', next: 'CONFIG_SMARTBOB_MAX_DROP' },
+        'CONFIG_PRODUCT_DENSITY': { type: 'input', label: 'PRODUCT DENSITY', unit: 'in lb/cu ft:', value: '038.00', next: 'CONFIG_SMARTBOB_MAX_DROP' },
         'CONFIG_SMARTBOB_MAX_DROP': { type: 'select', items: ['Enabled', 'Disabled'], checked: 1, next: 'CONFIG_SMARTBOB_MAX_DROP_INPUT' },
         'CONFIG_SMARTBOB_MAX_DROP_INPUT': { type: 'input', label: 'SMARTBOB MAX DROP', unit: 'in feet:', value: '02.50', next: 'SETUP_VESSEL_SETUP' }, // Loop back to Vessel Setup to end configuration sequence
     };
@@ -5230,12 +5483,14 @@
         hopperHeight: '06.00',
         outletRadius: '01.00',
         sensorOffset: '+00.00',
-        productDensity: '020.00',
+        productDensity: '038.00',
         smartBobMaxDropEnabled: 'Disabled',
         smartBobMaxDrop: '02.50'
     };
     /** Per-sensor overrides when configuring one address (not "Set All"). Undefined => use globalVesselCanonical. */
     let vesselConfigBySensor = {};
+    /** Set All finished: the console goes back to Setup, not to the vessel list (MenuVesselSetup.c STATE_ARCHIVE_ALL). */
+    let setAllJustSaved = false;
     /** 'all' = Set All flow; otherwise the 3-digit sensor id being edited. */
     let vesselConfigEditScope = 'all';
 
@@ -5281,6 +5536,7 @@
             if (completedSetAll) {
                 globalVesselCanonical = cloneVesselConfig(vesselConfig);
                 vesselConfigBySensor = {};
+                setAllJustSaved = true;
             }
         } else {
             vesselConfigBySensor[vesselConfigEditScope] = cloneVesselConfig(vesselConfig);
@@ -5725,7 +5981,7 @@
         const m = menuData[stateKey];
         const raw = parseFloat(String(m.value).replace(/[^0-9.+-]/g, '')) || 0;
         const lbPerCuFt = isMetricUnits() ? raw / LB_PER_CUFT_TO_KG_PER_M3 : raw;
-        m.value = lbPerCuFt.toFixed(2).padStart(5, '0');
+        m.value = lbPerCuFt.toFixed(2).padStart(6, '0');   // up to 199.99
     }
 
     function applyDensityDisplayFromCanonical(stateKey) {
@@ -5734,11 +5990,11 @@
         const lb = parseFloat(m.value);
         if (isNaN(lb)) return;
         if (!isMetricUnits()) {
-            m.value = lb.toFixed(2).padStart(5, '0');
+            m.value = lb.toFixed(2).padStart(6, '0');
             return;
         }
         const kg = lb * LB_PER_CUFT_TO_KG_PER_M3;
-        m.value = kg.toFixed(2).padStart(5, '0');
+        m.value = kg.toFixed(2).padStart(7, '0');   // up to 3999.99
     }
 
     function syncInputDisplayForUnitIfNeeded() {
@@ -5803,44 +6059,46 @@
     let autoAddRemoveLastFound = null; // Track the last found sensor number
     let autoAddRemoveInterval = null;
     
+    /**
+     * MEASUREMENT_DATA_CalcCirc: height, volume and weight from the drop distance and this vessel's own settings.
+     * Weight = volume x product density, so changing the density changes the weight without a new measurement.
+     */
+    function computeMeasurement(cfg, drop) {
+        const num = (v, d) => { const n = parseFloat(v); return isNaN(n) ? d : n; };
+        const body = num(cfg.bodyHeight, 20), R = num(cfg.bodyRadius, 15), r = num(cfg.outletRadius, 1);
+        const cone = cfg.hopperPresent === 'No' ? 0 : num(cfg.hopperHeight, 6);
+        const density = num(cfg.productDensity, 38);
+        const capH = body + cone;
+        const headH = Math.max(0, Math.min(capH, drop + num(cfg.sensorOffset, 0)));
+        const prodH = capH - headH;
+        const coneVol = (a, b, h) => (a * a + b * b + a * b) * Math.PI * h / 3;
+        const capV = R * R * Math.PI * body + (cone ? coneVol(R, r, cone) : 0);
+        let headV = R * R * Math.PI * Math.min(headH, body);
+        if (cone) headV += coneVol(R, Math.min(R, (R - r) / cone * prodH + r), Math.max(0, headH - body));
+        const ratio = weightCalculationsEnabled ? headV / capV : headH / capH;
+        const seg = (pct, feet, vol) => ({ percent: pct.toFixed(1), feet: feet.toFixed(2), weight: (vol * density).toFixed(2) });
+        return { drop, product: seg((1 - ratio) * 100, prodH, capV - headV), headroom: seg(ratio * 100, headH, headV), capacity: seg(100, capH, capV) };
+    }
+
+    /** The C-100 works the numbers out each time it shows them, so a new density or size shows at once. */
+    function refreshMeasurementsForView() {
+        Object.keys(measurementData).forEach((id) => {
+            const m = measurementData[id];
+            if (m && typeof m.drop === 'number') measurementData[id] = computeMeasurement(getVesselConfigForSensor(id), m.drop);
+        });
+    }
+
+    /** Next pretend reading: near the last one, inside the vessel. */
+    function nextSimulatedDrop(sensorNum) {
+        const cfg = getVesselConfigForSensor(sensorNum);
+        const top = (parseFloat(cfg.bodyHeight) || 20) + (cfg.hopperPresent === 'No' ? 0 : (parseFloat(cfg.hopperHeight) || 0));
+        const last = measurementData[sensorNum] ? measurementData[sensorNum].drop : 2.59;
+        return Math.max(0.1, Math.min(top - 0.1, Math.round((last + Math.random() * 4 - 2) * 100) / 100));
+    }
+
     // Initialize measurement data for a sensor with default values
     function initializeMeasurementData(sensorNum) {
-        if (!measurementData[sensorNum]) {
-            // Default values based on vessel config
-            const cfg = getVesselConfigForSensor(sensorNum);
-            const bodyHeight = parseFloat(cfg.bodyHeight) || 20.0;
-            const hopperHeight = parseFloat(cfg.hopperHeight) || 6.0;
-            const totalHeight = bodyHeight + hopperHeight;
-            const headroom = 2.59; // Default headroom
-            const productHeight = totalHeight - headroom;
-            const productPercent = (productHeight / totalHeight) * 100;
-            const headroomPercent = (headroom / totalHeight) * 100;
-            const density = parseFloat(cfg.productDensity) || 20.0;
-            
-            // Calculate volumes and weights (simplified circular vessel calculation)
-            const radius = parseFloat(cfg.bodyRadius) || 1.0;
-            const productVolume = Math.PI * radius * radius * productHeight;
-            const headroomVolume = Math.PI * radius * radius * headroom;
-            const totalVolume = Math.PI * radius * radius * totalHeight;
-            
-            measurementData[sensorNum] = {
-                product: {
-                    percent: productPercent.toFixed(1),
-                    feet: productHeight.toFixed(2),
-                    weight: (productVolume * density).toFixed(2)
-                },
-                headroom: {
-                    percent: headroomPercent.toFixed(1),
-                    feet: headroom.toFixed(2),
-                    weight: (headroomVolume * density).toFixed(2)
-                },
-                capacity: {
-                    percent: '100.0',
-                    feet: totalHeight.toFixed(2),
-                    weight: (totalVolume * density).toFixed(2)
-                }
-            };
-        }
+        if (!measurementData[sensorNum]) measurementData[sensorNum] = computeMeasurement(getVesselConfigForSensor(sensorNum), 2.59);
         return measurementData[sensorNum];
     }
     
@@ -5871,65 +6129,8 @@
         renderScreen();
         
         measurementTimeout = setTimeout(() => {
-            const existingData = measurementData[sensorNum];
-            const cfg = getVesselConfigForSensor(sensorNum);
-            
-            // Calculate capacity from vessel config (stays constant)
-            const bodyHeight = parseFloat(cfg.bodyHeight) || 20.0;
-            const hopperHeight = parseFloat(cfg.hopperHeight) || 6.0;
-            const totalHeight = bodyHeight + hopperHeight;
-            const density = parseFloat(cfg.productDensity) || 20.0;
-            const radius = parseFloat(cfg.bodyRadius) || 1.0;
-            const totalVolume = Math.PI * radius * radius * totalHeight;
-            const capacityFeet = totalHeight;
-            const capacityWeight = totalVolume * density;
-            
-            // Determine new headroom
-            let newHeadroom;
-            if (existingData) {
-                // If we have existing data, vary headroom from current value
-                const headroomVariation = (Math.random() * 4 - 2).toFixed(2);
-                const currentHeadroom = parseFloat(existingData.headroom.feet);
-                newHeadroom = Math.max(0.1, Math.min(capacityFeet - 0.1, parseFloat((currentHeadroom + parseFloat(headroomVariation)).toFixed(2))));
-            } else {
-                // First measurement - start with a default headroom
-                const defaultHeadroom = 2.59;
-                const headroomVariation = (Math.random() * 4 - 2).toFixed(2);
-                newHeadroom = Math.max(0.1, Math.min(capacityFeet - 0.1, parseFloat((defaultHeadroom + parseFloat(headroomVariation)).toFixed(2))));
-            }
-            
-            // Product is calculated as Capacity - Headroom
-            const productHeight = capacityFeet - newHeadroom;
-            const productPercent = (productHeight / capacityFeet) * 100;
-            const headroomPercent = (newHeadroom / capacityFeet) * 100;
-            
-            // Calculate volumes
-            const productVolume = Math.PI * radius * radius * productHeight;
-            const headroomVolume = Math.PI * radius * radius * newHeadroom;
-            
-            // Calculate weights
-            const productWeight = productVolume * density;
-            const headroomWeight = headroomVolume * density;
-            
-            // Create or update measurement data - Capacity stays the same!
-            measurementData[sensorNum] = {
-                product: {
-                    percent: productPercent.toFixed(1),
-                    feet: productHeight.toFixed(2),
-                    weight: productWeight.toFixed(2)
-                },
-                headroom: {
-                    percent: headroomPercent.toFixed(1),
-                    feet: newHeadroom.toFixed(2),
-                    weight: headroomWeight.toFixed(2)
-                },
-                capacity: {
-                    percent: '100.0',
-                    feet: capacityFeet.toFixed(2),
-                    weight: capacityWeight.toFixed(2)
-                }
-            };
-            
+            measurementData[sensorNum] = computeMeasurement(getVesselConfigForSensor(sensorNum), nextSimulatedDrop(sensorNum));
+
             showingMeasuring = false;
             isMeasuring = false;
             renderScreen();
@@ -5939,38 +6140,7 @@
     
     /** Compute and store measurement for one sensor (shared with measure-all sequence). */
     function applyMeasurementForSensor(sensorNum) {
-        const cfg = getVesselConfigForSensor(sensorNum);
-        const bodyHeight = parseFloat(cfg.bodyHeight) || 20.0;
-        const hopperHeight = parseFloat(cfg.hopperHeight) || 6.0;
-        const totalHeight = bodyHeight + hopperHeight;
-        const density = parseFloat(cfg.productDensity) || 20.0;
-        const radius = parseFloat(cfg.bodyRadius) || 1.0;
-        const totalVolume = Math.PI * radius * radius * totalHeight;
-        const capacityFeet = totalHeight;
-        const existingData = measurementData[sensorNum];
-        let newHeadroom;
-        if (existingData) {
-            const headroomVariation = (Math.random() * 4 - 2).toFixed(2);
-            const currentHeadroom = parseFloat(existingData.headroom.feet);
-            newHeadroom = Math.max(0.1, Math.min(capacityFeet - 0.1, parseFloat((currentHeadroom + parseFloat(headroomVariation)).toFixed(2))));
-        } else {
-            const defaultHeadroom = 2.59;
-            const headroomVariation = (Math.random() * 4 - 2).toFixed(2);
-            newHeadroom = Math.max(0.1, Math.min(capacityFeet - 0.1, parseFloat((defaultHeadroom + parseFloat(headroomVariation)).toFixed(2))));
-        }
-        const productHeight = capacityFeet - newHeadroom;
-        const productPercent = (productHeight / capacityFeet) * 100;
-        const headroomPercent = (newHeadroom / capacityFeet) * 100;
-        const productVolume = Math.PI * radius * radius * productHeight;
-        const headroomVolume = Math.PI * radius * radius * newHeadroom;
-        const productWeight = productVolume * density;
-        const headroomWeight = headroomVolume * density;
-        const capacityWeight = totalVolume * density;
-        measurementData[sensorNum] = {
-            product: { percent: productPercent.toFixed(1), feet: productHeight.toFixed(2), weight: productWeight.toFixed(2) },
-            headroom: { percent: headroomPercent.toFixed(1), feet: newHeadroom.toFixed(2), weight: headroomWeight.toFixed(2) },
-            capacity: { percent: '100.0', feet: capacityFeet.toFixed(2), weight: capacityWeight.toFixed(2) }
-        };
+        measurementData[sensorNum] = computeMeasurement(getVesselConfigForSensor(sensorNum), nextSimulatedDrop(sensorNum));
     }
 
     /**
@@ -6096,7 +6266,14 @@
 
     // --- RENDER FUNCTION ---
     function renderScreen() {
+        if (setAllJustSaved && currentState === 'SETUP_VESSEL_SETUP') {
+            currentState = 'SETUP';
+            history = ['MAIN_MENU'];
+            selectedIndex = Math.max(0, menuData['SETUP'].items().indexOf('Vessel Setup'));
+        }
+        setAllJustSaved = false;
         ensureTutorialSensorsOnMeasureView();
+        if (currentState.indexOf('MEASURE_VIEW') === 0) refreshMeasurementsForView();
         if (currentState === 'SETUP_MEASUREMENT_FORMAT') {
             clampMeasurementFormatToWeightMode();
         }
@@ -6457,6 +6634,7 @@
     }
 
     function fitConsoleScale() {
+        if (document.body.classList.contains('shell')) { shFitConsole(); return; }
         const vp = document.getElementById('emulator-console-viewport');
         const scaled = document.getElementById('emulator-console-scaled');
         const root = document.getElementById('console-root');
@@ -6514,79 +6692,154 @@
      * from ▼/▲ to ✓ by itself once X is highlighted).
      */
 
-    /** Quick Start: find sensors, enter the silo size, read the level. */
-    const tutorialSteps = [
-        {
-            goal: 'Get started',
-            state: 'WELCOME',
-            title: function tutorialWelcomeTitle() {
-                if (selectedDevice === 'C100-R') return 'C-100-R Quick Start';
-                if (selectedDevice === 'C100-SB') return 'C-100-SB Quick Start';
-                return 'C-100 Quick Start';
-            },
-            message: 'Follow the red circle. It always sits on the next key to press. Press any key to begin.',
-            action: 'any',
-            target: '#screen'
-        },
-        { goal: 'Find sensors', state: 'MAIN_MENU', title: 'Open Setup', message: 'Press ▼ to highlight Setup, then press ✓.', action: 'select', targetLabel: 'Setup' },
-        { state: 'SETUP', title: 'Auto Add/Remove', message: 'Press ▼ to Auto Add/Remove, then ✓. The console looks for every sensor on the SB-485 line.', action: 'select', targetLabel: 'Auto Add/Remove' },
-        // Require scan to have finished (past NUM_SENSORS_SUPPORTED), not just !scanning — before startAutoAddRemoveScanning(),
-        // scanning is still false for one render; the extra maybeAutoAdvanceTutorial() after pending would skip
-        // this step early and allow back while the scan is running.
-        { state: 'SETUP_AUTO_ADD_REMOVE', title: 'Scanning…', message: 'Wait for "Finished."', action: 'wait', target: '#screen', advanceWhen: () => currentState === 'SETUP_AUTO_ADD_REMOVE' && !autoAddRemoveScanning && autoAddRemoveCurrentSensor > getAutoAddRemoveScanLimit() },
-        { state: 'SETUP_AUTO_ADD_REMOVE', title: 'Sensors found', message: 'Press ✕ to go back to Setup.', action: 'back', target: '#screen' },
-        { goal: 'Enter silo size', state: 'SETUP', title: 'Weight Calculations', message: 'Press ▼ to Weight Calculations, then ✓.', action: 'select', targetLabel: 'Weight Calculations' },
-        { state: 'SETUP_WEIGHT_CALCULATIONS', title: 'Turn it on', message: 'Press ✓ on Enabled. Now the console can show weight and volume.', action: 'select', targetLabel: 'Enabled' },
-        { state: 'SETUP', title: 'Vessel Setup', message: 'Press ▼ to Vessel Setup, then ✓.', action: 'select', targetLabel: 'Vessel Setup' },
-        { state: 'SETUP_VESSEL_SETUP', title: 'Set All', message: 'Press ✓ on Set All. Every sensor gets the same silo size.', action: 'select', targetIndex: 0 },
-        { state: 'CONFIG_VESSEL_SHAPE', title: 'Shape', message: 'Round silo? Press ✓ on Circular.', action: 'select', targetIndex: 0 },
-        { state: 'CONFIG_BODY_HEIGHT', title: 'Body Height', message: 'Top of the cone to the top weld seam. ◀ ▶ picks a digit, ▲ ▼ changes it. Press ✓ when done.', action: 'select', selector: '.input-value' },
-        { state: 'CONFIG_BODY_RADIUS', title: 'Body Radius', message: 'Half the silo width. A 30 ft silo is 15 ft. Press ✓.', action: 'select', selector: '.input-value' },
-        { state: 'CONFIG_HOPPER_PRESENT', title: 'Cone', message: 'Has a cone (hopper) at the bottom? Press ✓ on Yes.', action: 'select', targetIndex: 0 },
-        { state: 'CONFIG_HOPPER_HEIGHT', title: 'Cone Height', message: 'Enter the cone height. Press ✓.', action: 'select', selector: '.input-value' },
-        { state: 'CONFIG_OUTLET_RADIUS', title: 'Outlet Radius', message: 'Half the width of the opening at the bottom of the cone. Press ✓.', action: 'select', selector: '.input-value' },
-        { state: 'CONFIG_SENSOR_OFFSET', title: 'Sensor Offset', message: 'Usually 0. Sensor 3 ft inside the silo: +03.00. Raised 3 ft above it: −03.00. Press ✓.', action: 'select', selector: '.input-value' },
-        { state: 'CONFIG_PRODUCT_DENSITY', title: 'Product Density', message: 'What 1 cubic foot of your product weighs (lb). Press ✓.', action: 'select', selector: '.input-value' },
-        { state: 'CONFIG_SMARTBOB_MAX_DROP', title: 'Max Drop', message: 'How far the bob may drop. Press ▲ to Enabled, then ✓.', action: 'select', targetIndex: 0, skipWhen: () => selectedDevice === 'C100-R' },
-        { state: 'CONFIG_SMARTBOB_MAX_DROP_INPUT', title: 'Max Drop', message: 'Usually the silo height or the top of the cone. Press ✓.', action: 'select', selector: '.input-value', skipWhen: () => selectedDevice === 'C100-R' },
-        { goal: 'Read the level', state: 'SETUP_VESSEL_SETUP', title: 'Saved', message: 'Press ✕ to go back.', action: 'back', target: '#screen' },
-        { state: 'SETUP', title: 'Main Menu', message: 'Press ✕ again.', action: 'back', target: '#screen' },
-        { state: 'MAIN_MENU', title: 'Measure/View', message: 'Press ▲ to Measure/View, then ✓.', action: 'select', targetLabel: 'Measure/View' },
-        { state: 'MEASURE_VIEW_PROD', title: 'Measure All', message: 'Press ✓ on Measure All.', action: 'select', targetIndex: 0 },
-        { state: 'MEASURE_VIEW_PROD', title: 'Measuring…', message: 'Each sensor shows its level when it is done.', action: 'wait', target: '#screen', advanceWhen: () => currentState === 'MEASURE_VIEW_PROD' && !measureAllInProgress },
-        { state: 'MEASURE_VIEW_PROD', title: 'Pick a sensor', message: 'Press ▼ to a sensor, then ✓ to see its details.', action: 'select', targetIndex: 1 },
-        { state: 'MEASURE_VIEW_PRODUCT_DETAIL', title: 'Product', message: 'How much is in the bin. Press ▶.', action: 'right', keyTarget: 'right' },
-        { state: 'MEASURE_VIEW_CAPACITY_DETAIL', title: 'Capacity', message: 'How much the bin holds when full. Press ▶.', action: 'right', keyTarget: 'right' },
-        { state: 'MEASURE_VIEW_HEADROOM_DETAIL', title: 'Headroom', message: 'The empty space above the product. Press ✕.', action: 'back', target: '#screen' },
-        { state: 'MEASURE_VIEW_PROD', title: 'All done', message: 'Press ✕ to finish.', action: 'back', target: '#screen' }
-    ];
-
-    /** C-50 Setup → scan → "Auto assigning..." → I/O Assignment. Shared by Add a C-50 and the C-50 Not Found rescan. */
-    const C50_SCAN_STEPS = [
-        { goal: 'Turn on the C-50', state: 'MAIN_MENU', title: 'Open Setup', message: 'Press ▼ to Setup, then ✓.', action: 'select', targetLabel: 'Setup' },
-        { state: 'SETUP', title: 'C-50 Setup', message: 'Press ▼ to C-50 Setup, then ✓.', action: 'select', targetLabel: 'C-50 Setup' },
-        { state: 'SETUP_C50_SETUP', title: 'Turn it on', message: 'Press ✓ on Enabled.', action: 'select', targetLabel: 'Enabled' },
-        { state: 'SETUP_C50_SCANNING', title: 'Searching…', message: 'The C-100 finds the C-50, then gives each sensor a port. Just wait.', action: 'wait', target: '#screen', hideCircle: true, advanceWhen: () => currentState === 'SETUP_IO_ASSIGNMENT' && c50SetupEnabled }
-    ];
-
-    /**
-     * Add a C-50: wiring check (3D pages), C-50 Setup scan. The C-100 auto-assigns ports in sensor-list
-     * order (001 → 1:0:0, 004 → 1:0:1, 009 → 1:0:2), then the guide shows how to change one.
+    /*
+     * HOW CARDS ARE WRITTEN (same voice as the SmartBob guide)
+     * title: plain words, what this moment is about.
+     * message: 'What to do.|Why, or one helpful fact.'  Keys (▲ ▼ ◀ ▶ ✓ ✕) are drawn as keys; *words* on the console are bold.
+     * pic: a small drawing beside the words (see shPic).
      */
-    const ADD_C50_STEPS = C50_SCAN_STEPS.concat([
-        { goal: 'Check the ports', state: 'SETUP_IO_ASSIGNMENT', title: 'Ports given', message: 'Done for you: each sensor got the next free port. To change one, press ▼ to 004, then ✓.', action: 'select', targetLabel: '004' },
-        { state: 'SETUP_EXPAN_IO_ASSIGNMENT', title: 'Pick a port', message: 'The ✔ is its port now. Press ▼ to 1 : 0 : 3, then ✓.', action: 'select', targetLabel: '1 : 0 : 3' },
-        { state: 'SETUP_IO_ASSIGNMENT', title: 'Changed', message: 'Sensor 004 now uses port 3. Press ✕ to finish.', action: 'back', target: '#screen' }
+    const SKIP_ON_RADAR = () => selectedDevice === 'C100-R';
+
+    /** One card for "keep pressing": screens the reader leaves alone, until `state` shows. */
+    function keepPressingTo(state, step) {
+        return Object.assign({ action: 'select', advanceWhen: () => currentState === state }, step);
+    }
+
+    const toSetup = (goal) => ({ goal, state: 'MAIN_MENU', title: 'Open Setup', message: 'Press ▼ to *Setup*, then ✓.', action: 'select', targetLabel: 'Setup' });
+    const toVessels = (goal) => ({ goal, state: 'SETUP', title: 'Open Vessel Setup', message: 'Press ▼ to *Vessel Setup*, then ✓.', action: 'select', targetLabel: 'Vessel Setup' });
+    const weightOn = () => [
+        { state: 'SETUP', title: 'Show weight, not just height', message: 'Press ▼ to *Weight Calculations*, then ✓.', action: 'select', targetLabel: 'Weight Calculations' },
+        { state: 'SETUP_WEIGHT_CALCULATIONS', title: 'Turn it on', message: 'Press ✓ on *Enabled*.', action: 'select', targetLabel: 'Enabled' }
+    ];
+
+    /** The silo questions, in the console's order. `v` = example numbers to enter; `choose` = the reader picks shape and cone. */
+    function siloSteps(v, choose) {
+        v = v || {};
+        const noCone = () => choose && menuData['CONFIG_HOPPER_PRESENT'].checked === 1;
+        const pick = choose ? {} : { targetIndex: 0 };
+        const num = (state, title, message, pic, value, more) =>
+            Object.assign({ state, title, message, pic, action: 'select', selector: '.input-value' }, value ? { setValue: value } : {}, more || {});
+        return [
+            Object.assign({ goal: 'Silo size', state: 'CONFIG_VESSEL_SHAPE', title: 'What shape is it?', message: choose ? 'Pick one, then ✓.' : 'Press ✓ on *Circular*.', pic: 'shape', action: 'select' }, pick),
+            num('CONFIG_BODY_HEIGHT', 'How tall?', (v.height ? 'Set ' + parseInt(v.height, 10) + ' ft' : 'Set the height') + ', then ✓.|◀ ▶ moves. ▲ ▼ changes.', 'height', v.height),
+            num('CONFIG_BODY_RADIUS', 'How wide?', (v.radius ? 'Set ' + parseInt(v.radius, 10) : 'Set *half* the width') + ', then ✓.|' + (v.radius ? 'It asks for half. A ' + 2 * parseInt(v.radius, 10) + ' ft silo is ' + parseInt(v.radius, 10) + '.' : 'A 30 ft silo is 15.'), 'radius', v.radius),
+            Object.assign({ state: 'CONFIG_HOPPER_PRESENT', title: 'Does it have a cone?', message: choose ? 'Pick *Yes* or *No*, then ✓.' : 'Press ✓ on *Yes*.', pic: 'cone', action: 'select' }, pick),
+            num('CONFIG_HOPPER_HEIGHT', 'How tall is the cone?', 'Set it, then ✓.', 'coneHeight', null, { skipWhen: noCone }),
+            num('CONFIG_OUTLET_RADIUS', 'How wide is the opening?', 'Set *half* the width, then ✓.', 'outlet', null, { skipWhen: noCone }),
+            num('CONFIG_SENSOR_OFFSET', 'Where is the sensor?', 'Level with the top? Leave 0. Press ✓.|3 ft below is +3. 3 ft above is −3.', 'offset'),
+            num('CONFIG_PRODUCT_DENSITY', 'How heavy is the product?', (v.density ? 'Set ' + parseInt(v.density, 10) + ', then ✓.|' : 'Set the weight of 1 cubic foot, then ✓.|') + 'Corn is about 45 lb. Wheat, 48.', 'density', v.density),
+            { state: 'CONFIG_SMARTBOB_MAX_DROP', title: 'Set a drop limit', message: 'Pick *Enabled*, then ✓.', pic: 'drop', action: 'select', targetIndex: 0, skipWhen: SKIP_ON_RADAR },
+            num('CONFIG_SMARTBOB_MAX_DROP_INPUT', 'How far can the bob drop?', 'Set it, then ✓.|Usually the silo height.', 'drop', null, { skipWhen: SKIP_ON_RADAR })
+        ];
+    }
+
+    /** Quick start: find sensors, describe the silo, take a reading. */
+    const tutorialSteps = [
+        { goal: 'Start', state: 'WELCOME', title: 'Let’s set up your C-100', message: 'Press any key.|The red ring shows the next key.', action: 'any', target: '#screen' },
+        toSetup('Sensors'),
+        { state: 'SETUP', title: 'Find your sensors', message: 'Press ▼ to *Auto Add/Remove*, then ✓.', action: 'select', targetLabel: 'Auto Add/Remove' },
+        // Require scan to have finished (past NUM_SENSORS_SUPPORTED), not just !scanning — before startAutoAddRemoveScanning(),
+        // scanning is still false for one render, and the guide would skip this step early.
+        { state: 'SETUP_AUTO_ADD_REMOVE', title: 'Looking for sensors', message: 'Wait for *Finished*.', action: 'wait', target: '#screen', hideCircle: true, advanceWhen: () => currentState === 'SETUP_AUTO_ADD_REMOVE' && !autoAddRemoveScanning && autoAddRemoveCurrentSensor > getAutoAddRemoveScanLimit() },
+        { state: 'SETUP_AUTO_ADD_REMOVE', title: 'Found them', message: 'Press ✕.', action: 'back', target: '#screen' }
+    ].concat(weightOn(), [
+        toVessels('Silo size'),
+        { state: 'SETUP_VESSEL_SETUP', title: 'Every silo the same?', message: 'Press ✓ on *Set All*.|Different sizes? Use Set up one vessel.', action: 'select', targetIndex: 0 }
+    ], siloSteps(), [
+        { goal: 'Reading', state: 'SETUP', title: 'Saved', message: 'Press ✕.', action: 'back', target: '#screen' },
+        { state: 'MAIN_MENU', title: 'Take a reading', message: 'Press ▲ to *Measure/View*, then ✓.', action: 'select', targetLabel: 'Measure/View' },
+        { state: 'MEASURE_VIEW_PROD', title: 'Measure every silo', message: 'Press ✓ on *Measure All*.', action: 'select', targetIndex: 0 },
+        { state: 'MEASURE_VIEW_PROD', title: 'Measuring', message: 'This takes a moment.', action: 'wait', target: '#screen', hideCircle: true, advanceWhen: () => currentState === 'MEASURE_VIEW_PROD' && !measureAllInProgress },
+        { state: 'MEASURE_VIEW_PROD', title: 'Look at one silo', message: 'Press ▼ to a sensor, then ✓.', action: 'select', targetIndex: 1 },
+        { state: 'MEASURE_VIEW_PRODUCT_DETAIL', title: 'Product', message: 'Press ▶.|What’s in the silo now.', pic: 'product', action: 'right', keyTarget: 'right' },
+        { state: 'MEASURE_VIEW_CAPACITY_DETAIL', title: 'Capacity', message: 'Press ▶.|What it holds when full.', pic: 'capacity', action: 'right', keyTarget: 'right' },
+        { state: 'MEASURE_VIEW_HEADROOM_DETAIL', title: 'Headroom', message: 'Press ✕.|The empty space on top.', pic: 'headroom', action: 'back', target: '#screen' }
     ]);
 
-    /** Change C-50 Ports: the C-50 is set up and auto-assigned (004 is on 1:0:1); move 004 to the free port 1:0:3. */
-    const ASSIGN_OUTPUT_STEPS = [
-        { goal: 'Open I/O Assignment', state: 'MAIN_MENU', title: 'Open Setup', message: 'Press ▼ to Setup, then ✓.', action: 'select', targetLabel: 'Setup' },
-        { state: 'SETUP', title: 'I/O Assignment', message: 'Press ▼ to I/O Assignment, then ✓.', action: 'select', targetLabel: 'I/O Assignment' },
-        { goal: 'Move a sensor', state: 'SETUP_IO_ASSIGNMENT', title: 'Pick the sensor', message: 'Each row shows a sensor and its port. Press ▼ to 004, then ✓.', action: 'select', targetLabel: '004' },
-        { state: 'SETUP_EXPAN_IO_ASSIGNMENT', title: 'Pick the new port', message: 'The ✔ is its port now. Press ▼ to 1 : 0 : 3, then ✓.', action: 'select', targetLabel: '1 : 0 : 3' },
-        { state: 'SETUP_IO_ASSIGNMENT', title: 'Moved', message: 'Move the PLC wires to port 3 too. Press ✕ to finish.', action: 'back', target: '#screen' }
+    /** C-50 Setup → scan → "Auto assigning..." → I/O Assignment. Shared by Add a C-50 and the C-50 not found rescan. */
+    const C50_SCAN_STEPS = [
+        toSetup('Turn on the C-50'),
+        { state: 'SETUP', title: 'Open C-50 Setup', message: 'Press ▼ to *C-50 Setup*, then ✓.', action: 'select', targetLabel: 'C-50 Setup' },
+        { state: 'SETUP_C50_SETUP', title: 'Turn it on', message: 'Press ✓ on *Enabled*.', action: 'select', targetLabel: 'Enabled' },
+        { state: 'SETUP_C50_SCANNING', title: 'Looking for the C-50', message: 'Just wait.|It also gives each sensor a port.', action: 'wait', target: '#screen', hideCircle: true, advanceWhen: () => currentState === 'SETUP_IO_ASSIGNMENT' && c50SetupEnabled }
     ];
+
+    /** Move sensor 004 from port 1 to port 3 (I/O Assignment is open). */
+    const movePort = (goal, title) => [
+        { goal, state: 'SETUP_IO_ASSIGNMENT', title, message: 'To move one, press ▼ to *004*, then ✓.', pic: 'portsBefore', action: 'select', targetLabel: '004' },
+        { state: 'SETUP_EXPAN_IO_ASSIGNMENT', title: 'Move it to port 3', message: 'Press ▼ to *1 : 0 : 3*, then ✓.|C-50 number 1, slot 0, port 3.', pic: 'portsMove', action: 'select', targetLabel: '1 : 0 : 3' },
+        { state: 'SETUP_IO_ASSIGNMENT', title: 'Moved', message: 'Move its PLC wires to port 3 too. Press ✕.', pic: 'portsAfter', action: 'back', target: '#screen' }
+    ];
+
+    const ADD_C50_STEPS = C50_SCAN_STEPS.concat(movePort('Ports', 'Every sensor has a port'));
+
+    /** Change C-50 ports: the C-50 is set up and auto-assigned (004 is on 1:0:1); move 004 to the free port 1:0:3. */
+    const ASSIGN_OUTPUT_STEPS = [
+        toSetup('Ports'),
+        { state: 'SETUP', title: 'Open I/O Assignment', message: 'Press ▼ to *I/O Assignment*, then ✓.', action: 'select', targetLabel: 'I/O Assignment' }
+    ].concat(movePort('Ports', 'Pick the sensor'));
+
+    /** Set up one vessel: only 004 gets a new size and density. */
+    const ONE_VESSEL_STEPS = [toSetup('Vessel')].concat(weightOn(), [
+        toVessels('Vessel'),
+        { state: 'SETUP_VESSEL_SETUP', title: 'Pick just one', message: 'Press ▼ to *004*, then ✓.|Set All would change every vessel.', action: 'select', targetLabel: '004' }
+    ], siloSteps({ height: '030.00', radius: '12.00', density: '045.00' }), [
+        { goal: 'Saved', state: 'SETUP_VESSEL_SETUP', title: 'Only 004 changed', message: 'Press ✕.|Repeat for each different vessel.', action: 'back', target: '#screen' }
+    ]);
+
+    /** Set the bulk density of one vessel, keeping its size. */
+    const BULK_DENSITY_STEPS = [toSetup('Density')].concat(weightOn(), [
+        toVessels('Density'),
+        { state: 'SETUP_VESSEL_SETUP', title: 'Pick the vessel', message: 'Press ▼ to *001*, then ✓.|Each vessel has its own density.', action: 'select', targetLabel: '001' },
+        keepPressingTo('CONFIG_PRODUCT_DENSITY', { title: 'Skip past the size', message: 'Keep pressing ✓ until you see *Product Density*.' }),
+        { state: 'CONFIG_PRODUCT_DENSITY', title: 'What does 1 cubic foot weigh?', message: 'Set 48 for wheat, then ✓.|Pounds per bushel ÷ 1.244.', pic: 'density', action: 'select', selector: '.input-value', setValue: '048.00' },
+        keepPressingTo('SETUP_VESSEL_SETUP', { title: 'Save it', message: 'Keep pressing ✓ until the list is back.', skipWhen: SKIP_ON_RADAR }),
+        { goal: 'Saved', state: 'SETUP_VESSEL_SETUP', title: 'Saved for 001', message: 'Press ✕.|Set All copies the size too. Use it only if every vessel is the same.', action: 'back', target: '#screen' }
+    ]);
+
+    /** Weight reads heavy or light: check the level, then correct the density. 10,000 cu ft at 40 lb reads 400,000 lb; the real weight is 480,000. */
+    const WEIGHT_OFF_STEPS = [
+        { goal: 'Compare', state: 'MAIN_MENU', title: 'Read the weight', message: 'Press ✓ on *Measure/View*.', action: 'select', targetLabel: 'Measure/View' },
+        { state: 'MEASURE_VIEW_PROD', title: 'This one reads light', message: 'Press ▼ to *001*, then ✓.|Your scale tickets are the real weight.', pic: 'compareLight', action: 'select', targetIndex: 1 },
+        { goal: 'Level', state: 'MEASURE_VIEW_PRODUCT_DETAIL', title: 'Check the level first', message: 'Press ▶.', action: 'right', keyTarget: 'right' },
+        { state: 'MEASURE_VIEW_CAPACITY_DETAIL', title: 'One more', message: 'Press ▶.', action: 'right', keyTarget: 'right' },
+        { state: 'MEASURE_VIEW_HEADROOM_DETAIL', title: 'Measure this with a tape', message: 'Same as the console? Press ✕.|Then the level is right, and only the density is off.', pic: 'headroom', action: 'back', target: '#screen' },
+        { state: 'MEASURE_VIEW_PROD', title: 'The level is right', message: 'Press ✕.', action: 'back', target: '#screen' },
+        toSetup('Density'),
+        toVessels('Density'),
+        { state: 'SETUP_VESSEL_SETUP', title: 'Pick the vessel', message: 'Press ▼ to *001*, then ✓.', action: 'select', targetLabel: '001' },
+        keepPressingTo('CONFIG_PRODUCT_DENSITY', { title: 'Skip past the size', message: 'Keep pressing ✓ until you see *Product Density*.' }),
+        { state: 'CONFIG_PRODUCT_DENSITY', title: 'Work out the new number', message: 'Set 48, then ✓.|Too light goes up. Too heavy goes down.', pic: 'math', action: 'select', selector: '.input-value', setValue: '048.00' },
+        keepPressingTo('SETUP_VESSEL_SETUP', { title: 'Save it', message: 'Keep pressing ✓ until the list is back.', skipWhen: SKIP_ON_RADAR }),
+        { goal: 'Check', title: 'Go back', message: 'Press ✕ until you see the Main Menu.', action: 'back', target: '#screen', advanceWhen: () => currentState === 'MAIN_MENU' },
+        { state: 'MAIN_MENU', title: 'Look again', message: 'Press ▲ to *Measure/View*, then ✓.', action: 'select', targetLabel: 'Measure/View' },
+        { state: 'MEASURE_VIEW_PROD', title: 'Now it matches', message: 'Press ✕.', pic: 'compareRight', action: 'back', target: '#screen' }
+    ];
+
+    /** Three sensors, all vessels 20 ft + 6 ft cone, density `lb`; Max Drop already set. */
+    function prepVessels(lb, weightOn) {
+        enabledSensors = ['001', '004', '009'];
+        Object.assign(vesselConfig, { productDensity: lb, smartBobMaxDropEnabled: 'Enabled', smartBobMaxDrop: '26.00' });
+        globalVesselCanonical = cloneVesselConfig(vesselConfig);
+        vesselConfigBySensor = {};
+        applyVesselConfigToMenuData(vesselConfig);
+        if (weightOn) { weightCalculationsEnabled = true; measurementFormat = 'Pound'; }
+    }
+
+    const WEIGHT_OFF_GUIDE = {
+        id: 'weight-off',
+        steps: WEIGHT_OFF_STEPS,
+        start: 'MAIN_MENU',
+        prep: () => {
+            prepVessels('040.00', true);
+            const cap = parseFloat(computeMeasurement(globalVesselCanonical, 0).capacity.weight) / 40;
+            const dropFor = (cuFt) => (cap - cuFt) / (Math.PI * 15 * 15);
+            measurementData = {};
+            [['001', 10000], ['004', 8000], ['009', 12000]].forEach(([id, v]) => { measurementData[id] = computeMeasurement(globalVesselCanonical, dropFor(v)); });
+        },
+        doneTitle: 'The weight is right',
+        doneLine: 'Check it again after the next load.'
+    };
 
     /**
      * Guide list shown after the model is picked. `wiring` opens the 3D wiring check first.
@@ -6599,8 +6852,28 @@
             hint: 'Find sensors, enter the silo size, read the level.',
             steps: tutorialSteps,
             start: 'WELCOME',
-            doneTitle: 'Setup Complete',
-            doneLine: 'Sensors found, silo size saved, levels read.'
+            doneTitle: 'You’re set up',
+            doneLine: 'Your C-100 finds each sensor and reads each silo.'
+        },
+        {
+            id: 'one-vessel',
+            label: 'Set Up One Vessel',
+            hint: 'Give one vessel its own size and density.',
+            steps: ONE_VESSEL_STEPS,
+            start: 'MAIN_MENU',
+            prep: () => { prepVessels('038.00'); },
+            doneTitle: 'Vessel saved',
+            doneLine: '004 has its own size and density now.|Set All would write over it.'
+        },
+        {
+            id: 'bulk-density',
+            label: 'Set the Bulk Density',
+            hint: 'Tell the console what your product weighs.',
+            steps: BULK_DENSITY_STEPS,
+            start: 'MAIN_MENU',
+            prep: () => { prepVessels('038.00'); },
+            doneTitle: 'Density saved',
+            doneLine: 'The weight uses your number from now on.'
         },
         {
             id: 'add-c50',
@@ -6610,8 +6883,8 @@
             start: 'MAIN_MENU',
             wiring: ['c50', 'c50ports'],
             prep: () => { ensureGuideSensors(); },
-            doneTitle: 'C-50 Added',
-            doneLine: 'The C-100 gave each sensor a port. Sensor 004 moved to port 3.'
+            doneTitle: 'The C-50 is ready',
+            doneLine: 'Each sensor sends its level to your PLC.'
         },
         {
             id: 'assign-outputs',
@@ -6620,8 +6893,8 @@
             steps: ASSIGN_OUTPUT_STEPS,
             start: 'MAIN_MENU',
             prep: () => { ensureGuideSensors(); ensureGuideC50Ready(); },
-            doneTitle: 'Port Changed',
-            doneLine: 'Sensor 004 now uses C-50 port 3.'
+            doneTitle: 'Port changed',
+            doneLine: 'Sensor 004 uses port 3 now.'
         }
     ];
 
@@ -6710,6 +6983,14 @@
             flow: 'assign-outputs'
         },
         {
+            id: 'weight-off',
+            label: 'Weight Is Too Heavy or Too Light',
+            hint: 'The weight does not match your scale tickets. Check the level, then the density.',
+            kind: 'walkthrough',
+            allModels: true,
+            guide: WEIGHT_OFF_GUIDE
+        },
+        {
             id: 'silo-dimensions',
             label: 'Silo Reading Incorrectly',
             hint: 'Capacity or weight does not match the silo. Walk through Vessel Setup.',
@@ -6718,68 +6999,48 @@
         }
     ];
 
-    /** Live walkthrough: Setup → Vessel Setup → Set All → silo dimensions. */
-    const SILO_DIMENSION_STEPS = [
-        { goal: 'Turn on weight', state: 'MAIN_MENU', title: 'Open Setup', message: 'Press ▼ to highlight Setup, then press ✓.', action: 'select', targetLabel: 'Setup' },
-        { state: 'SETUP', title: 'Weight Calculations', message: 'Press ▼ until Weight Calculations is highlighted, then ✓.', action: 'select', targetLabel: 'Weight Calculations' },
-        { state: 'SETUP_WEIGHT_CALCULATIONS', title: 'Turn it on', message: 'Press ✓ on Enabled. This unlocks the full Vessel Setup.', action: 'select', targetLabel: 'Enabled' },
-        { goal: 'Enter silo size', state: 'SETUP', title: 'Vessel Setup', message: 'Press ▼ to Vessel Setup, then ✓.', action: 'select', targetLabel: 'Vessel Setup' },
-        { state: 'SETUP_VESSEL_SETUP', title: 'Set All', message: 'Press ✓ on Set All to apply the size to every sensor.', action: 'select', targetIndex: 0 },
-        { state: 'CONFIG_VESSEL_SHAPE', title: 'Shape', message: 'Choose Circular or Rectangular, then press ✓.', action: 'select' },
-        { state: 'CONFIG_BODY_HEIGHT', title: 'Body Height', message: 'Top of the cone to the top weld seam. ◀ ▶ picks a digit, ▲ ▼ changes it. Press ✓.', action: 'select', selector: '.input-value' },
-        { state: 'CONFIG_BODY_RADIUS', title: 'Body Radius', message: 'Half the silo width. Press ✓.', action: 'select', selector: '.input-value' },
-        { state: 'CONFIG_HOPPER_PRESENT', title: 'Cone', message: 'Choose Yes if the silo has a cone, otherwise No. Press ✓.', action: 'select' },
-        { state: 'CONFIG_HOPPER_HEIGHT', title: 'Cone Height', message: 'Enter the cone height, then press ✓.', action: 'select', selector: '.input-value', skipWhen: () => menuData['CONFIG_HOPPER_PRESENT'].checked === 1 },
-        { state: 'CONFIG_OUTLET_RADIUS', title: 'Outlet Radius', message: 'Half the width of the cone opening, then press ✓.', action: 'select', selector: '.input-value', skipWhen: () => menuData['CONFIG_HOPPER_PRESENT'].checked === 1 },
-        { state: 'CONFIG_SENSOR_OFFSET', title: 'Sensor Offset', message: '+ if the sensor sits inside the silo, − if it is raised above it. Press ✓.', action: 'select', selector: '.input-value' },
-        { state: 'CONFIG_PRODUCT_DENSITY', title: 'Product Density', message: 'What 1 cubic foot of your product weighs, then press ✓.', action: 'select', selector: '.input-value' },
-        { state: 'CONFIG_SMARTBOB_MAX_DROP', title: 'Max Drop', message: 'Press ▲ to Enabled, then ✓, so the bob can reach the product.', action: 'select', targetIndex: 0 },
-        { state: 'CONFIG_SMARTBOB_MAX_DROP_INPUT', title: 'Max Drop', message: 'Usually the silo height or the top of the cone. Press ✓.', action: 'select', selector: '.input-value' },
-        { state: 'SETUP_VESSEL_SETUP', title: 'Size saved', message: 'Every sensor now has the new silo size. Press Done to finish the lesson.', action: 'wait', hideCircle: true }
-    ];
+    /** Silo reading is wrong: go through the silo questions again. */
+    const SILO_DIMENSION_STEPS = [toSetup('Silo size')].concat(weightOn(), [
+        toVessels('Silo size'),
+        { state: 'SETUP_VESSEL_SETUP', title: 'Every silo the same?', message: 'Press ✓ on *Set All*.|Different sizes? Use Set up one vessel.', action: 'select', targetIndex: 0 }
+    ], siloSteps(null, true));
 
-    /** C-50 Not Found: after the wiring check, rescan on the console. */
-    const C50_RESCAN_STEPS = C50_SCAN_STEPS.concat([
-        { goal: 'Check the ports', state: 'SETUP_IO_ASSIGNMENT', title: 'C-50 found', message: 'Found. Each sensor kept or got a port. Press Done.', action: 'wait', hideCircle: true }
-    ]);
-
-    /** After the SmartBob check: Auto Add/Remove finds the sensors again. */
-    const FIND_SENSORS_STEPS = tutorialSteps.slice(1, 4).concat([
-        { state: 'SETUP_AUTO_ADD_REMOVE', title: 'Sensors found', message: 'Every SmartBob that answered is listed. Press Done.', action: 'wait', hideCircle: true }
-    ]);
+    /** After the wiring checks: look for the C-50, or the sensors, again. */
+    const C50_RESCAN_STEPS = C50_SCAN_STEPS;
+    const FIND_SENSORS_STEPS = tutorialSteps.slice(1, 4);
 
     /** Console walkthroughs started from the troubleshooting list. */
     const TS_FLOWS = {
         'find-sensors': {
             steps: FIND_SENSORS_STEPS,
             prep: () => { enabledSensors = []; },
-            doneTitle: 'Sensors Found',
+            doneTitle: 'Sensors found',
             doneLine: function findDoneLine() {
                 const n = enabledSensors.length;
-                return 'The C-100 found ' + n + ' SmartBob' + (n === 1 ? '' : 's') + '.';
+                return 'The C-100 sees ' + n + ' SmartBob' + (n === 1 ? '' : 's') + ' again.';
             }
         },
         'silo-dimensions': {
             steps: SILO_DIMENSION_STEPS,
             prep: () => { ensureLessonSensors(); },
-            doneTitle: 'Silo Size Saved',
+            doneTitle: 'Silo size saved',
             doneLine: function siloDoneLine() {
                 const n = enabledSensors.length;
-                return 'Set All saved the new size to ' + n + ' sensor' + (n === 1 ? '' : 's') + '.';
+                return 'All ' + n + ' silos use the new size.|Take a reading to check it.';
             }
         },
         'c50-rescan': {
             steps: C50_RESCAN_STEPS,
             prep: () => { ensureLessonSensors(); disableC50Expansion(); },
-            doneTitle: 'C-50 Found',
-            doneLine: 'The C-100 sees the C-50 again, and each sensor has a port.'
+            doneTitle: 'The C-50 is back',
+            doneLine: 'Every sensor has a port.'
         },
         'assign-outputs': {
             steps: ASSIGN_OUTPUT_STEPS,
             /* Exactly three sensors so the auto-assign leaves 1 : 0 : 3 free for the lesson. */
             prep: () => { enabledSensors = ['001', '004', '009']; ensureGuideC50Ready(); },
-            doneTitle: 'Port Changed',
-            doneLine: 'Sensor 004 now uses C-50 port 3.'
+            doneTitle: 'Port changed',
+            doneLine: 'Sensor 004 uses port 3 now.'
         }
     };
 
@@ -6880,9 +7141,23 @@
         }
     }
 
+    /** Steps with `setValue` ask for an example number: the next key toward it, or null once it is entered. */
+    function keyTowardValue(step) {
+        const menu = menuData[step.state];
+        if (!step.setValue || !menu || menu.value === step.setValue) return null;
+        const spots = menu.value.split('').map((c, i) => (c === '.' || c === ':' ? -1 : i)).filter((i) => i >= 0);
+        const at = spots.findIndex((i) => menu.value[i] !== step.setValue[i]);
+        if (at < 0) return null;
+        if (inputCursorPos !== at) return inputCursorPos < at ? 'right' : 'left';
+        const up = (parseInt(step.setValue[spots[at]], 10) - parseInt(menu.value[spots[at]], 10) + 10) % 10;
+        return up <= 5 ? 'up' : 'down';
+    }
+
     function getTutorialTargetElement(step) {
         if (!step) return null;
         // For select steps with targetIndex/targetLabel: point to up/down when user needs to navigate to target first
+        const digitKey = step.state === currentState ? keyTowardValue(step) : null;
+        if (digitKey) return document.querySelector(`#console-root button[data-key="${digitKey}"]`);
         const navTargetIdx = (step.targetIndex !== undefined && step.targetIndex !== null)
             ? step.targetIndex
             : (step.targetLabel ? getMenuIndexByLabel(step.state, step.targetLabel) : null);
@@ -7025,6 +7300,7 @@
     }
 
     function updateTutorialUI() {
+        if (typeof shOnTutorialStep === 'function' && typeof SH !== 'undefined' && SH) shOnTutorialStep();
         if (tutorialExitButton) {
             tutorialExitButton.textContent = troubleshootingActive ? 'Done' : 'Exit';
         }
@@ -7050,7 +7326,7 @@
             (step.state === 'MEASURE_VIEW_PROD' && step.action === 'wait');
         if (target) {
             tutorialHighlightElement = target;
-            tutorialHighlightElement.classList.add('tutorial-highlight');
+            if (target.hasAttribute('data-key')) target.classList.add('tutorial-highlight');
             if (hideCircle) {
                 tutorialPointerCircle.classList.add('tutorial-hidden');
             } else {
@@ -7535,7 +7811,7 @@
             hopperHeight: '06.00',
             outletRadius: '01.00',
             sensorOffset: '+00.00',
-            productDensity: '020.00',
+            productDensity: '038.00',
             smartBobMaxDropEnabled: 'Disabled',
             smartBobMaxDrop: '02.50'
         };
@@ -7585,7 +7861,7 @@
         menuData['CONFIG_HOPPER_HEIGHT'].value = '06.00';
         menuData['CONFIG_OUTLET_RADIUS'].value = '01.00';
         menuData['CONFIG_SENSOR_OFFSET'].value = '+00.00';
-        menuData['CONFIG_PRODUCT_DENSITY'].value = '020.00';
+        menuData['CONFIG_PRODUCT_DENSITY'].value = '038.00';
         menuData['CONFIG_SMARTBOB_MAX_DROP_INPUT'].value = '02.50';
 
         menuData['CONFIG_VESSEL_SHAPE'].checked = 0;
@@ -8021,6 +8297,7 @@
     }
 
     function endTutorial(skipped) {
+        if (typeof SH !== 'undefined' && SH && shHandlesEnd()) return;
         tutorialActive = false;
         if (tutorialAdvanceTimer) {
             clearTimeout(tutorialAdvanceTimer);
@@ -8540,13 +8817,13 @@
             title: 'Break: Check the SB-485 Wiring',
             sub: 'C-100-SB · sensors and gateway share SB-485',
             steps: [
-                { title: 'Find SB-485', text: 'SB-485 is the sensor terminal, on the C-100 bottom row.', show: [], focus: ['blk-sb'] },
-                { title: 'Sensor wires land in SB-485', text: '+ to +, − to −, shield to SH. Tug each wire. None should pull out.', show: ['in', 'dev-sensors'], focus: ['blk-sb', 'in'] },
-                { title: 'Gateway wires leave from SB-485', text: 'Have a gateway or converter? Its wires go in the same SB-485 screws: 485+ with +, 485− with −.', show: ['in', 'out', 'dev-sensors', 'dev-gw'], focus: ['blk-sb', 'out'] },
-                { title: 'Termination: IN → OUT', text: 'With a gateway on SB-485, set termination to Out: Setup → SB-485 Termination → Out.', show: ['in', 'out', 'dev-sensors', 'dev-gw'], focus: ['blk-sb', 'out'] },
-                { title: 'Not in EX-485', text: 'EX-485 is only for a C-50. Move sensor wires to SB-485.', show: ['bad', 'bad-mark', 'dev-sensors'], focus: ['blk-ex', 'bad'], wrong: 'Wrong: sensor wires on EX-485' },
-                { title: '+ and − not swapped', text: 'At every device, + goes to + and − to −. One swap stops the whole line.', show: ['swap', 'swap-mark', 'dev-sensors'], focus: ['blk-sb', 'swap'], wrong: 'Wrong: + and − swapped' },
-                { title: 'Wired right', text: 'Sensors and gateway on SB-485, termination Out, EX-485 free. Still Break? Open the article.', show: ['in', 'out', 'dev-sensors', 'dev-gw'], focus: ['in', 'out'], correct: true }
+                { title: 'Find SB-485', text: 'Take off the bottom cover.|Your sensors connect here.', show: [], focus: ['blk-sb'] },
+                { title: 'Check the sensor wires', text: '+ to +, − to −, shield to SH.|Tug each one. None should pull out.', show: ['in', 'dev-sensors'], focus: ['blk-sb', 'in'] },
+                { title: 'Then the gateway wires', text: 'They share the same screws. 485+ with +, 485− with −.|No gateway? Skip this.', show: ['in', 'out', 'dev-sensors', 'dev-gw'], focus: ['blk-sb', 'out'] },
+                { title: 'Set termination to Out', text: 'In *Setup*, open *SB-485 Termination* and pick *Out*.|Only with a gateway.', show: ['in', 'out', 'dev-sensors', 'dev-gw'], focus: ['blk-sb', 'out'] },
+                { title: 'Wires on EX-485?', text: 'Move them to SB-485.|EX-485 is only for a C-50.', show: ['bad', 'bad-mark', 'dev-sensors'], focus: ['blk-ex', 'bad'], wrong: 'Wrong terminal' },
+                { title: 'Wires swapped?', text: 'Swap them back.|One swap stops every sensor on the line.', show: ['swap', 'swap-mark', 'dev-sensors'], focus: ['blk-sb', 'swap'], wrong: '+ and − are swapped' },
+                { title: 'This is right', text: 'Still says Break?', show: ['in', 'out', 'dev-sensors', 'dev-gw'], focus: ['in', 'out'], correct: true }
             ],
             finish: { troubleshoot: [{ label: 'Check the SmartBob end', scene: 'smartbob' }, { label: 'Open the Break article ↗', url: TS_COMM_ERROR_URL }, { label: 'Done', close: true }] }
         },
@@ -8554,9 +8831,9 @@
             title: 'C-50: Check the EX-485 Wiring',
             sub: 'The C-50 talks to the C-100 on EX-485',
             steps: [
-                { title: 'Find EX-485', text: 'EX-485 is the C-50 terminal on the C-100. It is next to SB-485.', show: [], focus: ['blk-ex'] },
-                { title: 'Run the cable', text: 'C-100 EX-485 to C-50 EX-485. + to +, − to −, shield to SH.', show: ['c50', 'dev-c50'], focus: ['blk-ex', 'c50'] },
-                { title: 'Sensors stay on SB-485', text: 'Only the C-50 goes on EX-485.', show: ['c50', 'dev-c50', 'in', 'dev-sensors'], focus: ['blk-sb', 'in'] },
+                { title: 'Find EX-485', text: 'Take off the bottom cover of the C-100.|The C-50 connects here.', show: [], focus: ['blk-ex'] },
+                { title: 'Run one cable', text: '+ to +, − to −, shield to SH.|EX-485 on both ends.', show: ['c50', 'dev-c50'], focus: ['blk-ex', 'c50'] },
+                { title: 'Leave the sensors alone', text: 'They stay on SB-485.', show: ['c50', 'dev-c50', 'in', 'dev-sensors'], focus: ['blk-sb', 'in'] },
                 { title: 'Power the C-50', text: 'Connect it to power.', show: ['c50', 'dev-c50'], focus: ['dev-c50'] }
             ],
             finish: {
@@ -8569,8 +8846,8 @@
             build: buildC50PortsSvg,
             lift: 7,
             steps: [
-                { title: 'EX-485 lands here', text: 'Take the bottom cover off. C-100 EX-485 to C-50 EX-485: + to +, − to −, shield to SH.', show: ['c50excable'], focus: ['blk-c50ex', 'c50excable'] },
-                { title: 'Connect it to power', text: '24 VDC goes on the terminal at the bottom right: + to +, − to −.', show: ['c50excable', 'c50pwrcable', 'dev-24v'], focus: ['blk-c50pwr', 'c50pwrcable'] }
+                { title: 'Now the C-50 end', text: 'Take off its bottom cover. + to +, − to −, shield to SH.', show: ['c50excable'], focus: ['blk-c50ex', 'c50excable'] },
+                { title: 'Connect it to power', text: '24 VDC, bottom right. + to +, − to −.', show: ['c50excable', 'c50pwrcable', 'dev-24v'], focus: ['blk-c50pwr', 'c50pwrcable'] }
             ],
             finish: {
                 troubleshoot: [{ label: 'Rescan on the console', flow: 'c50-rescan' }, { label: 'Done', close: true }]
@@ -8581,11 +8858,11 @@
             sub: 'C-100-SB · SmartBob board (353-0058)',
             build: buildSmartBobSvg,
             steps: [
-                { title: 'Find RS485', text: 'Open the SmartBob. RS485 is the terminal at the top left.', show: [], focus: ['blk-sbrs'] },
-                { title: 'Wire it', text: '+ to +, − to −, SHD to SH on the C-100 SB-485.', show: ['sbcable', 'dev-c100'], focus: ['blk-sbrs', 'sbcable'] },
-                { title: 'Give it a number', text: 'Each SmartBob needs its own number on BIN ADDRESS. Use the table in the manual.', show: [], focus: ['sbaddr'] },
-                { title: 'Match the protocol', text: 'The PROTO jumper (A or B) must match Setup → SB-485 Protocol on the C-100.', show: [], focus: ['sbproto'] },
-                { title: 'Power', text: 'Power goes on POWER at the bottom left. The POWER light comes on.', show: [], focus: ['blk-sbpwr'] }
+                { title: 'Open the SmartBob', text: 'Find RS485, top left.', show: [], focus: ['blk-sbrs'] },
+                { title: 'Check the wires', text: '+ to +, − to −, SHD to SH.|The other end is SB-485 on the C-100.', show: ['sbcable', 'dev-c100'], focus: ['blk-sbrs', 'sbcable'] },
+                { title: 'Give it its own number', text: 'Set it on BIN ADDRESS.|Two SmartBobs can’t share one. The table is in the manual.', show: [], focus: ['sbaddr'] },
+                { title: 'Match the protocol', text: 'PROTO here and *SB-485 Protocol* on the C-100 must be the same letter.', show: [], focus: ['sbproto'] },
+                { title: 'Is it powered?', text: 'The POWER light should be on.|Power connects at the bottom left.', show: [], focus: ['blk-sbpwr'] }
             ],
             finish: {
                 troubleshoot: [{ label: 'Find sensors on the console', flow: 'find-sensors' }, { label: 'Done', close: true }]
@@ -8599,12 +8876,12 @@
             inset: buildC50PlugInset,
             lift: 7,
             steps: [
-                { title: 'Under the bottom cover', text: 'Take the bottom cover off. The cable from the C-100 EX-485 lands on EX-485 here: + to +, − to −, shield to SH. Power is 24 VDC, bottom right.', show: ['c50excable'], focus: ['blk-c50ex', 'c50excable'], noInset: true },
-                { title: 'Meet the ports', text: 'Each card has 4 ports, top to bottom. Top two screws: start / stop contact. Bottom two: 4-20 mA out. 1 : 0 : 2 = C-50 1, slot 0, port 2.', show: [], focus: ['blk-p0'] },
-                { title: '4-20 mA output', text: 'Bottom two screws: + to PLC input +, − to PLC input −.', show: ['loop', 'dev-plc'], focus: ['blk-p0', 'loop'] },
-                { title: 'Never add voltage', text: 'The C-50 powers this loop itself. Outside voltage on OUT + / OUT − can damage the board. Use a passive PLC input.', show: ['loop', 'dev-plc', 'pwrbad', 'dev-supply', 'supply-mark'], focus: ['pwrbad', 'dev-supply'], wrong: 'Wrong: outside voltage on the 4-20 output' },
-                { title: 'Start / stop contact', text: 'Top two screws take a dry contact: a switch with no voltage on it. With a C-50, use these instead of the C-100 start input.', show: ['dry', 'dev-switch'], focus: ['blk-p0', 'dry'] },
-                { title: 'Wired right', text: '4-20 mA to a passive PLC input. Start / stop to a dry contact. Repeat for each port you use.', show: ['loop', 'dev-plc', 'dry', 'dev-switch'], focus: ['loop', 'dry'], correct: true }
+                { title: 'Take off the bottom cover', text: 'The cable from the C-100 lands on EX-485.|24 VDC power is at the bottom right.', show: ['c50excable'], focus: ['blk-c50ex', 'c50excable'], noInset: true },
+                { title: 'One port per sensor', text: 'Each card has four, top to bottom.|Slots are numbered 0 to 5, left to right.', show: [], focus: ['blk-p0'] },
+                { title: 'Send the level to a PLC', text: 'Use the bottom two. OUT + to +, OUT − to −.', show: ['loop', 'dev-plc'], focus: ['blk-p0', 'loop'] },
+                { title: 'Never add power here', text: 'Outside voltage can damage the board.|The C-50 powers this loop itself. Use a passive PLC input.', show: ['loop', 'dev-plc', 'pwrbad', 'dev-supply', 'supply-mark'], focus: ['pwrbad', 'dev-supply'], wrong: 'Outside voltage' },
+                { title: 'Start it from a switch', text: 'Use the top two. No voltage, just a contact.|This replaces the start input on the C-100.', show: ['dry', 'dev-switch'], focus: ['blk-p0', 'dry'] },
+                { title: 'This is right', text: 'Do the same for each port you use.', show: ['loop', 'dev-plc', 'dry', 'dev-switch'], focus: ['loop', 'dry'], correct: true }
             ],
             finish: {
                 troubleshoot: [{ label: 'Check I/O Assignment', flow: 'assign-outputs' }, { label: 'Done', close: true }]
@@ -8631,6 +8908,8 @@
         const bf = document.getElementById('wz-view-flat');
         if (b3) b3.setAttribute('aria-pressed', wzFlat ? 'false' : 'true');
         if (bf) bf.setAttribute('aria-pressed', wzFlat ? 'true' : 'false');
+        const rs = document.getElementById('wz-view-reset');
+        if (rs && (wzRot.rx !== 36 || wzRot.rz !== -8)) rs.classList.remove('hidden');
     }
 
     /**
@@ -8702,11 +8981,14 @@
         wzPlane.style.setProperty('--zx', (wzBase.zx + wzUser.px) + '%');
         wzPlane.style.setProperty('--zy', (wzBase.zy + wzUser.py) + '%');
         const reset = document.getElementById('wz-view-reset');
-        if (reset) reset.classList.toggle('hidden', z === 1 && !wzUser.px && !wzUser.py);
+        if (reset) reset.classList.toggle('hidden', wzUser.z === 1 && !wzUser.px && !wzUser.py && wzRot.rx === 36 && wzRot.rz === -8);
     }
 
     function wzResetUserZoom() {
         wzUser = { z: 1, px: 0, py: 0 };
+        wzRot = { rx: 36, rz: -8 };
+        wzFlat = false;
+        wzApplyRotation();
         wzSetZoomVars();
     }
 
@@ -9142,7 +9424,7 @@
             return;
         }
         let secs = [...new Set(guides.map((g) => g.sec))];
-        if (first === 'trouble') secs = secs.sort((a) => (a === 'Troubleshooting' ? -1 : 1));
+        if (first === 'trouble') secs = secs.sort((a) => (a === 'Fix a problem' ? -1 : 1));
         pdfList.innerHTML = secs.map((sec) => '<h2 class="pdf-sec">' + escapeHtmlForRecap(sec) + '</h2>' +
             guides.map((g, i) => (g.sec !== sec ? '' :
                 '<div class="pdf-row">' +
@@ -9172,7 +9454,8 @@
     /** PDF that matches the guide just finished. */
     function pdfForActiveGuide() {
         const id = activeGuideId === 'quick-start' ? (selectedDevice === 'C100-R' ? 'quick-start-r' : 'quick-start-sb')
-            : activeGuideId === 'add-c50' ? 'add-c50'
+            : ['add-c50', 'one-vessel', 'bulk-density'].includes(activeGuideId) ? activeGuideId
+            : activeGuideId === 'weight-off' ? 'topic-weight'
             : activeGuideId === 'assign-outputs' ? 'change-ports' : null;
         return getPdfGuides().find((g) => g.id === id) || null;
     }
@@ -9250,6 +9533,8 @@
         if (step.action === 'any') {
             return true;
         }
+
+        if (direction === 'select' && keyTowardValue(step)) return false; // finish the example number first
 
         /* Troubleshooting choices (Vessel Shape, Hopper Present) have no fixed target,
            so let the user move the highlight before pressing ✓. */
@@ -9905,7 +10190,7 @@
                             } else {
                                 // For specific menus, set default selectedIndex
                                 if (nextState === 'CONFIG_SMARTBOB_MAX_DROP') {
-                                    selectedIndex = 1; // Disabled
+                                    selectedIndex = vesselConfig.smartBobMaxDropEnabled === 'Enabled' ? 0 : 1; // current setting
                                 } else if (nextState === 'SETUP_SENSOR_TYPE') {
                                     selectedIndex = 0; // NCR-80/GWR-2000 (default checked)
                                 } else if (nextState === 'SETUP_SB485_PROTOCOL') {
@@ -10273,7 +10558,7 @@
                     currentState = nextState;
                     // For CONFIG_SMARTBOB_MAX_DROP, always default to Disabled (index 1)
                     if (nextState === 'CONFIG_SMARTBOB_MAX_DROP') {
-                        selectedIndex = 1; // Disabled
+                        selectedIndex = vesselConfig.smartBobMaxDropEnabled === 'Enabled' ? 0 : 1; // current setting
                     } else {
                         selectedIndex = 0;
                     }
@@ -10368,7 +10653,7 @@
                     currentState = history.pop() || 'MAIN_MENU';
                     // For specific menus, set default selectedIndex
                     if (currentState === 'CONFIG_SMARTBOB_MAX_DROP') {
-                        selectedIndex = 1; // Disabled
+                        selectedIndex = vesselConfig.smartBobMaxDropEnabled === 'Enabled' ? 0 : 1; // current setting
                     } else if (currentState === 'SETUP_SENSOR_TYPE') {
                         selectedIndex = 0; // NCR-80/GWR-2000 (default checked)
                     } else if (currentState === 'SETUP_SB485_PROTOCOL') {
@@ -10395,7 +10680,7 @@
                         hopperHeight: '06.00',
                         outletRadius: '01.00',
                         sensorOffset: '+00.00',
-                        productDensity: '020.00',
+                        productDensity: '038.00',
                         smartBobMaxDropEnabled: 'Disabled',
                         smartBobMaxDrop: '02.50'
                     };
@@ -10471,7 +10756,7 @@
                 currentState = history.pop() || 'MAIN_MENU';
                 // For specific menus, set default selectedIndex
                 if (currentState === 'CONFIG_SMARTBOB_MAX_DROP') {
-                    selectedIndex = 1; // Disabled
+                    selectedIndex = vesselConfig.smartBobMaxDropEnabled === 'Enabled' ? 0 : 1; // current setting
                 } else if (currentState === 'SETUP_SENSOR_TYPE') {
                     selectedIndex = 0; // NCR-80/GWR-2000 (default checked)
                 } else if (currentState === 'SETUP_SB485_PROTOCOL') {
@@ -10491,6 +10776,649 @@
 
     // Initialize the console
     renderScreen();
+
+
+    // ===================== GUIDE SHELL (SmartBob style) =====================
+    /*
+     * One home list ("What do you need?"), then every guide or troubleshooting topic is one slideshow:
+     * its 3D wiring cards first (if any), then the console steps. Swipe left / Next / → goes forward and
+     * does that step's key press on the console; swipe right / Back / ← goes back and puts the console back
+     * the way it was when that card was first shown. Pressing the console's own keys still works.
+     */
+    var SH = { device: 'C100-SB', mode: 'home', deck: null, pos: 0, inTut: false, busy: false, run: 0, shots: [], shownTut: -1, finished: null, pdfFirst: 'setup' };
+    const shEl = (id) => document.getElementById(id);
+    const shWait = (ms) => new Promise((done) => setTimeout(done, ms));
+    const SH_CHEVRON = '<svg width="8" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1.5 1.5L7 7l-5.5 5.5"/></svg>';
+    const SH_LEFT = '<svg width="10" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 2L2 8l6 6"/></svg>';
+    const SH_GUIDE_LABELS = { 'quick-start': 'Quick start', 'one-vessel': 'Set up one vessel', 'bulk-density': 'Set the bulk density', 'add-c50': 'Add a C-50', 'assign-outputs': 'Change C-50 ports' };
+    const SH_TOPIC_LABELS = {
+        'break': 'Break: sensors not talking', 'smartbob-not-found': 'SmartBob not found', 'c50-not-found': 'C-50 not found',
+        'c50-output': 'No 4-20 mA from the C-50', 'wrong-output': 'PLC shows the wrong bin', 'weight-off': 'Weight is too heavy or too light', 'silo-dimensions': 'Silo reading is wrong'
+    };
+    /* Troubleshooting topics as slideshows: 3D scenes, then (optionally) a console walkthrough. */
+    const SH_TOPIC_DECKS = {
+        'break': { scenes: ['break'], extras: [{ label: 'Check the SmartBob end', deck: 'smartbob-not-found' }, { label: 'Open the Break article', url: TS_COMM_ERROR_URL }] },
+        'smartbob-not-found': { scenes: ['smartbob'], flow: 'find-sensors' },
+        'c50-not-found': { scenes: ['c50', 'c50end'], flow: 'c50-rescan' },
+        'weight-off': { extras: [{ label: 'Headroom was wrong? Check the silo size', deck: 'silo-dimensions', sbOnly: true }] },
+        'c50-output': { scenes: ['c50ports'], extras: [{ label: 'Check I/O Assignment', deck: 'wrong-output' }] }
+    };
+
+    function shBuildDeck(id) {
+        const guide = guideById(id);
+        let d;
+        if (guide) {
+            d = { id, title: SH_GUIDE_LABELS[id] || guide.label, scenes: [].concat(guide.wiring || []), tut: { kind: 'guide', guide },
+                extras: [], doneTitle: guide.doneTitle, doneLine: guide.doneLine };
+        } else {
+            const topic = tsTopicById(id);
+            if (!topic) return null;
+            const t = SH_TOPIC_DECKS[id] || (topic.kind === 'wiring' ? { scenes: [topic.scene] } : { scenes: [], flow: topic.flow });
+            const flow = t.flow ? TS_FLOWS[t.flow] : null;
+            const own = topic.guide;   // a console walkthrough that works on both models
+            d = own ? { id, title: SH_TOPIC_LABELS[id] || topic.label, scenes: [], tut: { kind: 'guide', guide: own },
+                extras: (t.extras || []).filter((x) => !x.sbOnly || SH.device === 'C100-SB'), doneTitle: own.doneTitle, doneLine: own.doneLine } : { id, title: SH_TOPIC_LABELS[id] || topic.label, scenes: t.scenes || [], tut: flow ? { kind: 'flow', flowId: t.flow, flow } : null,
+                extras: t.extras || [], doneTitle: flow && flow.doneTitle, doneLine: flow && flow.doneLine };
+        }
+        d.wz = [];
+        d.scenes.forEach((scene) => { (WIRING_SCENES[scene].steps || []).forEach((_, i) => d.wz.push({ scene, i })); });
+        return d;
+    }
+
+    function shTutSteps() {
+        const T = SH.deck && SH.deck.tut;
+        if (!T) return [];
+        return T.kind === 'guide' ? T.guide.steps : T.flow.steps;
+    }
+
+    /* Card number and count; console steps that skip themselves (e.g. Max Drop on a C-100-R) are not counted. */
+    function shVisibleBefore(steps, n) {
+        let k = 0;
+        for (let i = 0; i < n && i < steps.length; i++) if (!steps[i].skipWhen || !steps[i].skipWhen()) k++;
+        return k;
+    }
+    function shTotal() {
+        const d = SH.deck;
+        const steps = shTutSteps();
+        return d.wz.length + shVisibleBefore(steps, steps.length);
+    }
+    function shIndex() {
+        const d = SH.deck;
+        return SH.inTut ? d.wz.length + shVisibleBefore(activeTutorialSteps, currentTutorialStep) : SH.pos;
+    }
+
+    // ---------- the console's state, so Back can put it back ----------
+    function shSnap() {
+        const menus = {};
+        Object.keys(menuData).forEach((k) => {
+            const m = menuData[k];
+            const e = {};
+            if (m && 'value' in m && typeof m.value !== 'function') e.value = m.value;
+            if (m && 'checked' in m && typeof m.checked !== 'function') e.checked = structuredClone(m.checked);
+            if (Object.keys(e).length) menus[k] = e;
+        });
+        return structuredClone({
+            currentState, previousState, history, selectedIndex, previousSelectedIndex, previousViewportOffset, lastListNavDirection, inputCursorPos,
+            stateIndexMap, vesselConfig, vesselConfigBySensor, vesselConfigEditScope, globalVesselCanonical, enabledSensors, intervalTimerAssignedSensors,
+            ioAssignmentSelectedSensor, accessCodeEnabled, accessCodeValue, measurementType, setupLanguageIndex, fourTwentyMaOutputSource,
+            fourTwentyMaErrorIndex, measurementFormat, unitOfMeasureIsMetric, lastInputUnitSyncKey, measurementData, currentDetailSensor,
+            weightCalculationsEnabled, c50SetupEnabled, c50SimEnabledCount, c50SimPorts, expanIoAssignSensor, expanIoBySensor,
+            autoAddRemoveCurrentSensor, autoAddRemoveFoundCount, autoAddRemoveLastFound, c50ScanStep, c50ScanFound, menus
+        });
+    }
+
+    function shStopTimers() {
+        stopAutoAddRemoveScanning();
+        clearMeasureAllTimers();
+        if (measurementTimeout) { clearTimeout(measurementTimeout); measurementTimeout = null; }
+        stopC50Scan();
+        if (c50AutoAssignTimer) { clearTimeout(c50AutoAssignTimer); c50AutoAssignTimer = null; }
+        c50AutoAssigning = false;
+        if (tutorialAdvanceTimer) { clearTimeout(tutorialAdvanceTimer); tutorialAdvanceTimer = null; }
+        tutorialPendingAdvance = null;
+        tutorialSettingSelection = false;
+        isMeasuring = false;
+        showingMeasuring = false;
+        measureAllInProgress = false;
+        measureAllPhase = null;
+    }
+
+    function shRestore(s0) {
+        const s = structuredClone(s0);
+        shStopTimers();
+        ({
+            currentState, previousState, history, selectedIndex, previousSelectedIndex, previousViewportOffset, lastListNavDirection, inputCursorPos,
+            stateIndexMap, vesselConfig, vesselConfigBySensor, vesselConfigEditScope, globalVesselCanonical, enabledSensors, intervalTimerAssignedSensors,
+            ioAssignmentSelectedSensor, accessCodeEnabled, accessCodeValue, measurementType, setupLanguageIndex, fourTwentyMaOutputSource,
+            fourTwentyMaErrorIndex, measurementFormat, unitOfMeasureIsMetric, lastInputUnitSyncKey, measurementData, currentDetailSensor,
+            weightCalculationsEnabled, c50SetupEnabled, c50SimEnabledCount, c50SimPorts, expanIoAssignSensor, expanIoBySensor,
+            autoAddRemoveCurrentSensor, autoAddRemoveFoundCount, autoAddRemoveLastFound, c50ScanStep, c50ScanFound
+        } = s);
+        Object.keys(s.menus).forEach((k) => {
+            if (!menuData[k]) return;
+            if ('value' in s.menus[k]) menuData[k].value = s.menus[k].value;
+            if ('checked' in s.menus[k]) menuData[k].checked = s.menus[k].checked;
+        });
+    }
+
+    // ---------- which pane shows ----------
+    function shSync() {
+        const at = 'at-' + SH.mode;
+        const body = document.body.classList;
+        if (!body.contains(at)) {
+            body.remove('at-home', 'at-pdf', 'at-card', 'at-free');
+            body.add(at);
+        }
+        body.toggle('device-variant-radar', SH.device === 'C100-R');
+        ['emulator-console-viewport', 'console-root'].forEach((id) => { const el = shEl(id); if (el) el.classList.remove('hidden'); });
+        if (SH.mode === 'home') shRenderHome();
+        if (SH.mode === 'pdf') renderPdfList(SH.pdfFirst);
+        requestAnimationFrame(() => { fitConsoleScale(); if (wzScene) renderWiringStep(); });
+    }
+
+    function shRenderHome() {
+        const row = (label, call) => `<button type="button" class="sh-row" onclick="${call}"><span>${label}</span>${SH_CHEVRON}</button>`;
+        shEl('shModels').innerHTML = [['C100-SB', 'C-100-SB'], ['C100-R', 'C-100-R']].map(([id, label]) =>
+            `<button type="button" class="${id === SH.device ? 'on' : ''}" aria-pressed="${id === SH.device}" onclick="shSetDevice('${id}')">${label}</button>`).join('');
+        let html = `<p class="sh-cap">Set up</p><div class="sh-list">${GUIDES.map((g) => row(SH_GUIDE_LABELS[g.id] || g.label, `shStart('${g.id}')`)).join('')}</div>`;
+        const topics = TROUBLESHOOT_TOPICS.filter((t) => t.allModels || SH.device === 'C100-SB');
+        if (topics.length) {
+            html += `<p class="sh-cap">Fix a problem</p><div class="sh-list">${topics.map((t) => row(SH_TOPIC_LABELS[t.id] || t.label, `shStart('${t.id}')`)).join('')}</div>`;
+        }
+        html += `<div class="sh-list">${row('Explore the console', 'shExplore()')}${getPdfGuides().length ? row('PDF guides', "shOpenPdf('setup')") : ''}</div>`;
+        shEl('shLists').innerHTML = html;
+        shEl('shModelNote').textContent = SH.device === 'C100-R' ? 'C-100-R: Radar NCR / CNCR console.' : 'C-100-SB: SmartBob console.';
+    }
+
+    function shSetDevice(id) {
+        SH.device = id === 'C100-R' ? 'C100-R' : 'C100-SB';
+        selectedDevice = SH.device;
+        renderScreen();
+        shSync();
+    }
+
+    function shOpenPdf(first) {
+        SH.pdfFirst = first || 'setup';
+        SH.mode = 'pdf';
+        shSync();
+    }
+
+    /** Fresh console for the chosen model: main menu, nothing set up, no guide running. */
+    function shResetConsole() {
+        shStopTimers();
+        hideLessonToast();
+        closeWiringCheck();
+        tutorialActive = false;
+        troubleshootingActive = false;
+        tsActiveFlowId = null;
+        activeGuideId = null;
+        activeTutorialSteps = tutorialSteps;
+        freePlayMode = false;
+        resetForGuide(SH.device);
+        updateTutorialUI();
+    }
+
+    function shGoHome() {
+        SH.run++;
+        SH.busy = false;
+        SH.deck = null;
+        SH.finished = null;
+        SH.inTut = false;
+        shResetConsole();
+        renderScreen();
+        SH.mode = 'home';
+        shSync();
+    }
+
+    function shExplore() {
+        shGoHome();
+        freePlayMode = true;
+        currentState = 'WELCOME';
+        renderScreen();
+        SH.mode = 'free';
+        shSync();
+    }
+
+    /** Start a guide or troubleshooting topic by id (the same ids as walkthroughs.json and #walk= links). */
+    function shStart(id) {
+        const d = shBuildDeck(id);
+        if (!d) return;
+        shGoHome();
+        SH.run++;
+        SH.deck = d;
+        SH.mode = 'card';
+        SH.shots = [];
+        SH.shownTut = -1;
+        if (d.wz.length) {
+            SH.pos = 0;
+            SH.inTut = false;
+            shSync();
+            shShowWz(true);
+        } else {
+            shBeginTut();
+        }
+    }
+
+    function shShowWz(fresh) {
+        const e = SH.deck.wz[SH.pos];
+        shSync();
+        if (fresh || wzScene !== e.scene) openWiringCheck(e.scene, { mode: 'shell' });
+        wzIndex = e.i;
+        renderWiringStep();
+        shRenderCard();
+    }
+
+    /** Leave the 3D cards and start the console part: a fresh console, then the steps. */
+    function shBeginTut() {
+        const T = SH.deck.tut;
+        if (!T) return;
+        closeWiringCheck();
+        SH.inTut = true;
+        SH.shots = [];
+        SH.shownTut = -1;
+        if (T.kind === 'guide') {
+            const g = T.guide;
+            shResetConsole();
+            if (g.prep) g.prep();
+            currentState = g.start;
+            previousState = g.start;
+            history = g.start === 'WELCOME' ? [] : ['MAIN_MENU'];
+            selectedIndex = 0;
+            activeGuideId = g.id;
+            activeTutorialSteps = g.steps;
+            troubleshootingActive = false;
+            renderScreen();
+            tutorialActive = true;
+            currentTutorialStep = 0;
+        } else {
+            startTroubleshootFlow(T.flowId);
+        }
+        SH.mode = 'card';
+        shSync();
+        showTutorialStep(currentTutorialStep);
+    }
+
+    /* Called from updateTutorialUI on every console redraw: note the state when a card is first shown. */
+    function shOnTutorialStep() {
+        if (!SH.deck || !SH.inTut || !tutorialActive) return;
+        if (SH.shownTut === currentTutorialStep) return;
+        const dir = SH.shownTut < 0 ? 0 : currentTutorialStep - SH.shownTut;
+        /* Note the console once the key press that got here has finished (some presses advance the
+           guide before they change the screen). */
+        const at = currentTutorialStep, run = SH.run;
+        queueMicrotask(() => {
+            if (run === SH.run && SH.inTut && currentTutorialStep === at && !SH.shots[at]) SH.shots[at] = shSnap();
+        });
+        SH.shownTut = currentTutorialStep;
+        shRenderCard(dir);
+    }
+
+    function shIsLast() {
+        const d = SH.deck;
+        if (!d) return false;
+        if (!SH.inTut) return !d.tut && SH.pos === d.wz.length - 1;
+        for (let i = currentTutorialStep + 1; i < activeTutorialSteps.length; i++) {
+            const s = activeTutorialSteps[i];
+            if (!s.skipWhen || !s.skipWhen()) return false;
+        }
+        return true;
+    }
+
+    /** 'What to do.|Why.' Keys are drawn as keys, *words* are bold. */
+    function shStepTextHtml(text) {
+        const names = { '▲': 'up', '▼': 'down', '◀': 'left', '▶': 'right', '✓': 'check', '✕': 'X' };
+        const html = (s) => escapeHtmlForRecap(s).replace(/\*([^*]+)\*/g, '<b>$1</b>').replace(/([▲▼◀▶✓✕])([.,]?)/g, (_, k, end) => `<span class="sh-key"><kbd aria-label="${names[k]} key">${k}</kbd>${end}</span>`);
+        const [act, why] = String(text || '').split('|');
+        return `<p>${html(act)}</p>${why ? `<p class="why">${html(why)}</p>` : ''}`;
+    }
+
+    function shRenderCard(direction) {
+        const d = SH.deck;
+        if (!d || SH.mode !== 'card') return;
+        const fin = SH.finished;
+        let title = '', text = '', pic = '';
+        if (fin) {
+            title = fin.title;
+            text = fin.line;
+            pic = 'done';
+        } else if (SH.inTut) {
+            const step = activeTutorialSteps[currentTutorialStep];
+            if (!step) return;
+            pic = step.pic || '';
+            title = getTutorialStepTitle(step);
+            text = step.message;
+        } else {
+            const e = d.wz[SH.pos];
+            const scene = WIRING_SCENES[e.scene];
+            const st = scene.steps[e.i];
+            title = st.title;
+            text = st.text;
+        }
+        const total = shTotal();
+        const at = fin ? total : shIndex();
+        const last = fin || (shIsLast() && !d.doneTitle);
+        shEl('shGuideTitle').textContent = d.title;
+        const slide = shEl('shSlide');
+        slide.className = slide.className.replace(/\bsh-(done|pic)\b/g, '') + (fin ? ' sh-done' : pic ? ' sh-pic' : '');
+        shEl('shPic').innerHTML = shPic(pic);
+        shEl('shStepTitle').textContent = title;
+        shEl('shStepText').innerHTML = shStepTextHtml(text);
+        let extras = '';
+        if (last) {
+            d.extras.forEach((x, i) => { extras += `<button type="button" class="sh-row" onclick="shExtra(${i})"><span>${escapeHtmlForRecap(x.label)}</span>${x.url ? '↗' : SH_CHEVRON}</button>`; });
+            if (fin && typeof pdfForActiveGuide === 'function' && pdfForActiveGuide()) {
+                extras += `<button type="button" class="sh-row" onclick="shCopyPdf()"><span>Copy the PDF link</span>${SH_CHEVRON}</button>`;
+            }
+        }
+        shEl('shExtras').innerHTML = extras ? `<div class="sh-list">${extras}</div>` : '';
+        shEl('shBtns').innerHTML = `<button type="button" class="sh-prev" onclick="shBack()" aria-label="Back" ${at ? '' : 'disabled'}>${SH_LEFT}</button>`
+            + `<button type="button" class="sh-go" onclick="shNext()">${last ? 'Done' : (at ? 'Next' : 'Start')}</button>`;
+        shEl('shDots').innerHTML = fin ? '' : `<b style="--p:${Math.round((at + 1) / total * 100)}%"></b>${at ? `${at + 1} of ${total}` : '<span class="sh-swipe">Swipe</span>'}`;
+        shEl('shCardBody').scrollTop = 0;
+        if (direction) shSlideIn(direction);
+    }
+
+    function shExtra(i) {
+        const x = SH.deck && SH.deck.extras[i];
+        if (!x) return;
+        if (x.url) { window.open(x.url, '_blank', 'noopener'); return; }
+        if (x.deck) shStart(x.deck);
+    }
+
+    function shCopyPdf() {
+        const g = pdfForActiveGuide();
+        if (!g) return;
+        copyPdfLink(pdfUrl(g.file)).then((ok) => showPdfToast(ok ? 'PDF link copied' : 'Could not copy the link.'));
+    }
+
+    // ---------- small drawings beside the words ----------
+    /* One silo drawing marks the measurement being asked for; the rest are tiny charts. Colors are inline so the PDFs can reuse them. */
+    function shPic(name) {
+        const RED = '#c02a2a', INK = '#8a8a8a', TXT = '#3d3d3d', SOFT = '#666', FILL = '#ead9b0', F = 'font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,Arial,sans-serif"';
+        const svg = (w, h, body, label) => `<svg viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" role="img" aria-label="${label}">${body}</svg>`;
+        const txt = (x, y, s, o = {}) => `<text x="${x}" y="${y}" ${F} font-size="${o.size || 12}" font-weight="${o.w || 400}" fill="${o.c || TXT}" text-anchor="${o.a || 'middle'}">${s}</text>`;
+        const arrow = (x1, y1, x2, y2) => {   // double-headed measure line
+            const v = x1 === x2, h = 4;
+            const head = (x, y, d) => v ? `M${x - h} ${y + d * h}L${x} ${y}L${x + h} ${y + d * h}` : `M${x + d * h} ${y - h}L${x} ${y}L${x + d * h} ${y + h}`;
+            return `<path d="M${x1} ${y1}L${x2} ${y2}${head(x1, y1, 1)}${head(x2, y2, -1)}" fill="none" stroke="${RED}" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>`;
+        };
+        const silo = (mark, label) => {
+            const body = 'M30 28H90V84L70 114H50L30 84Z';
+            const level = { capacity: 28 }[mark] || 58;
+            const on = (m) => mark === m;
+            let s = `<path d="M30 ${level}H90V84L70 114H50L30 84Z" fill="${on('product') || on('capacity') ? '#efb9b9' : FILL}"/>`;
+            if (on('headroom')) s += `<path d="M30 28H90V58H30Z" fill="#efb9b9"/>`;
+            s += `<path d="${body}" fill="none" stroke="${INK}" stroke-width="2.5" stroke-linejoin="round"/>`;
+            if (on('cone')) s += `<path d="M30 84L50 114H70L90 84" fill="none" stroke="${RED}" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>`;
+            s += `<rect x="70" y="16" width="12" height="12" rx="2.5" fill="${on('offset') ? RED : '#5b5b5b'}"/>`;
+            if (on('height')) s += arrow(17, 28, 17, 84);
+            if (on('coneHeight')) s += arrow(17, 84, 17, 114);
+            if (on('radius')) s += `<path d="M60 34V84" stroke="${INK}" stroke-width="1.5" stroke-dasharray="3 4"/>` + arrow(60, 44, 90, 44);
+            if (on('outlet')) s += `<path d="M60 96V126" stroke="${INK}" stroke-width="1.5" stroke-dasharray="3 4"/>` + `<path d="M60 121H70" stroke="${RED}" stroke-width="4" stroke-linecap="round"/>`;
+            if (on('offset')) s += `<path d="M22 28H104" stroke="${RED}" stroke-width="2" stroke-dasharray="4 4"/>`;
+            if (on('drop')) s += `<path d="M76 28V72" stroke="${INK}" stroke-width="1.5"/><path d="M72 72h8l-4 9Z" fill="#5b5b5b"/>` + arrow(103, 28, 103, 84);
+            if (on('headroom')) s += arrow(76, 30, 76, 56);
+            return svg(120, 130, s, label);
+        };
+        const bars = (console_, note, good) => {
+            const row = (y, name, n, c) => txt(0, y, name, { a: 'start', c: SOFT, size: 12 }) + txt(170, y, n.toLocaleString('en-US') + ' lb', { a: 'end', w: 600, size: 12 })
+                + `<rect x="0" y="${y + 6}" width="170" height="9" rx="4.5" fill="#e0e0e0"/><rect x="0" y="${y + 6}" width="${170 * n / 520000}" height="9" rx="4.5" fill="${c}"/>`;
+            return svg(170, 76, row(12, 'Console', console_, good ? '#28a745' : RED) + row(52, 'Scale tickets', 480000, '#8a8a8a'), note);
+        };
+        const ports = (at, from) => {
+            const names = { 0: '001', 2: '009' };
+            names[at] = '004';
+            let s = '';
+            for (let p = 0; p < 4; p++) {
+                const y = 4 + p * 31, me = p === at;
+                s += `<rect x="1" y="${y}" width="112" height="26" rx="6" fill="${me ? '#fff' : '#fff'}" stroke="${me ? RED : '#d6d6d6'}" stroke-width="${me ? 2 : 1.2}"/>`;
+                s += txt(10, y + 17, 'Port ' + p, { a: 'start', c: SOFT, size: 12 }) + txt(104, y + 17, names[p] || 'free', { a: 'end', w: names[p] ? 600 : 400, c: me ? RED : names[p] ? TXT : '#9a9a9a', size: 12.5 });
+            }
+            if (from !== undefined) {
+                const a = 17 + from * 31, b = 17 + (from === at ? 3 : at) * 31;
+                s += `<path d="M118 ${a}C146 ${a} 146 ${b} 121 ${b}M127 ${b - 5}L120 ${b}L127 ${b + 5}" fill="none" stroke="${RED}" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"${from === at ? ' stroke-dasharray="5 5"' : ''}/>`;
+            }
+            return svg(148, 128, s, 'Ports 0 to 3 and the sensor on each');
+        };
+        switch (name) {
+            case 'shape': return svg(120, 60, `<circle cx="30" cy="30" r="24" fill="#f7e3e3" stroke="${RED}" stroke-width="3"/><rect x="72" y="7" width="44" height="46" rx="3" fill="#fff" stroke="${INK}" stroke-width="2"/>`, 'Round or rectangular, seen from above');
+            case 'density': return svg(120, 104, `<path d="M20 34L60 16L100 34L60 52Z" fill="#f4e8c8" stroke="${INK}" stroke-width="2" stroke-linejoin="round"/><path d="M20 34V74L60 94V52Z" fill="${FILL}" stroke="${INK}" stroke-width="2" stroke-linejoin="round"/><path d="M100 34V74L60 94V52Z" fill="#dcc797" stroke="${INK}" stroke-width="2" stroke-linejoin="round"/>` + txt(40, 70, '1 ft', { w: 600 }) + txt(80, 70, '1 ft', { w: 600 }), 'A box of product, 1 foot on every side');
+            case 'compareLight': return bars(400000, 'Console 400,000 lb, scale tickets 480,000 lb');
+            case 'compareRight': return bars(480000, 'Console and scale tickets both 480,000 lb', true);
+            case 'math': return svg(176, 84, txt(0, 14, 'Old density', { a: 'start', c: SOFT }) + txt(176, 14, '40', { a: 'end', w: 600 }) + txt(0, 34, '× real weight', { a: 'start', c: SOFT }) + txt(176, 34, '480,000', { a: 'end', w: 600 }) + txt(0, 54, '÷ console weight', { a: 'start', c: SOFT }) + txt(176, 54, '400,000', { a: 'end', w: 600 }) + `<path d="M0 62H176" stroke="#d6d6d6" stroke-width="1.5"/>` + txt(0, 80, 'New density', { a: 'start', w: 600 }) + txt(176, 80, '48', { a: 'end', w: 700, c: RED, size: 16 }), '40 times 480,000 divided by 400,000 is 48');
+            case 'portsBefore': return ports(1);
+            case 'portsMove': return ports(1, 1);
+            case 'portsAfter': return ports(3, 1);
+            case 'height': return silo(name, 'Height, from the top of the cone to the top of the wall');
+            case 'radius': return silo(name, 'Half the width of the silo');
+            case 'coneHeight': return silo(name, 'Height of the cone');
+            case 'offset': return silo(name, 'The sensor, and the line at the top of the silo');
+            case 'done': return svg(56, 56, `<circle cx="28" cy="28" r="28" fill="#28a745"/><path d="M17 29l8 8 15-17" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>`, 'Done');
+            default: return ['cone', 'outlet', 'drop', 'product', 'capacity', 'headroom'].includes(name) ? silo(name, name) : '';
+        }
+    }
+
+    // ---------- forward and back ----------
+    function shRipple(el) {
+        const r = el.getBoundingClientRect();
+        if (!r.width) return;
+        const dot = document.createElement('div');
+        dot.className = 'sh-ripple';
+        dot.style.left = (r.left + r.width / 2) + 'px';
+        dot.style.top = (r.top + r.height / 2) + 'px';
+        document.body.appendChild(dot);
+        setTimeout(() => dot.remove(), 450);
+    }
+
+    /** The end: guides with something to show for it get one calm last card; wiring checks already end on "This is right". */
+    function shFinish() {
+        const d = SH.deck;
+        if (!d) return;
+        if (!d.doneTitle || SH.finished) { shGoHome(); return; }
+        tutorialActive = false;
+        SH.finished = { title: d.doneTitle, line: (typeof d.doneLine === 'function' ? d.doneLine() : d.doneLine) || '' };
+        updateTutorialUI();
+        shRenderCard(1);
+    }
+
+    /* endTutorial() hands over here while a slideshow runs: the last key press finished the guide. */
+    function shHandlesEnd() {
+        if (!document.body.classList.contains('shell') || !SH.deck || !SH.inTut) return false;
+        tutorialActive = false;
+        setTimeout(() => shFinish(), 0);
+        return true;
+    }
+
+    async function shNext() {
+        const d = SH.deck;
+        if (!d || SH.busy) return;
+        if (SH.finished) { shGoHome(); return; }
+        if (shIsLast()) {
+            if (SH.inTut) {
+                const step = activeTutorialSteps[currentTutorialStep];
+                if (step && step.action !== 'wait') { await shPressStep(); if (SH.deck === d && tutorialActive) shFinish(); return; }
+            }
+            shFinish();
+            return;
+        }
+        if (!SH.inTut) {
+            if (SH.pos < d.wz.length - 1) { SH.pos++; shShowWz(false); shSlideIn(1); return; }
+            shBeginTut();
+            shSlideIn(1);
+            return;
+        }
+        await shPressStep();
+    }
+
+    /** Press the key(s) this card asks for until the guide moves on (waits out scans). */
+    async function shPressStep() {
+        const start = currentTutorialStep;
+        const run = SH.run;
+        SH.busy = true;
+        const until = performance.now() + 9000;
+        try {
+            while (run === SH.run && tutorialActive && currentTutorialStep === start && performance.now() < until) {
+                let pause = 60;
+                try {
+                    const st = getTutorialStep();
+                    if (!st) break;
+                    if (st.action === 'wait' || st.action === 'auto') {
+                        if (st.action === 'wait' && !st.advanceWhen) break;
+                        pause = 120;
+                    } else {
+                        const el = getTutorialTargetElement(st);
+                        const key = el && el.getAttribute('data-key');
+                        if (key) { shRipple(el); navigate(key); pause = 110; }
+                    }
+                } catch (err) { console.error('Slide step failed', err); }
+                await shWait(pause);
+            }
+        } finally {
+            SH.busy = false;
+        }
+    }
+
+    async function shBack() {
+        const d = SH.deck;
+        if (!d || SH.busy) return;
+        if (!SH.inTut) {
+            if (SH.pos > 0) { SH.pos--; shShowWz(false); shSlideIn(-1); } else shNudge(1);
+            return;
+        }
+        let to = currentTutorialStep - 1;
+        if (SH.finished) {   // back from the last card: the step before it
+            SH.finished = null;
+            to = activeTutorialSteps.length - 1;
+        }
+        const steps = activeTutorialSteps;
+        while (to >= 0 && ((steps[to].skipWhen && steps[to].skipWhen()) || (steps[to].action === 'wait' && steps[to].advanceWhen) || !SH.shots[to])) to--;
+        if (to < 0) {
+            if (d.wz.length) {
+                shResetConsole();
+                renderScreen();
+                SH.inTut = false;
+                SH.pos = d.wz.length - 1;
+                SH.mode = 'card';
+                shShowWz(true);
+                shSlideIn(-1);
+            } else {
+                shNudge(1);
+            }
+            return;
+        }
+        SH.busy = true;
+        try {
+            shRestore(SH.shots[to]);
+            tutorialActive = true;
+            SH.shownTut = activeTutorialSteps.length;
+            currentTutorialStep = to;
+            renderScreen();
+            showTutorialStep(to);
+        } catch (err) {
+            console.error('Slide back failed', err);
+        } finally {
+            SH.busy = false;
+        }
+    }
+
+    function shSlideIn(direction) {
+        const slide = shEl('shSlide');
+        slide.style.transform = '';
+        slide.classList.remove('sh-from-left', 'sh-from-right', 'sh-nudge-left', 'sh-nudge-right');
+        void slide.offsetWidth;
+        slide.classList.add(direction < 0 ? 'sh-from-left' : 'sh-from-right');
+    }
+
+    function shNudge(direction) {
+        const slide = shEl('shSlide');
+        slide.style.transform = '';
+        slide.classList.remove('sh-from-left', 'sh-from-right', 'sh-nudge-left', 'sh-nudge-right');
+        void slide.offsetWidth;
+        slide.classList.add(direction < 0 ? 'sh-nudge-left' : 'sh-nudge-right');
+    }
+
+    /* Console size: fit the stage (bigger on PCs, smaller on short phones), with room for the pointer hand. */
+    function shFitConsole() {
+        const vp = shEl('emulator-console-viewport');
+        const scaled = shEl('emulator-console-scaled');
+        const root = shEl('console-root');
+        const stage = shEl('shStage');
+        if (!vp || !scaled || !root || !stage || !stage.clientWidth) return;
+        scaled.style.zoom = '';
+        vp.style.width = '';
+        const w = root.offsetWidth;
+        const h = root.offsetHeight;
+        if (!w || !h) return;
+        const phone = window.innerWidth <= 540;
+        const aw = stage.clientWidth - (phone ? 20 : 96);
+        const ah = stage.clientHeight - (phone ? 12 : 40);
+        const s = Math.max(0.45, Math.min(aw / w, ah / h, 1.7));
+        scaled.style.zoom = String(s);
+        vp.style.width = Math.round(w * s) + 'px';
+        document.documentElement.style.setProperty('--guide-scale', String(Math.max(0.8, Math.min(s, 1.6))));
+        if (tutorialActive) updateTutorialUI();
+    }
+
+    (function shBindSwipe() {
+        const shell = shEl('shell');
+        const slide = shEl('shSlide');
+        let from = null;
+        shell.addEventListener('touchstart', (e) => {
+            const onStage = e.target.closest && e.target.closest('.wz-stage, #console-root');
+            from = SH.deck && SH.mode === 'card' && e.touches.length === 1 && !onStage
+                ? { x: e.touches[0].clientX, y: e.touches[0].clientY, at: performance.now(), side: false } : null;
+        }, { passive: true });
+        shell.addEventListener('touchmove', (e) => {
+            if (!from) return;
+            const dx = e.touches[0].clientX - from.x;
+            const dy = e.touches[0].clientY - from.y;
+            if (!from.side) {
+                if (Math.abs(dy) > 10 && Math.abs(dy) > Math.abs(dx)) { from = null; return; }
+                if (Math.abs(dx) < 10) return;
+                from.side = true;
+            }
+            if (e.cancelable) e.preventDefault();
+            slide.classList.remove('sh-from-left', 'sh-from-right', 'sh-nudge-left', 'sh-nudge-right');
+            slide.style.transform = `translateX(${dx}px)`;
+        }, { passive: false });
+        const end = (e) => {
+            const f = from;
+            from = null;
+            if (!f || !f.side) return;
+            const dx = e.changedTouches[0].clientX - f.x;
+            const quick = Math.abs(dx) / Math.max(1, performance.now() - f.at) > 0.4;
+            slide.style.transform = '';
+            if (e.type === 'touchend' && (Math.abs(dx) > 60 || (quick && Math.abs(dx) > 24))) {
+                if (dx < 0) shNext(); else shBack();
+            }
+        };
+        shell.addEventListener('touchend', end);
+        shell.addEventListener('touchcancel', end);
+        /* ← → move through the cards (the console keys stay on ▲ ▼ Enter Esc). On a 3D card the console keys do nothing. */
+        window.addEventListener('keydown', (e) => {
+            if (!document.body.classList.contains('shell') || !SH.deck || SH.mode !== 'card') return;
+            if (e.altKey || e.ctrlKey || e.metaKey) return;
+            if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
+                e.preventDefault();
+                e.stopImmediatePropagation();
+                if (e.key === 'ArrowRight') shNext(); else shBack();
+                return;
+            }
+            if (!SH.inTut && ['Enter', 'Escape', 'Backspace', 'ArrowUp', 'ArrowDown'].includes(e.key)) {
+                e.stopImmediatePropagation();
+                if (e.key === 'Enter') { e.preventDefault(); shNext(); }
+            }
+        }, true);
+    })();
+
+    Object.assign(window, { shStart, shNext, shBack, shGoHome, shSetDevice, shExplore, shOpenPdf, shExtra, shCopyPdf });
+
+    (function shInit() {
+        document.body.classList.add('shell');
+        selectedDevice = SH.device;
+        renderScreen();
+        shSync();
+    })();
 
     // Keyboard controls for easier testing
     document.addEventListener('keydown', (e) => {
@@ -10539,7 +11467,14 @@
         const p = new URLSearchParams(location.hash.slice(1));
         const id = p.get('walk');
         if (!id || (!guideById(id) && !tsTopicById(id))) return;
-        selectDevice(p.get('device') === 'C100-R' ? 'C100-R' : 'C100-SB');
+        const device = p.get('device') === 'C100-R' ? 'C100-R' : 'C100-SB';
+        if (document.body.classList.contains('shell')) {
+            const topic = tsTopicById(id);
+            shSetDevice(topic && !topic.allModels ? 'C100-SB' : device);
+            setTimeout(() => shStart(id), 60);
+            return;
+        }
+        selectDevice(device);
         setTimeout(() => (guideById(id) ? startGuide(id) : selectTroubleshootTopic(id)), 60);
     }
     window.addEventListener('hashchange', openWalkFromHash);
